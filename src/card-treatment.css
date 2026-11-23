@@ -4,12 +4,12 @@
    edge is an accent line on the top or on the side where the text starts (the left, in a left-to-right page). A treatment is one
    or the other, an edge goes with any. The shadows take their colour from the token shadow. Tokens: ink, raised, accent, shadow, line.
    Needs card.css. */
-@layer ws.components {
-  .ws-card[data-treatment=flat] { background: transparent; border-color: transparent; border-block-start-color: var(--ws-ink); border-radius: 0; padding-inline: .125rem; }
-  .ws-card[data-treatment=filled] { background: var(--ws-raised); border-color: transparent; }
-  .ws-card[data-treatment=outline] { background: transparent; border-color: var(--ws-ink); }
-  .ws-card[data-treatment=offset] { border: calc(var(--ws-line) * 2) solid var(--ws-ink); box-shadow: .3rem .3rem 0 var(--ws-ink); }
-  .ws-card[data-treatment=lifted] { box-shadow: 0 .0625rem .125rem var(--ws-shadow), 0 .25rem .625rem -.25rem var(--ws-shadow); }
-  .ws-card[data-edge=top] { border-block-start: calc(var(--ws-line) * 4) solid var(--ws-accent); }
-  .ws-card[data-edge=start] { border-inline-start: calc(var(--ws-line) * 5) solid var(--ws-accent); }
+@layer st.components {
+  .st-card[data-treatment=flat] { background: transparent; border-color: transparent; border-block-start-color: var(--st-ink); border-radius: 0; padding-inline: .125rem; }
+  .st-card[data-treatment=filled] { background: var(--st-raised); border-color: transparent; }
+  .st-card[data-treatment=outline] { background: transparent; border-color: var(--st-ink); }
+  .st-card[data-treatment=offset] { border: calc(var(--st-line) * 2) solid var(--st-ink); box-shadow: .3rem .3rem 0 var(--st-ink); }
+  .st-card[data-treatment=lifted] { box-shadow: 0 .0625rem .125rem var(--st-shadow), 0 .25rem .625rem -.25rem var(--st-shadow); }
+  .st-card[data-edge=top] { border-block-start: calc(var(--st-line) * 4) solid var(--st-accent); }
+  .st-card[data-edge=start] { border-inline-start: calc(var(--st-line) * 5) solid var(--st-accent); }
 }

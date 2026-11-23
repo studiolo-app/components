@@ -2,9 +2,9 @@
    default) and data-x="start|end" (the middle is the default), which together make the nine places; start and end follow the
    page's direction. The gap to the edge is the token toast-edge, 1rem by default. The factory takes them as options
    (toast(text, { y: "top", x: "end" })). A toast with none of them is where toast.css puts it. Needs toast.css. */
-@layer ws.components {
-  .ws-toast[data-y=top] { margin-block: var(--ws-toast-edge, 1rem) auto; }
-  .ws-toast[data-y=middle] { margin-block: auto; }
-  .ws-toast[data-x=start] { margin-inline: var(--ws-toast-edge, 1rem) auto; }
-  .ws-toast[data-x=end] { margin-inline: auto var(--ws-toast-edge, 1rem); }
+@layer st.components {
+  .st-toast[data-y=top] { margin-block: var(--st-toast-edge, 1rem) auto; }
+  .st-toast[data-y=middle] { margin-block: auto; }
+  .st-toast[data-x=start] { margin-inline: var(--st-toast-edge, 1rem) auto; }
+  .st-toast[data-x=end] { margin-inline: auto var(--st-toast-edge, 1rem); }
 }

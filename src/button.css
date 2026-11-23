@@ -1,23 +1,23 @@
-/* button: <button class="ws-button" data-kind="primary|outline|danger" data-size="small" data-shape="pill|icon">
+/* button: <button class="st-button" data-kind="primary|outline|danger" data-size="small" data-shape="pill|icon">
    The native <button>: Enter, Space and focus are the browser's. No data-kind is the quiet one.
    States: :hover, :disabled. An icon-only button needs an aria-label (the factory takes label).
    Tokens: ink, raised, accent, on-accent, rule, attention, line, radius, focus. Needs tokens.css.
    Sizes are in em, so a button follows the text around it and the person's text size. */
-@layer ws.components {
-  .ws-button {
-    font: inherit; color: var(--ws-ink); background: none; cursor: pointer;
+@layer st.components {
+  .st-button {
+    font: inherit; color: var(--st-ink); background: none; cursor: pointer;
     display: inline-flex; align-items: center; gap: .5em;
     padding: .5em .75em;
-    border: var(--ws-line) solid transparent; border-radius: calc(var(--ws-radius) * .6);
+    border: var(--st-line) solid transparent; border-radius: calc(var(--st-radius) * .6);
   }
-  .ws-button:focus-visible { outline: var(--ws-focus-width) solid var(--ws-focus-color, var(--ws-accent)); outline-offset: var(--ws-focus-offset); box-shadow: 0 0 0 var(--ws-focus-halo) var(--ws-ground); }
-  .ws-button:enabled:hover { background: var(--ws-raised); }
-  .ws-button:disabled { opacity: .4; cursor: not-allowed; }
-  .ws-button[data-kind=primary] { background: var(--ws-accent); color: var(--ws-on-accent); }
-  .ws-button[data-kind=primary]:enabled:hover { opacity: .9; }
-  .ws-button[data-kind=outline] { border-color: var(--ws-rule); }
-  .ws-button[data-kind=danger] { color: var(--ws-attention); border-color: var(--ws-attention); }
-  .ws-button[data-size=small] { padding: .375em .875em; font-size: .875em; }
-  .ws-button[data-shape=pill] { border-radius: 100vmax; }
-  .ws-button[data-shape=icon] { padding: .5em; }
+  .st-button:focus-visible { outline: var(--st-focus-width) solid var(--st-focus-color, var(--st-accent)); outline-offset: var(--st-focus-offset); box-shadow: 0 0 0 var(--st-focus-halo) var(--st-ground); }
+  .st-button:enabled:hover { background: var(--st-raised); }
+  .st-button:disabled { opacity: .4; cursor: not-allowed; }
+  .st-button[data-kind=primary] { background: var(--st-accent); color: var(--st-on-accent); }
+  .st-button[data-kind=primary]:enabled:hover { opacity: .9; }
+  .st-button[data-kind=outline] { border-color: var(--st-rule); }
+  .st-button[data-kind=danger] { color: var(--st-attention); border-color: var(--st-attention); }
+  .st-button[data-size=small] { padding: .375em .875em; font-size: .875em; }
+  .st-button[data-shape=pill] { border-radius: 100vmax; }
+  .st-button[data-shape=icon] { padding: .5em; }
 }

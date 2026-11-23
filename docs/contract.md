@@ -9,9 +9,9 @@ Status: **a contract and a first set of sixteen components and five layout primi
 
 ## What this is for
 
-Workspace and every application that uses it draw the same small set of interface pieces: a button, a field, a card, a
+Studiolo and every application that uses it draw the same small set of interface pieces: a button, a field, a card, a
 tab strip. Written once in each screen they drift (the first consumer's frame wrote its card eight times, in four
-different ways), a theme does not reach all of them, and an application on Workspace has to write them again. This
+different ways), a theme does not reach all of them, and an application on Studiolo has to write them again. This
 repository holds them once.
 
 The owner's four requirements, in this order of weight when they pull apart:
@@ -26,11 +26,11 @@ The owner's four requirements, in this order of weight when they pull apart:
 ## What it is not
 
 - **Not a security boundary.** How the code of a third party's widget runs is a different question, open, kept in
-  Workspace's [web frame page](https://github.com/work-a-space/workspace/blob/main/docs/web-frame.md#open-how-the-code-of-a-third-partys-widget-runs). Nothing here
+  Studiolo's [web frame page](https://github.com/studiolo-app/core/blob/main/docs/web-frame.md#open-how-the-code-of-a-third-partys-widget-runs). Nothing here
   assumes an answer. A component behaves the same wherever it is drawn.
 - **Not the shell.** The bar, the picker, the panels and the grid of a page are the frame's. This repository holds
   the leaf pieces the frame and an application's widgets are made of.
-- **Not charts, data widgets or icon sets.** A chart engine is a part installed apart (Workspace's decision on the kit);
+- **Not charts, data widgets or icon sets.** A chart engine is a part installed apart (Studiolo's decision on the kit);
   the kinds of widget read data and are the frame's.
 - **Not the words.** A component holds no text. Every string a person can read, including a close button's name, is
   given by the caller, so the component fits any language and any application.
@@ -65,7 +65,7 @@ conflicting ones wins), a style that uses Tailwind's own scale and not arbitrary
 it carries no CSS.
 
 **[decided] 5. One way to consume.** A component is a CSS file and a function that returns real elements. Custom elements
-(`<ws-tabs>`) are not part of this contract; they can be added later if an application that writes HTML on its server needs
+(`<st-tabs>`) are not part of this contract; they can be added later if an application that writes HTML on its server needs
 them.
 
 **[decided] 6. The theme reaches a component only as inherited custom properties.** The CSS of a component contains
@@ -75,7 +75,7 @@ isolated container or in another host, without being rewritten.
 
 **[decided] 7. A component inherits what inheritance gives.** It never sets `line-height`, `letter-spacing`,
 `word-spacing` or the size of the root, so the person's text and spacing preferences reach it by themselves. One
-exception: capitals are spaced (`letter-spacing: var(--ws-tracking)`), only from a token, so a theme or a readable mode
+exception: capitals are spaced (`letter-spacing: var(--st-tracking)`), only from a token, so a theme or a readable mode
 sets it to 0; the eyebrow's `text-transform` is the token `case` (`none` for a script with no capitals). It writes no
 colour of its own (a colour is a token) and no length in `px`, which does not follow the person's text size; its own
 spacing is in `em` or `rem`, and a line, a radius and a gap come from tokens.
@@ -97,15 +97,15 @@ any other budget.
 
 ## Names
 
-- A component is a class `ws-<component>`; a part is `ws-<component>__<part>`; both are documented and stable. Anything
+- A component is a class `st-<component>`; a part is `st-<component>__<part>`; both are documented and stable. Anything
   else inside a component is private, and a theme or widget must not depend on it.
-- A custom property is `--ws-<name>`; one that only a component reads is `--ws-<component>-<name>`.
+- A custom property is `--st-<name>`; one that only a component reads is `--st-<component>-<name>`.
 - A factory is the component's name as a function (`button`, `dialog`), in `src/<component>.js`; its stylesheet is
   `src/<component>.css`. A component's files hold everything it needs; the one file several share is `src/tokens.css`.
 
 ## Cascade layers
 
-The library declares `@layer ws.tokens, ws.layout, ws.components;` and puts every rule in one of them. A consumer
+The library declares `@layer st.tokens, st.layout, st.components;` and puts every rule in one of them. A consumer
 imports it before its own layers, so a rule of the consumer wins over a component without raising specificity, and an
 application with no layers wins as well. Defaults of the tokens are set on `:where(:root, :host)`, so they work on the page and
 inside a container that adopts the sheet, and any theme overrides them with no specificity fight.
@@ -125,7 +125,7 @@ file is compressed alone (not remeasured after the change; before it, by an auto
 files summed to 5,510 B with the base and 6,343 B without).
 
 **[measured]** that it changes nothing drawn, in Chrome 158: the gallery before and after, in two frames of one size, every
-computed property of 2,760 snapshots (each `.ws-` element, its `::before` and `::after`, and the opened dialog, wide dialog,
+computed property of 2,760 snapshots (each `.st-` element, its `::before` and `::after`, and the opened dialog, wide dialog,
 toasts, menus and sheet with every child and the dialog's `::backdrop`, in the four sections) is equal, except the opacity of the
 20 skeleton bars, which is where their animation was when each frame was read. The focus ring was compared apart: of 436 focusable
 elements, 264 took `:focus-visible` and the other 172 were equal too; outline and box shadow are the same in all. Not tried:
@@ -141,18 +141,18 @@ here.
 |---|---|
 | Surfaces and ink | `ground`, `surface`, `raised`, `ink`, `muted`, `faint`, `rule` |
 | Accent and state | `accent`, `on-accent`, `attention`, `positive` (built; no component reads it yet, it is there for a host's theme, which asked for it by name), `neutral`, `secondary` |
-| Shape | `radius` (a control uses 0.6 of it), `line`, `gap` (built, the layout primitives read it), `pad`, `measure` (built, `68ch`: the longest a line of running text may be, read by `ws-measure`), `icon-stroke` |
+| Shape | `radius` (a control uses 0.6 of it), `line`, `gap` (built, the layout primitives read it), `pad`, `measure` (built, `68ch`: the longest a line of running text may be, read by `st-measure`), `icon-stroke` |
 | Type | `font`, `display`, `tracking` (spacing of capitals), `case` (the eyebrow's capitals: `uppercase` or `none`, **[decided]**, built), `title-weight`, `title-tracking`, `title-scale`, `accent-style`, `figure-weight` |
 | Status | `dot`: 1 or 0, **[decided]** built; the chip's status dot (`data-dot`: neutral, positive, attention, accent) is drawn at 1 and gone, with its gap, at 0, so a theme says a status as a plain word; the tones are the tokens `muted`, `positive`, `attention` and `accent`, and the word beside the dot carries the meaning. Not measured in a browser; a stamp (a boxed, capital word) is not built |
-| Motion | `motion`: 1 or 0; every duration is `calc(var(--ws-motion) * N)`, so 0 stops motion and a keyframe animation with it (built; `skeleton` reads it) |
+| Motion | `motion`: 1 or 0; every duration is `calc(var(--st-motion) * N)`, so 0 stops motion and a keyframe animation with it (built; `skeleton` reads it) |
 | Focus | `focus-color`, `focus-width`, `focus-offset`, `focus-halo` (built, drawn by each interactive component's own focus rule: the halo is the width of a ring in the ground colour around the outline, 0 by default; `focus-color` has no default, the ring is the accent where it is drawn) |
 | Layer | `shadow` (built, a pair: the colour of a soft shadow, black at .14 on a light page and .55 on a dark one, read by the card's `lifted`), `scrim` (the colour behind a modal; a pair of its own, not made from `ink`, so a theme on a part of the page cannot leave it behind) |
-| Component | `toast-edge` (built, the gap of a toast to the screen's edge, `1rem`; **[decided]** the name), `skeleton-height` (built, **[decided]**): the height of a skeleton's bars, `1.25em` by default, set on the skeleton by the caller. The first token that only one component reads (`--ws-<component>-<name>`), with its default as the fallback in the rule that reads it |
+| Component | `toast-edge` (built, the gap of a toast to the screen's edge, `1rem`; **[decided]** the name), `skeleton-height` (built, **[decided]**): the height of a skeleton's bars, `1.25em` by default, set on the skeleton by the caller. The first token that only one component reads (`--st-<component>-<name>`), with its default as the fallback in the rule that reads it |
 
-A default that is another token (`--ws-focus-color: var(--ws-accent)`) is not written in `tokens.css`, because a custom property
+A default that is another token (`--st-focus-color: var(--st-accent)`) is not written in `tokens.css`, because a custom property
 that holds a `var()` is resolved where it is declared, on the page, so a theme set on one part of the page would not reach it.
 **[measured]** in Chrome 158: the gallery's dark section kept the light accent in the ring until the default became a fallback in
-the rule that draws it (`var(--ws-focus-color, var(--ws-accent))`).
+the rule that draws it (`var(--st-focus-color, var(--st-accent))`).
 
 A treatment is a variant of a component that a theme chooses by name: a card can be "flat", "filled", "outline",
 "offset" or "lifted", with an accent edge on one side. It is a `data-` attribute on the card itself (`data-treatment`,
@@ -181,8 +181,8 @@ Every value of a theme is a plain string or number, so a theme can be sent as a 
 
 ## Layout
 
-[proposal] Five primitives, so that nothing needs a utility class: `ws-stack` (a column), `ws-row` (a line),
-`ws-cluster` (a line that wraps), `ws-grid` (columns that fit) and `ws-measure` (the longest a line of text may be). Their space is `data-gap` (`none`, `tight`,
+[proposal] Five primitives, so that nothing needs a utility class: `st-stack` (a column), `st-row` (a line),
+`st-cluster` (a line that wraps), `st-grid` (columns that fit) and `st-measure` (the longest a line of text may be). Their space is `data-gap` (`none`, `tight`,
 `normal`, `wide`: 0, 0.5, 1 and 2 times `gap`), their alignment `data-align`, and a grid's column width `data-min`
 (`narrow`, `normal`, `wide`). A piece of layout nobody listed is a request to the owner.
 
@@ -191,14 +191,14 @@ Figma board; the small notes in its boxes were not all legible). Font sizes are 
 the text is `em` and the fixed one `rem`; borders and the like are `px`, only in `tokens.css`; widths are not declared where the element fills by itself;
 heights are not declared except for drawn things (in `em`), and a `max-height` has `overflow: auto`; the viewport is reached by `%` in the top
 layer (section "Optional parts") and by `dvh` for the menu; a grid is `fr` over a fixed minimum. The map also says to give running
-text a width in `ch`, and the library had none: **[decided]** (the owner asked for it, 2026-11-23) `measure` is a token of `68ch` and `ws-measure` the class that
+text a width in `ch`, and the library had none: **[decided]** (the owner asked for it, 2026-11-23) `measure` is a token of `68ch` and `st-measure` the class that
 reads it, put on the element that holds the text; the value is mine and a theme changes it. And it says space may follow the screen with
 `clamp()`: **[measured]** in Chrome 158, in frames of 340, 700, 1100 and 1700 px, a theme of two lines in the gallery
-(`--ws-pad: clamp(1rem, 3vw, 1.75rem); --ws-gap: clamp(.5rem, 2vw, 1.25rem)`) gave a card's padding of 16, 21, 28 and 28 px and a grid's gap of 8, 14, 20 and 20 px,
+(`--st-pad: clamp(1rem, 3vw, 1.75rem); --st-gap: clamp(.5rem, 2vw, 1.25rem)`) gave a card's padding of 16, 21, 28 and 28 px and a grid's gap of 8, 14, 20 and 20 px,
 where the light theme gave 20 and 16 px at every width; and the measure held the text to 587 px (68 characters of the gallery's 16 px font)
 wherever there was more room, and to the width of its place where there was less. No component changed: they read the tokens.
 
-Built in `src/layout.css` (the `ws.layout` layer). What the contract did not say, and the owner is to confirm: `data-align` is
+Built in `src/layout.css` (the `st.layout` layer). What the contract did not say, and the owner is to confirm: `data-align` is
 `start`, `center`, `end` or `stretch` on a stack, a row and a cluster (not on a grid), a row and a cluster are centred and a stack
 stretched unless told, `data-gap="normal"` is the default and has no rule, and a grid's narrowest column is 10, 16 or 24rem.
 **[measured]** in Chrome 158: the gaps (8, 16 and 32 px for `tight`, default and `wide` on a 16 px gap), the alignment and the
@@ -221,23 +221,23 @@ is how it is seen. The owner approves the comment and the code together.
 
 ### The navigation link, settled by the owner on 2026-11-23
 
-`ws-navlink` is one entry of a bar or of a list of places, a link or a button, with `aria-current` for the current one. It is a
+`st-navlink` is one entry of a bar or of a list of places, a link or a button, with `aria-current` for the current one. It is a
 component, not the frame's: the first consumer's top bar and its settings list write the same recipe by hand. The row or the
-column is the caller's (`ws-row`, `ws-stack`), and the mark of the current entry is `data-mark` (none for a pill of the raised
+column is the caller's (`st-row`, `st-stack`), and the mark of the current entry is `data-mark` (none for a pill of the raised
 surface, `underline`, `block`, `plain`), which a theme chooses and the host writes on each entry. A bar that stacks an icon over the
 name (the phone's) stays the frame's, being the shell and one use. **[measured]** in Chrome 158, in a page of the library alone: the
-four marks and a column draw as written, a `<button class="ws-navlink">` looks as a link does. Not tried: Firefox and Safari.
+four marks and a column draw as written, a `<button class="st-navlink">` looks as a link does. Not tried: Firefox and Safari.
 
 ### Small gaps of the set, settled by the owner on 2026-11-23
 
 Counts are of the first consumer's source (`grep` over its `web/src/main/web`, outside the library's copy).
 
 - **Built:** the skeleton's bar height as the token `skeleton-height` (about 20 calls give a height, in 5 values from 2 to 4 rem and one
-  of 16); a field's round shape, `data-shape="pill"` on `ws-field`, as the button's (6 uses in 5 files); a check mark on the chosen item
+  of 16); a field's round shape, `data-shape="pill"` on `st-field`, as the button's (6 uses in 5 files); a check mark on the chosen item
   of a menu or a sheet, as an optional file, `menu-check.css`, loaded after `menu.css` (8 calls with `checked`), kept apart so the menu
   stays under the lightest library's weight (section "Budgets").
-- **Composed, not built:** a button with a sentence under it (8 calls in 3 files) is `ws-stack data-align="start" data-gap="tight"`
-  holding a `ws-button` and a paragraph; the paragraph's small muted text is the application's own (the first consumer writes it
+- **Composed, not built:** a button with a sentence under it (8 calls in 3 files) is `st-stack data-align="start" data-gap="tight"`
+  holding a `st-button` and a paragraph; the paragraph's small muted text is the application's own (the first consumer writes it
   190 times with its own utility classes, which this library does not provide, rule 3).
 - **Not built, for want of a second use:** a field that reads as text until it is touched (1 use, and two search fields with no border
   inside a bar that look alike but are not the same thing); and a quieter toast over a phone's bottom bar (no use found: the first
@@ -300,11 +300,11 @@ page written as HTML.
   navlink draw in `Highlight` against the others' canvas; the plain mark keeps its underline and its weight of 700; a toast has a 1 px edge; the bars of a skeleton are grey; seen in a picture too.
   Without the chip's rule the pressed chip is `Canvas` and an unpressed one transparent on a canvas, the same on a screen (a first version of the check compared the two as
   different strings and let it pass). Not seen: Chrome or Safari with the mode on; outside the mode the rules match nothing.
-- Contrast is a property of a theme, not of a component, and the themes of an application are that application's (Workspace's, for the first
+- Contrast is a property of a theme, not of a component, and the themes of an application are that application's (Studiolo's, for the first
   consumer), so the library does not judge them. The library's own defaults, the light and the dark pair of each colour in `tokens.css`, were
   measured once by the WCAG formula (the relative luminance of the sRGB values, by a script, not by a tool of the standard): text on the grounds is 4.63:1 at the least (`muted` on
   `raised`, light) and `ink` on `ground` 13.0:1 light and 14.8:1 dark, over 4.5:1, WCAG's AA for text. No check keeps it so: a change of a default colour is measured by hand.
-- Motion goes through `--ws-motion`; nothing moves when it is 0. **[measured]** in Chrome 158 on the skeleton, the only thing that
+- Motion goes through `--st-motion`; nothing moves when it is 0. **[measured]** in Chrome 158 on the skeleton, the only thing that
   moves: 1 gives `animation-duration: 1.5s` and a running animation, 0 gives `0s` and none.
 - **Right to left.** A component uses the logical side (`text-align: start`, never `left`), and `tabs` reverses its arrow keys
   when the computed `direction` is `rtl`. **[decided]** the menu's variant is `data-align="start"` (it was `left`;
@@ -358,16 +358,16 @@ A component is not accepted until each of these runs and passes:
 - **Weight.** The lines and the gzip size of each component's CSS and JavaScript, and of the whole, against the budget
   (section "Budgets"). The test fails over budget.
 - **No literal.** In a component's CSS: no colour that is not a token, no `px`, no font family that is not a token, no
-  `line-height`, `word-spacing` or a `letter-spacing` that is not a token, no selector that does not start with a `ws-` class (so none on an
-  ancestor), no nested rule, nothing outside `@layer ws`. In its script: no import that is not a relative file, no
+  `line-height`, `word-spacing` or a `letter-spacing` that is not a token, no selector that does not start with a `st-` class (so none on an
+  ancestor), no nested rule, nothing outside `@layer st`. In its script: no import that is not a relative file, no
   markup made from text, no listener on the window or the document. The literals live in `tokens.css`, which holds
-  nothing but `--ws-` properties.
+  nothing but `--st-` properties.
 - **The same ring.** The focus ring is the one declaration every interactive component says. Each rule that draws one
   (`outline`) must hold the same declarations as the rest, so a theme's focus tokens reach all of them; the ring written most often
-  is the one the others are compared with. **The same corner.** A control's corner is `calc(var(--ws-radius) * factor)`, said in nine
-  rules of nine files; the factor must be one, so a theme's radius reaches all of them alike (the panel's plain `var(--ws-radius)` is another
+  is the one the others are compared with. **The same corner.** A control's corner is `calc(var(--st-radius) * factor)`, said in nine
+  rules of nine files; the factor must be one, so a theme's radius reaches all of them alike (the panel's plain `var(--st-radius)` is another
   recipe and not checked). Other repetition between files is not a problem: gzip folds it.
-- **A token that exists.** A token a component reads with no fallback (`var(--ws-x)`) must be defined: in `tokens.css`, in a rule of
+- **A token that exists.** A token a component reads with no fallback (`var(--st-x)`) must be defined: in `tokens.css`, in a rule of
   a stylesheet, or by a script that sets it (the toast's time). So a component cannot ask for a token nobody gave. It does not see a theme
   that leaves a defined token to its default, which only the gallery can show.
 - **What these checks do not see.** They read the text of the files. A colour written as an unusual name, a text
@@ -455,5 +455,5 @@ renaming or removing a token, a part or a variant is a major one. Everything els
 - The right-to-left item still open (section "Accessibility"): the menu's placement.
 - Whether `closedby` on a dialog can be relied on: the sheet uses `closedby="any"` for a click outside; seen working in Chrome 158 and in Firefox (a click outside closed the sheet), not in Safari.
 - The treatments a theme may choose, beyond the card's five, and whether a status may be a stamp.
-- The name of the package and the licence (Workspace's `TODO.md`, Next 3).
+- The licence (Studiolo's `TODO.md`, Next 3). The package is named `components` (the owner, 2026-11-23).
 - How the first consumer adopts it (`TODO.md`).

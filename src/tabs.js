@@ -1,7 +1,7 @@
 import { mark } from './data.js';
 export const tabs = (items, current, choose, { label, ...data } = {}) => {
   const list = document.createElement('div');
-  list.className = 'ws-tabs';
+  list.className = 'st-tabs';
   list.setAttribute('role', 'tablist');
   if (label) list.setAttribute('aria-label', label);
   mark(list, data);
@@ -14,12 +14,12 @@ export const tabs = (items, current, choose, { label, ...data } = {}) => {
   for (const item of items) {
     const tab = document.createElement('button');
     tab.type = 'button';
-    tab.className = 'ws-tab';
+    tab.className = 'st-tab';
     tab.setAttribute('role', 'tab');
     tab.append(item.label);
     if (item.count != null) {
       const count = document.createElement('b');
-      count.className = 'ws-tab__count';
+      count.className = 'st-tab__count';
       count.append(item.count);
       tab.append(count);
     }

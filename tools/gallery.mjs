@@ -32,7 +32,7 @@ const toastGoes = css => `(async () => {
   const gone = !document.body.contains(el); el.remove(); style.remove(); return gone; })()`;
 
 export const checks = [
-  ['the gallery draws its sections, each with buttons and cards', async page => page.run(`[...document.querySelectorAll('section')].length >= 4 && [...document.querySelectorAll('section')].every(s => s.querySelector('.ws-button') && s.querySelector('.ws-card'))`)],
+  ['the gallery draws its sections, each with buttons and cards', async page => page.run(`[...document.querySelectorAll('section')].length >= 4 && [...document.querySelectorAll('section')].every(s => s.querySelector('.st-button') && s.querySelector('.st-card'))`)],
   ['a toast goes by itself', async page => page.run(toastGoes(''))],
   ['a toast goes by itself when the page turns CSS animations off', async page => page.run(toastGoes('html *, html ::before, html ::after { animation: none !important; transition: none !important; }'))],
   ['a toast goes by itself when the page makes animations very short', async page => page.run(toastGoes('html *, html ::before, html ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }'))],
@@ -54,7 +54,7 @@ export const checks = [
   ['a menu under a trigger at the bottom of the page turns over and opens above it', async page => page.run(`(async () => {
     const { menu } = await ${MODULE('menu')}; const { button } = await ${MODULE('button')}; const trigger = button('menu', null);
     const host = menu(trigger, () => Array.from({ length: 6 }, (_, i) => ({ label: 'item ' + i, onclick: () => {} })), { label: 'm' }); host.style.cssText = 'position:fixed;bottom:12px;left:20px'; document.body.append(host);
-    trigger.click(); await new Promise(r => setTimeout(r, 250)); const panel = host.querySelector('.ws-menu'), p = panel.getBoundingClientRect(), t = trigger.getBoundingClientRect();
+    trigger.click(); await new Promise(r => setTimeout(r, 250)); const panel = host.querySelector('.st-menu'), p = panel.getBoundingClientRect(), t = trigger.getBoundingClientRect();
     const above = panel.matches(':popover-open') && p.bottom <= t.top + 1; panel.hidePopover(); host.remove(); return above; })()`)],
   ['the arrow keys of tabs follow the direction of the text', async page => page.run(`(async () => {
     const { tabs } = await ${MODULE('tabs')}; const press = (list, key) => { list.children[0].focus(); list.children[0].dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); };
@@ -72,15 +72,15 @@ export const forcedChecks = [
     const canvas = getComputedStyle(probe).backgroundColor; probe.remove(); /* a transparent ground shows the canvas: it must not look different from it */
     const look = el => { const s = getComputedStyle(el); return [s.backgroundColor === 'rgba(0, 0, 0, 0)' ? canvas : s.backgroundColor, s.color, s.borderTopColor, s.textDecorationLine].join(' '); };
     const pick = (list, yes, no) => [list.find(yes), list.find(no)]; const all = s => [...sec.querySelectorAll(s)];
-    const pairs = [pick(all('.ws-chip'), e => e.getAttribute('aria-pressed') === 'true', e => e.getAttribute('aria-pressed') === 'false'),
-      pick(all('.ws-tab'), e => e.getAttribute('aria-selected') === 'true', e => e.getAttribute('aria-selected') === 'false'),
-      pick(all('.ws-choice'), e => e.querySelector(':checked'), e => !e.querySelector(':checked') && !e.querySelector(':disabled')),
-      pick(all('.ws-navlink:not([data-mark=plain])'), e => e.hasAttribute('aria-current'), e => !e.hasAttribute('aria-current')),
-      pick(all('.ws-navlink[data-mark=plain]'), e => e.hasAttribute('aria-current'), e => !e.hasAttribute('aria-current'))];
+    const pairs = [pick(all('.st-chip'), e => e.getAttribute('aria-pressed') === 'true', e => e.getAttribute('aria-pressed') === 'false'),
+      pick(all('.st-tab'), e => e.getAttribute('aria-selected') === 'true', e => e.getAttribute('aria-selected') === 'false'),
+      pick(all('.st-choice'), e => e.querySelector(':checked'), e => !e.querySelector(':checked') && !e.querySelector(':disabled')),
+      pick(all('.st-navlink:not([data-mark=plain])'), e => e.hasAttribute('aria-current'), e => !e.hasAttribute('aria-current')),
+      pick(all('.st-navlink[data-mark=plain]'), e => e.hasAttribute('aria-current'), e => !e.hasAttribute('aria-current'))];
     return pairs.every(([a, b]) => a && b && look(a) !== look(b)); })()`)],
   ['a toast has an edge and the bars of a skeleton are not the page', async page => page.run(`(async () => {
     const { toast } = await ${MODULE('toast')}; const el = toast('x', { duration: 0 }); const edge = parseFloat(getComputedStyle(el).borderTopWidth) > 0; el.remove();
-    const bar = document.querySelector('.ws-skeleton__bar'); return edge && !!bar && getComputedStyle(bar).backgroundColor !== getComputedStyle(document.body).backgroundColor; })()`)],
+    const bar = document.querySelector('.st-skeleton__bar'); return edge && !!bar && getComputedStyle(bar).backgroundColor !== getComputedStyle(document.body).backgroundColor; })()`)],
 ];
 
 async function inBrowser(origin, prefs, list) {

@@ -7,10 +7,10 @@ export const make = (tag, className, ...children) => {
 };
 
 const entry = (item, close) => {
-  if (item === 'separator') return make('hr', 'ws-menu__separator');
-  if (item.heading) return make('p', 'ws-menu__heading', item.heading);
+  if (item === 'separator') return make('hr', 'st-menu__separator');
+  if (item.heading) return make('p', 'st-menu__heading', item.heading);
   const choice = item.checked != null;
-  const el = make(item.href ? 'a' : 'button', 'ws-menu__item', item.icon, make('span', 'ws-menu__label', item.label));
+  const el = make(item.href ? 'a' : 'button', 'st-menu__item', item.icon, make('span', 'st-menu__label', item.label));
   el.setAttribute('role', choice ? 'menuitemradio' : 'menuitem');
   el.tabIndex = -1;
   if (item.href) el.href = item.href; else el.type = 'button';
@@ -35,7 +35,7 @@ export const fill = (el, items, close) => {
 };
 
 export const menu = (trigger, items, { label, align } = {}) => {
-  const panel = make('div', 'ws-menu');
+  const panel = make('div', 'st-menu');
   panel.popover = 'auto';
   if (label) panel.setAttribute('aria-label', label);
   if (align) panel.dataset.align = align;
@@ -44,5 +44,5 @@ export const menu = (trigger, items, { label, align } = {}) => {
   trigger.setAttribute('aria-expanded', 'false');
   panel.onbeforetoggle = event => { if (event.newState === 'open') fill(panel, items(), () => panel.hidePopover()); };
   panel.ontoggle = event => trigger.setAttribute('aria-expanded', event.newState === 'open');
-  return make('div', 'ws-menu__host', trigger, panel);
+  return make('div', 'st-menu__host', trigger, panel);
 };

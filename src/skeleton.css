@@ -1,15 +1,15 @@
-/* skeleton: <div class="ws-skeleton" role="status" aria-busy="true" aria-label="…"> and, inside, one
-   <div class="ws-skeleton__bar" aria-hidden="true"></div> for each row. What is shown while something loads: grey bars where the
+/* skeleton: <div class="st-skeleton" role="status" aria-busy="true" aria-label="…"> and, inside, one
+   <div class="st-skeleton__bar" aria-hidden="true"></div> for each row. What is shown while something loads: grey bars where the
    content will be, never a spinner. The label is the caller's ("Loading"), one status for a screen reader. Every third bar is
-   shorter, like lines of text. The bars pulse; --ws-motion 0 stops them. The height of a bar is the token skeleton-height, 1.25em
-   by default: set it on the skeleton (style="--ws-skeleton-height: 4rem") and every bar follows. Tokens: raised, radius, motion,
+   shorter, like lines of text. The bars pulse; --st-motion 0 stops them. The height of a bar is the token skeleton-height, 1.25em
+   by default: set it on the skeleton (style="--st-skeleton-height: 4rem") and every bar follows. Tokens: raised, radius, motion,
    skeleton-height. Needs tokens.css.
    Forced colours: the bars is drawn in system colours. */
-@layer ws.components {
-  .ws-skeleton { display: flex; flex-direction: column; gap: .75em; }
-  .ws-skeleton__bar { height: var(--ws-skeleton-height, 1.25em); background: var(--ws-raised); border-radius: calc(var(--ws-radius) * .6); animation: ws-pulse calc(var(--ws-motion) * 1.5s) ease-in-out infinite; }
-  .ws-skeleton__bar:nth-child(3n + 2) { width: 83%; }
-  .ws-skeleton__bar:nth-child(3n) { width: 67%; }
-  @keyframes ws-pulse { 50% { opacity: .5; } }
-  @media (forced-colors: active) { .ws-skeleton__bar { background: GrayText; } }
+@layer st.components {
+  .st-skeleton { display: flex; flex-direction: column; gap: .75em; }
+  .st-skeleton__bar { height: var(--st-skeleton-height, 1.25em); background: var(--st-raised); border-radius: calc(var(--st-radius) * .6); animation: st-pulse calc(var(--st-motion) * 1.5s) ease-in-out infinite; }
+  .st-skeleton__bar:nth-child(3n + 2) { width: 83%; }
+  .st-skeleton__bar:nth-child(3n) { width: 67%; }
+  @keyframes st-pulse { 50% { opacity: .5; } }
+  @media (forced-colors: active) { .st-skeleton__bar { background: GrayText; } }
 }

@@ -15,7 +15,7 @@ export function firefoxPath() {
 export async function launch({ prefs = {}, width = 1280, height = 900 } = {}) {
   const path = firefoxPath();
   if (!path) throw new Error('Firefox not found: set the environment variable FIREFOX to its executable');
-  const profile = mkdtempSync(join(tmpdir(), 'ws-firefox-'));
+  const profile = mkdtempSync(join(tmpdir(), 'st-firefox-'));
   writeFileSync(join(profile, 'user.js'), Object.entries(prefs).map(([name, value]) => `user_pref(${JSON.stringify(name)}, ${JSON.stringify(value)});`).join('\n') + '\n');
   const port = 9300 + Math.floor(Math.random() * 600);
   const child = spawn(path, ['--headless', '--no-remote', '--remote-debugging-port', String(port), '--profile', profile, '--width', String(width), '--height', String(height), 'about:blank'], { stdio: 'ignore' });
