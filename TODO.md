@@ -83,14 +83,49 @@ Only work whose outcome can be checked now. One outcome per entry, with `Done wh
    seen by eye, and a contrast check would also have caught it.
 5. **Make a first theme set.** Done when two themes with different treatments, and the person's preferences, pass the
    gallery. Notes: the treatments a theme may choose are open in the contract.
-6. **Adopt the library in the first consumer, one area at a time.** Done when its frame calls the library, the tokens
-   are renamed to one prefix, none of its screens writes a card, field or chip of its own, and a test fails when one is
-   added. Blocked by: 3. Notes: the first consumer's own `TODO.md` carries the area-by-area order.
-   A look at a cached copy of its frame (`dom.js`, imported by 20 files; calls outside that file counted by `name(`, not a
-   proper census): `button` 19, `icon` 11, `dialog` 5, `menu` 4, `skeleton` 4, `tick` 2, `toast` 2, `failure` 1, `sheet` 1,
-   `describedAction` 1, `notice` 0, `tabs` 0. The library lacks `describedAction` (a button with a sentence under it) and `notice`; icons are out of scope (a button or a menu item takes
-   a node; the first consumer's `failure` is the empty state with `data-tone="error"`); its `dialog(title, body, { actions, wide, onclose })` writes the header, title, close and footer itself, where
-   the library's takes children and a `close`. Its styles are classes over tokens named surface, raised, ink, ground, muted,
-   rule, accent, attention, positive and on-accent, two radii (tile, control), focus-ring classes and a motion switch: the
-   library now has `positive`, the focus tokens and `motion`, which those need.
-7. **Settle the package name and the licence.** Done when both are written; it is Workspace's open entry too.
+6. **Build what the first consumer still writes by hand, so it can delete its own.** The first consumer now draws
+   its card, field, link, eyebrow, chip, check, button, dialog, menu, sheet, tabs, toast, loading and failure with the
+   library (its `TODO.md` and `docs/design-guide.md`, "Components"). Entries 7 to 13 are what it still writes itself, each
+   with its count of uses (a piece enters on its second use, not its first: the count is the reason). Done when every entry below is built or refused by the owner
+   with a reason, the first consumer has synced and deleted its copy of each, and its guard test
+   (`component-guard.test.mjs`) lists no exception. Each piece follows the contract: a page (the comment at the head of its
+   CSS) is approved before its code.
+7. **Avatar.** Why: 3 uses in 2 files of the first consumer (the bar's member button, the people list, the account's
+   holder chip): an initial, or an icon for "shared", in a circle. Done when `ws-avatar` exists with a size and a tone
+   (accent, raised), takes its initial from the caller (the library holds no text), and passes the checks.
+8. **A choice: a radio or a checkbox drawn as a card, a row, or one segment of a group.** Why: 7 files hide the native
+   input and draw the choice (preferences, settings parts, invite and people roles, the profile quiz, the picker's doors
+   and sizes, leave-the-group ways). Done when one component covers the card form and the segmented row, keeps the
+   native input, its group and the keyboard, and takes `aria-checked`/`:checked` as its state. Notes: the segmented row
+   and `tabs` look alike; decide whether they are one component.
+9. **A status mark: a dot with a tone, beside a word.** Why: 6 places (a file's status, an import's tag, a verdict, a
+   member's state, a service's state, the page's "held" and "stale" notes); the chip has no dot. Done when the dot and its
+   tones (positive, attention, neutral, accent) exist with the chip or on their own, the tone is a token and never the
+   only carrier of the meaning, and the contract says how a theme turns it into a stamp or a plain word (the first
+   consumer's themes have a "how a status is said" choice).
+10. **The card's treatments, its edge and its small-heading style.** Why: the first consumer's themes choose flat, filled,
+    outline, offset or lifted tiles, an accent edge on the top or the left, and capitals or not on the title; it writes
+    them as `html[data-tile] .tile` rules in its own stylesheet, so a theme of the library does not reach them. Done when
+    `data-treatment` and `data-edge` are on `ws-card` (the contract already says so), the owner has settled which
+    treatments exist, and the first consumer maps its theme to them and drops its rules. Blocked by: 5.
+11. **Small gaps of existing components.** Each is a variant or a part, asked one by one: the skeleton's block height
+    (17 calls give a height: a card is a bar of 4 to 16 rem); a check mark on the chosen item of a menu (the first
+    consumer drew it, the library only darkens the item); a field with a round shape (6 places: a search, a filter, a date
+    in a line) and a field that edits in place, with no border until it is touched (1 place); a quiet `data-size` for
+    the toast over a phone's bottom bar (the token `dock` exists: the first consumer sets it); `describedAction`, a
+    button with a sentence under it (9 calls in 3 files), which a stack of a button and a line may already cover.
+    Done when each is built, refused or written as the way to compose it in `docs/contract.md`.
+12. **The notice.** Why: 1 use (a message with a title, a text and links, shown when an import ends), so it waits for a second use.
+    Done when the owner has chosen: a variant of the toast (a title and links), a component of its own, or a piece the
+    first consumer keeps, composed from `ws-card` and `ws-link`.
+13. **Navigation tabs: links that mark the current one with `aria-current`.** Why: the first consumer's top bar and
+    its phone tab bar are links, not a tab list, so `tabs` does not fit; its themes choose how the current entry is marked
+    (a pill, an underline, a block, plain). Done when the owner has decided whether this is a component (a `nav` with
+    `ws-nav`) or the frame's, and, if it is a component, its marks are `data-` choices.
+14. **Take into `tokens.css` the tokens the first consumer already sets.** Why: it writes `faint`, `neutral`, `secondary`,
+    `font`, `display`, `title-weight`, `title-tracking`, `title-scale`, `accent-style`, `figure-weight` and
+    `icon-stroke` under the `--ws-` prefix itself (listed in the contract's tokens table as proposals), and its own colour
+    roles (income, expense and others) under the same prefix too, which the contract says an application's roles must not
+    use. Done when the owner has confirmed which tokens enter, each has a default, and the first consumer's roles take
+    a prefix of their own. Notes: this is the same decision as "Confirm the contract", under Now.
+15. **Settle the package name and the licence.** Done when both are written; it is Workspace's open entry too.
