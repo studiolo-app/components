@@ -24,7 +24,8 @@ stylesheet of its own.
 
 `npm test` runs the tests of the checks; `npm run check` applies them to `src/` (what a component's files may hold, and
 what they weigh against `budgets.json`). Node and one tool, esbuild, which only measures the weight as a build for production
-would leave it (`npm install` once; nothing to install to use a component).
+would leave it (`npm install` once; nothing to install to use a component). `npm run check:browser` opens the gallery in Firefox, headless,
+and does by script and by pointer what a person does (the tool is two files of `tools/` with no dependency; it needs Firefox on the machine and is not part of `npm test`).
 
 The first consumer is the frame that is moving into Workspace; Workspace's own pages are at
 [work-a-space/workspace](https://github.com/work-a-space/workspace).

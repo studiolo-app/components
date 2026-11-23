@@ -293,8 +293,11 @@ page written as HTML.
   **[decided]** (the owner, 2026-11-23) one `@media (forced-colors: active)` rule for each of those six, at the end of its file, with
   system colours: `Highlight` and `HighlightText` for the pressed, checked, selected and current states, `CanvasText` for the toast's
   edge, `GrayText` for the skeleton's bars (the navlink's plain mark keeps its underline, which stays). System colour keywords are
-  not colour literals for the check. Cost by `gzip -9`: 235 B over the six files, one line each. **[not verified]** in a browser: none
-  could be driven here with the mode on, so the rules are written from MDN and the CSS, not seen; outside the mode they match nothing.
+  not colour literals for the check. Cost by `gzip -9`: 235 B over the six files, one line each. **[measured]** in Firefox with the mode on
+  (the preference `browser.display.document_color_use` at 2, which makes `forced-colors: active` true): a pressed chip, a selected tab, a checked choice and the current
+  navlink draw in `Highlight` against the others' canvas; the plain mark keeps its underline and its weight of 700; a toast has a 1 px edge; the bars of a skeleton are grey; seen in a picture too.
+  Without the chip's rule the pressed chip is `Canvas` and an unpressed one transparent on a canvas, the same on a screen (a first version of the check compared the two as
+  different strings and let it pass). Not seen: Chrome or Safari with the mode on; outside the mode the rules match nothing.
 - Contrast is a property of a theme, not of a component: the gallery measures every theme's pairs and fails the one
   that does not pass.
 - Motion goes through `--ws-motion`; nothing moves when it is 0. **[measured]** in Chrome 158 on the skeleton, the only thing that
@@ -342,7 +345,7 @@ none was tried. So the caller gives a close: `sheet(items, { label, close })` pu
 and its name are the caller's). **[measured]** in Chrome 158 with `closedby` taken off the sheet: a click outside left it open
 and the button closed it; the dialog's own close button closes it and runs `onclose`. Not tried: Firefox, Safari, and where focus
 goes after a sheet that a person opened with a real click is closed. The toast has no close part yet (`TODO.md`).
-Our own sightings are narrower than MDN's badges: anchor positioning and `closedby` were seen working in Chrome 158 only.
+Our own sightings are narrower than MDN's badges: anchor positioning and `closedby` were seen working in Chrome 158 and in Firefox (user agent `Firefox/160.0`, headless; section "How it is checked"), not yet in Safari.
 
 ## How it is checked
 
@@ -365,6 +368,12 @@ A component is not accepted until each of these runs and passes:
   that leaves a defined token to its default, which only the gallery can show.
 - **What these checks do not see.** They read the text of the files. A colour written as an unusual name, a text
   written into a script and a theme that a component ignores are caught only by the gallery, which is not built yet.
+- **The gallery in Firefox, by script** (`npm run check:browser`, `tools/gallery.mjs`, with a small driver of WebDriver BiDi in `tools/browser.mjs` and no
+  dependency; it needs Firefox, found in `FIREFOX` or at its usual place). It opens the gallery headless and checks twelve things: the sections are drawn; a toast
+  goes by itself, also when the page turns CSS animations off or makes them very short; a toast stays under a real pointer and goes after it; a dialog opens
+  modally and closes; a sheet closes on a click outside; a menu at the bottom of the page opens above its trigger; the arrow keys of tabs
+  follow the direction; and, in a second Firefox with forced colours on, the states that colour said still differ. **[measured]** it passes on the repository
+  (12), on a copy with the toast's `onfinish` taken out it fails four, and with the chip's forced-colours rule taken out it fails one. It is not part of `npm test`, which needs no browser.
 - **A gallery in a real browser.** Every component, in every variant and state, under every theme the repository ships and
   every one of the person's preferences (text size, spacing, contrast, focus, motion). It fails on a console error, a
   sideways scroll, a target under 24 px or a contrast that fails.
@@ -438,9 +447,9 @@ renaming or removing a token, a part or a variant is a major one. Everything els
 - Forced colours (section "Accessibility"): the six rules are written and not seen with the mode on.
 - **[decided]** (the owner, 2026-11-23, leaving the choice to me) the toast's names stay (`data-y`, `data-x`, `data-bar`, `toast-edge`, `parts`, `close`), and the library never sets `color-scheme` itself: the page owns it, and `color-scheme: light dark` on the page is the one line that follows the system.
 - Whether a date field and a toast the owner has built elsewhere match this contract; if so they are taken in, not rewritten.
-- The fallback where CSS anchor positioning is missing: the menu places itself with it (`position-area`); MDN's badge says newly available (January 2026), and we saw it working in Chrome 158 only, not in Firefox or Safari.
+- The fallback where CSS anchor positioning is missing: the menu places itself with it (`position-area`); MDN's badge says newly available (January 2026), and we saw it working in Chrome 158 and in Firefox, not in Safari (in Firefox a menu under a trigger at the bottom of the page turned over and opened above it, as in Chrome).
 - The right-to-left item still open (section "Accessibility"): the menu's placement.
-- Whether `closedby` on a dialog can be relied on: the sheet uses `closedby="any"` for a click outside; seen working in Chrome 158 only.
+- Whether `closedby` on a dialog can be relied on: the sheet uses `closedby="any"` for a click outside; seen working in Chrome 158 and in Firefox (a click outside closed the sheet), not in Safari.
 - The treatments a theme may choose, beyond the card's five, and whether a status may be a stamp.
 - The name of the package and the licence (Workspace's `TODO.md`, Next 3).
 - How the first consumer adopts it (`TODO.md`).
