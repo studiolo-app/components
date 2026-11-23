@@ -17,13 +17,6 @@ Only work whose outcome can be checked now. One outcome per entry, with `Done wh
 
 ## Next
 
-0. **Try Tailwind as a build-time tool for the library only.** Done when two or three components (button, chip, toast) are
-   written with it, compiled to plain CSS that a consumer loads with no Tailwind, and their bytes are measured against the
-   files now in `src/` (concatenated and gzipped, comments out, as in `docs/contract.md`, "Cascade layers"). Why: its atomic
-   classes say each declaration once; whether that beats the files now in `src/` on a closed set of components is not measured (without `base.css`, 2,900 B gzip of CSS in all). The contract
-   (rules 1 and 3) and `CLAUDE.md` do not allow a dependency of the consumer, or a build tool that is not for checking, so the
-   result goes to the owner before anything is adopted.
-
 1. **Build the checks that need a browser:** the gallery (every component, variant and state, under every theme and
    preference), the container test and the keyboard test. Done when they run on one component and fail on a
    deliberately broken one. Notes: done, and run: the weight, no-literal, same-focus-ring, same-corner and token-exists checks (`tools/check.mjs`, 13

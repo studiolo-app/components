@@ -52,6 +52,15 @@ the classes of something installed afterwards would not exist; it stays a tool o
 library is plain CSS. What a widget needs and the vocabulary lacks becomes a component or a variant here, with the
 owner's approval, never a copy in the widget.
 
+**[measured]** Tailwind as a tool for the library's own build, tried and not adopted. Button, chip and toast were written as
+one utility per declaration (tailwindcss and @tailwindcss/cli 4.3.4, `--minify`, in a folder outside the repository) and compiled to
+plain CSS. By `gzip -9` after esbuild minified both: the three stylesheets of `src/` together 923 B (brotli 788), Tailwind's CSS for the same
+three 1,691 B (brotli 1,501, 1,511 B without its `@layer properties` fallback block), and the class lists the factories would then
+have to carry 816 B more, so 2,507 B in all, 2.7 times as much, before any script that picks the list for a variant. The utilities
+fold each declaration once, but gzip already folds what the files repeat, and the classes move the same text into the script. Not
+checked: that the compiled CSS draws the same (the lists were written by hand, and the order of utilities decides which of two
+conflicting ones wins), a style that uses Tailwind's own scale and not arbitrary values, and any other tool.
+
 **[decided] 4. A theme is data.** A theme is a set of token values and a choice among the treatments a component ships;
 it carries no CSS.
 
