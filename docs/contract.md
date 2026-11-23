@@ -146,7 +146,7 @@ here.
 | Status | `dot`: 1 or 0, **[decided]** built; the chip's status dot (`data-dot`: neutral, positive, attention, accent) is drawn at 1 and gone, with its gap, at 0, so a theme says a status as a plain word; the tones are the tokens `muted`, `positive`, `attention` and `accent`, and the word beside the dot carries the meaning. Not measured in a browser; a stamp (a boxed, capital word) is not built |
 | Motion | `motion`: 1 or 0; every duration is `calc(var(--ws-motion) * N)`, so 0 stops motion and a keyframe animation with it (built; `skeleton` reads it) |
 | Focus | `focus-color`, `focus-width`, `focus-offset`, `focus-halo` (built, drawn by each interactive component's own focus rule: the halo is the width of a ring in the ground colour around the outline, 0 by default; `focus-color` has no default, the ring is the accent where it is drawn) |
-| Layer | `scrim` (the colour behind a modal; a pair of its own, not made from `ink`, so a theme on a part of the page cannot leave it behind) |
+| Layer | `shadow` (built, a pair: the colour of a soft shadow, black at .14 on a light page and .55 on a dark one, read by the card's `lifted`), `scrim` (the colour behind a modal; a pair of its own, not made from `ink`, so a theme on a part of the page cannot leave it behind) |
 | Component | `toast-edge` (built, the gap of a toast to the screen's edge, `1rem`; **[decided]** the name), `skeleton-height` (built, **[decided]**): the height of a skeleton's bars, `1.25em` by default, set on the skeleton by the caller. The first token that only one component reads (`--ws-<component>-<name>`), with its default as the fallback in the rule that reads it |
 
 A default that is another token (`--ws-focus-color: var(--ws-accent)`) is not written in `tokens.css`, because a custom property
@@ -157,8 +157,15 @@ the rule that draws it (`var(--ws-focus-color, var(--ws-accent))`).
 A treatment is a variant of a component that a theme chooses by name: a card can be "flat", "filled", "outline",
 "offset" or "lifted", with an accent edge on one side. It is a `data-` attribute on the card itself (`data-treatment`,
 `data-edge`), a rule of the card's own CSS and not a token; the host reads the theme and writes the attribute, so the card
-knows no theme. The treatments are not in the card yet: they come with the first theme set (`TODO.md`), where the owner
-settles which ones exist. A treatment that needs a shadow takes its colour from a token (`--ws-shadow`), never a literal.
+knows no theme. **[decided]** (the owner, 2026-11-23) the five treatments the first consumer's themes use (`flat`, `filled`, `outline`,
+`offset`, `lifted`) and its two accent edges (`top`, and `start`, the side where the text starts, which is its left) are built, as
+an optional file, `card-treatment.css`, after the model of the toast's parts: 296 B gzip, nothing on a page that does not load it. A
+treatment that needs a shadow takes its colour from the token `shadow`, never a literal. **[measured]** in Chrome 158 in the gallery's
+light, dark and sharp sections: each treatment draws as written (flat has a rule and no box and a square corner, filled a raised
+ground, outline the ink for the line, offset a 2 px line and a hard shadow, lifted a soft one) and the edges are 4 and 5 lines wide;
+seen in the light and the dark section; the shadows of the first consumer were not copied (its close shadow is lighter, .05, and its
+dark one has an inset highlight), so a theme of that application will look a little different. Not seen: the offset shadow mirrored on
+a right-to-left page (it is physical, as the consumer's), Firefox, Safari.
 
 **[decided] The colours are pairs** (the owner, 2026-11-23). Each colour token of `tokens.css` is `light-dark(light, dark)`, so it follows the
 `color-scheme` of the element a component is in: `color-scheme: dark` on any part of the page turns that part dark, with nothing
@@ -376,7 +383,7 @@ there only to measure: `npm install` once to run the check, nothing to install t
 **[decided]** The rule that sets a figure: lines as measured, gzip bytes of the file minified by esbuild, rounded up to the
 next 50, the total the same. The figures written before the check minified (the files' own and the total) were set by the rule as
 it was, on the code with its comments out, and have not been recalculated: they are looser than the rule now gives. A component does not grow past its figure
-without the owner raising it, which is how "minimal" is kept. **[decided]** (the owner, 2026-11-23) the figures of the 18 files that grew with the conversion, the colour pairs, the toast's parts and the forced-colours rules, or had none, were set by this rule on that day, and the total is 10,300 B (10,269 B measured; it was 8,200 B). The files that shrank (`dialog.css`, `menu.js`) keep their old, looser figure. A reference, **[measured]** here: the first consumer's `dom.js` (button, tick, tabs,
+without the owner raising it, which is how "minimal" is kept. **[decided]** (the owner, 2026-11-23) the figures of the 18 files that grew with the conversion, the colour pairs, the toast's parts and the forced-colours rules, or had none, were set by this rule on that day, and the total is 10,650 B (10,604 B measured; it was 8,200 B, then 10,300 B). The files that shrank (`dialog.css`, `menu.js`) keep their old, looser figure. A reference, **[measured]** here: the first consumer's `dom.js` (button, tick, tabs,
 menu, sheet, dialog, notice, toast and icons) is 7.0 kB gzip as JavaScript (`gzip -9` of the file as it stands, comments included, so not measured like the library's figures), without the
 stylesheet its classes need; Lit alone is 6.0 kB and a headless dialog of one popular library 20.9 kB (esbuild, minified,
 gzip -9, each on its own). The library is to be lighter than the first, and it uses neither of the others.
@@ -434,6 +441,6 @@ renaming or removing a token, a part or a variant is a major one. Everything els
 - The fallback where CSS anchor positioning is missing: the menu places itself with it (`position-area`); MDN's badge says newly available (January 2026), and we saw it working in Chrome 158 only, not in Firefox or Safari.
 - The right-to-left item still open (section "Accessibility"): the menu's placement.
 - Whether `closedby` on a dialog can be relied on: the sheet uses `closedby="any"` for a click outside; seen working in Chrome 158 only.
-- The treatments a theme may choose, beyond a card's five, and whether a status may be a stamp.
+- The treatments a theme may choose, beyond the card's five, and whether a status may be a stamp.
 - The name of the package and the licence (Workspace's `TODO.md`, Next 3).
 - How the first consumer adopts it (`TODO.md`).
