@@ -12,18 +12,19 @@ Only work whose outcome can be checked now. One outcome per entry, with `Done wh
 - **Done when:** each of the three is confirmed, changed or dropped by the owner, and the tag becomes **[decided]**.
 
 ### Try the other browsers
-- **Why:** the focus ring, the right-to-left pass, the close part, the forced-colours rules and the sizes in percent were seen in Chrome 158 only, or not seen at all (`docs/contract.md`, "Browsers", "Accessibility"). Firefox and Safari were not tried, nor a phone whose toolbar hides.
-- **Done when:** the gallery has been opened in Firefox and in Safari, or the owner says they are not required now; the six forced-colours rules are seen with the mode on (Chrome's rendering emulation or a Windows contrast theme); what fails is written in the contract (the menu's anchor positioning and the `self-` keywords are the first to look at).
+- **Why:** Firefox is done (the gallery draws, and `npm run check:browser` passes twelve things there, the forced-colours rules among them; `docs/contract.md`, "How it is checked"). Not tried: Safari, a phone whose toolbar hides, Chrome with forced colours on, a screen reader, and in Firefox the focus ring and the right-to-left pass by eye.
+- **Done when:** the gallery has been opened in Safari, or the owner says it is not required now; what fails is written in the contract (the menu's anchor positioning and the `self-` keywords are the first to look at).
 
 ## Next
 
 1. **Build the checks that need a browser:** the gallery (every component, variant and state, under every theme and
    preference), the container test and the keyboard test. Done when they run on one component and fail on a
    deliberately broken one. Notes: done, and run: the weight, no-literal, same-focus-ring, same-corner and token-exists checks (`tools/check.mjs`, 13
-   tests, no browser). Done by hand, with a scratch page outside the repository: the comparison of the computed styles of the
-   gallery before and after a change, with every overlay opened (`docs/contract.md`, "Cascade layers"); it is the first
-   thing to make a check. Workspace's `harness/` already drives a real browser with no dependency; reuse its way of doing it,
-   do not copy it.
+   tests, no browser). Done, and run: `npm run check:browser` (`tools/gallery.mjs`, `tools/browser.mjs`, Firefox by WebDriver BiDi, no dependency): twelve checks of what a person
+   does (a toast's clock under the page's motion rules and a real pointer, a dialog, a sheet's click outside, a menu turning over, the tabs'
+   arrows in both directions, forced colours), and it fails on a copy with a component broken on purpose. Still by hand, with a scratch page outside the
+   repository: the comparison of the computed styles of the gallery before and after a change, with every overlay opened (`docs/contract.md`, "Cascade layers"); it is the next thing to make a check. Left: the container test, the keyboard test of every component, and the gallery's failing on a console
+   error, a sideways scroll, a target under 24 px or a contrast. Workspace's `harness/` drives a real browser too; its way was not copied.
 2. **Accept the button.** Written and seen in a browser under three themes that differ only in token values: variants
    primary, outline, danger, small, pill and icon, the ones the first consumer uses; Enter and Space work, the factory writes
    no `undefined`. Done when the owner has seen the gallery (run a static server in the repository folder and open

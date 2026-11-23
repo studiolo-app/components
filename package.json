@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "check": "node tools/check.mjs",
+    "check:browser": "node tools/gallery.mjs",
     "test": "node --test \"test/*.test.mjs\""
   },
   "devDependencies": {
