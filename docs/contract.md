@@ -242,6 +242,8 @@ Counts are of the first consumer's source (`grep` over its `web/src/main/web`, o
 - **Not built, for want of a second use:** a field that reads as text until it is touched (1 use, and two search fields with no border
   inside a bar that look alike but are not the same thing); and a quieter toast over a phone's bottom bar (no use found: the first
   consumer does not even set the token `dock`).
+- **Not built, for want of a use:** an invalid state of the field (the first consumer writes errors as text, so it has none to style), closing a dialog
+  on a click outside (its dialog does not; the sheet does), and the notice (one use; `TODO.md`).
 
 ### Optional parts, settled by the owner on 2026-11-23
 
@@ -298,8 +300,10 @@ page written as HTML.
   navlink draw in `Highlight` against the others' canvas; the plain mark keeps its underline and its weight of 700; a toast has a 1 px edge; the bars of a skeleton are grey; seen in a picture too.
   Without the chip's rule the pressed chip is `Canvas` and an unpressed one transparent on a canvas, the same on a screen (a first version of the check compared the two as
   different strings and let it pass). Not seen: Chrome or Safari with the mode on; outside the mode the rules match nothing.
-- Contrast is a property of a theme, not of a component: the gallery measures every theme's pairs and fails the one
-  that does not pass.
+- Contrast is a property of a theme, not of a component, and the themes of an application are that application's (Workspace's, for the first
+  consumer), so the library does not judge them. The library's own defaults, the light and the dark pair of each colour in `tokens.css`, were
+  measured once by the WCAG formula (the relative luminance of the sRGB values, by a script, not by a tool of the standard): text on the grounds is 4.63:1 at the least (`muted` on
+  `raised`, light) and `ink` on `ground` 13.0:1 light and 14.8:1 dark, over 4.5:1, WCAG's AA for text. No check keeps it so: a change of a default colour is measured by hand.
 - Motion goes through `--ws-motion`; nothing moves when it is 0. **[measured]** in Chrome 158 on the skeleton, the only thing that
   moves: 1 gives `animation-duration: 1.5s` and a running animation, 0 gives `0s` and none.
 - **Right to left.** A component uses the logical side (`text-align: start`, never `left`), and `tabs` reverses its arrow keys
@@ -376,7 +380,7 @@ A component is not accepted until each of these runs and passes:
   (12), on a copy with the toast's `onfinish` taken out it fails four, and with the chip's forced-colours rule taken out it fails one. It is not part of `npm test`, which needs no browser.
 - **A gallery in a real browser.** Every component, in every variant and state, under every theme the repository ships and
   every one of the person's preferences (text size, spacing, contrast, focus, motion). It fails on a console error, a
-  sideways scroll, a target under 24 px or a contrast that fails.
+  sideways scroll or a target under 24 px.
 - **The same in a container.** The gallery also draws each component inside an isolated container that adopts the sheet
   and receives the tokens as a map; the computed styles must match the page's. This keeps rule 6 true.
 - **Keyboard.** Each interactive component is driven by key presses only, in the browser.
