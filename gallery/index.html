@@ -1,0 +1,142 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace components</title>
+<!-- Serve the repository folder with any static server (the script is a module, which a file: address does not allow). -->
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/button.css">
+<link rel="stylesheet" href="../src/card.css">
+<link rel="stylesheet" href="../src/eyebrow.css">
+<link rel="stylesheet" href="../src/link.css">
+<link rel="stylesheet" href="../src/field.css">
+<link rel="stylesheet" href="../src/chip.css">
+<link rel="stylesheet" href="../src/check.css">
+<link rel="stylesheet" href="../src/dialog.css">
+<link rel="stylesheet" href="../src/toast.css">
+<link rel="stylesheet" href="../src/tabs.css">
+<link rel="stylesheet" href="../src/menu.css">
+<style>
+  /* the gallery's own: a second theme is only other token values */
+  body { margin: 0; padding: 1.5rem; font: 1rem/1.4 system-ui, sans-serif; color: var(--ws-ink); background: var(--ws-ground); }
+  [data-theme=dark] { --ws-ground: #101619; --ws-surface: #172025; --ws-ink: #ebe7da; --ws-muted: #9aa8ab; --ws-raised: #202c32; --ws-rule: #2a373d; --ws-accent: #e5a37b; --ws-on-accent: #231208; --ws-attention: #e5a37b; --ws-scrim: rgb(0 0 0 / .6); }
+  [data-theme=sharp] { --ws-radius: 0px; --ws-line: 2px; --ws-tracking: 0; }
+  section { padding: 1rem; margin-bottom: 1rem; color: var(--ws-ink); }
+  h2 { margin: 0 0 .75rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
+  .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: .75rem; }
+</style>
+<body>
+<main id="themes"></main>
+<template id="set">
+  <section>
+    <h2 class="name"></h2>
+    <div class="row" data-row="kinds">
+      <button class="ws-button">quiet</button>
+      <button class="ws-button" data-kind="primary">primary</button>
+      <button class="ws-button" data-kind="outline">outline</button>
+      <button class="ws-button" data-kind="danger">danger</button>
+    </div>
+    <div class="row" data-row="disabled">
+      <button class="ws-button" disabled>quiet</button>
+      <button class="ws-button" data-kind="primary" disabled>primary</button>
+      <button class="ws-button" data-kind="outline" disabled>outline</button>
+      <button class="ws-button" data-kind="danger" disabled>danger</button>
+    </div>
+    <div class="row" data-row="sizes">
+      <button class="ws-button" data-kind="primary" data-size="small">small</button>
+      <button class="ws-button" data-kind="outline" data-size="small" data-shape="pill">small pill</button>
+      <button class="ws-button" data-kind="primary" data-shape="pill">pill</button>
+      <button class="ws-button" data-shape="icon" aria-label="Add">+</button>
+    </div>
+    <div class="row" data-row="factory"></div>
+    <div class="row" data-row="tabs"><p data-shown style="margin:0">shown: all</p></div>
+    <div class="row" data-row="cards">
+      <div class="ws-card">A card: a surface, a line and the radius and padding of the theme.</div>
+      <div class="ws-card" data-pad="none"><ul style="margin:0;padding:.75rem 1.25rem;list-style:none"><li>No padding on the card,</li><li>the list brings its own.</li></ul></div>
+      <div class="ws-card"><button class="ws-button" data-kind="primary">A card holding a button</button></div>
+      <div class="ws-card"><h3 class="ws-eyebrow">An eyebrow</h3>A card under a caption.</div>
+    </div>
+    <div class="row" data-row="fields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))">
+      <label>Name<input class="ws-field" placeholder="a placeholder"></label>
+      <label>Kind<select class="ws-field"><option>one</option><option>two</option></select></label>
+      <label>Note<textarea class="ws-field" rows="2">some text</textarea></label>
+      <label>Disabled<input class="ws-field" value="not editable" disabled></label>
+      <label>Amount<br><input class="ws-field" data-width="auto" size="6" value="12.50"></label>
+      <div class="ws-card"><label>Inside a card<input class="ws-field" value="on a card"></label></div>
+    </div>
+    <div class="row" data-row="checks">
+      <label><input class="ws-check" type="checkbox"> unchecked</label>
+      <label><input class="ws-check" type="checkbox" checked> checked</label>
+      <label><input class="ws-check" type="checkbox" disabled> disabled</label>
+      <label><input class="ws-check" type="radio" name="r" checked> radio on</label>
+      <label><input class="ws-check" type="radio" name="r"> radio off</label>
+      <label style="font-size:.75em"><input class="ws-check" type="checkbox" checked> small text</label>
+    </div>
+    <div class="row" data-row="chips">
+      <span class="ws-chip" data-size="small">small label</span>
+      <span class="ws-chip" data-size="small" data-tone="muted">muted</span>
+      <span class="ws-chip" data-size="small" data-tone="accent">accent</span>
+      <span class="ws-chip">label</span>
+      <button class="ws-chip" aria-pressed="false">toggle off</button>
+      <button class="ws-chip" aria-pressed="true">toggle on</button>
+      <button class="ws-chip" disabled>disabled</button>
+    </div>
+    <div class="row" data-row="links">
+      <a class="ws-link" href="#">an accent link</a>
+      <a class="ws-link" data-tone="muted" href="#">a muted link</a>
+      <button class="ws-link">a button that reads as a link</button>
+    </div>
+  </section>
+</template>
+<script type="module">
+  import { button } from '../src/button.js';
+  import { dialog } from '../src/dialog.js';
+  import { toast } from '../src/toast.js';
+  import { tabs } from '../src/tabs.js';
+  import { menu, sheet } from '../src/menu.js';
+  const log = [];
+  const open = (theme, size) => {
+    const close = button('×', () => box.close(), { shape: 'icon', label: 'Close' });
+    const box = dialog([
+      Object.assign(document.createElement('header'), { className: 'ws-dialog__header' }),
+      Object.assign(document.createElement('div'), { className: 'ws-dialog__body', textContent: 'A body that scrolls when it is long. '.repeat(size === 'wide' ? 6 : 3) }),
+      Object.assign(document.createElement('footer'), { className: 'ws-dialog__actions' })],
+      { label: 'Example', size, theme: theme === 'light' ? null : theme, onclose: () => log.push('closed ' + theme) });
+    const title = Object.assign(document.createElement('h3'), { className: 'ws-dialog__title', textContent: 'A dialog' });
+    box.querySelector('header').append(title, close);
+    box.querySelector('footer').append(button('Cancel', () => box.close(), { kind: 'outline' }), button('Save', () => box.close(), { kind: 'primary' }));
+  };
+  for (const theme of ['light', 'dark', 'sharp']) {
+    const part = document.getElementById('set').content.cloneNode(true);
+    const section = part.querySelector('section');
+    if (theme !== 'light') section.dataset.theme = theme;
+    if (theme === 'dark') section.style.background = 'var(--ws-ground)';
+    part.querySelector('.name').textContent = theme;
+    part.querySelector('[data-row=factory]').append(
+      button('from the factory', () => log.push(theme), { kind: 'primary' }),
+      button('no options', () => log.push(theme)),
+      button('+', null, { shape: 'icon', label: 'Add', kind: undefined }),
+      button('open a dialog', () => open(theme), { kind: 'outline', open: 'dialog' }),
+      button('open a wide one', () => open(theme, 'wide'), { kind: 'outline' }),
+      button('toast', () => toast('Saved', { theme: theme === 'light' ? null : theme }), { kind: 'outline' }),
+      button('toast with undo', () => toast('Page deleted', { theme: theme === 'light' ? null : theme, action: { label: 'Undo', onclick: () => log.push('undo ' + theme) } }), { kind: 'outline' }),
+      button('error toast', () => toast('Could not save', { tone: 'error', theme: theme === 'light' ? null : theme }), { kind: 'outline' }));
+    const items = () => [
+      { heading: 'A heading' },
+      { label: 'A plain action', icon: Object.assign(document.createElement('span'), { textContent: '+' }), onclick: () => log.push('action ' + theme) },
+      { label: 'A link', href: '#link' },
+      'separator',
+      { label: 'Current page', current: true, onclick: () => {} },
+      { label: 'Not checked', checked: false, onclick: () => log.push('unchecked ' + theme) },
+      { label: 'Checked', checked: true, onclick: () => {} }];
+    part.querySelector('[data-row=factory]').append(
+      menu(button('a menu', null, { kind: 'outline' }), items, { label: 'Example menu', theme: theme === 'light' ? null : theme }),
+      menu(button('left aligned', null, { kind: 'outline' }), items, { label: 'Left menu', align: 'left', theme: theme === 'light' ? null : theme }),
+      button('a sheet', () => sheet(items(), { label: 'Example sheet' }), { kind: 'outline' }));
+    const shown = part.querySelector('[data-shown]');
+    part.querySelector('[data-row=tabs]').prepend(tabs(
+      [{ id: 'all', label: 'All' }, { id: 'needs', label: 'Needs you', count: 3 }, { id: 'done', label: 'Done' }], 'all',
+      id => { shown.textContent = 'shown: ' + id; log.push(`tab ${theme} ${id}`); }, { label: 'Files' }));
+    document.getElementById('themes').append(part);
+  }
+  window.clicks = log;
+</script>

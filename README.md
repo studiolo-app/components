@@ -1,0 +1,29 @@
+# Workspace components
+
+The interface pieces every part of Workspace draws the same way: a button, a field, a card, tabs, a menu, a dialog. Plain
+HTML elements, one stylesheet of tokens a theme changes, and a function for each piece. No dependency, no build step to
+use them, no Shadow DOM.
+
+**Status: a contract, no code.** What a component is, how a theme reaches it and how it is checked are in the
+contract; the components follow, each with its own page first.
+
+## Why a repository of its own
+
+Workspace and the applications on it must look and behave alike without each writing its own card, field and tab strip.
+The first consumer's frame wrote its card eight times in four ways and a theme did not reach them all. This repository holds
+each piece once, so a theme reaches every one and an application, or a widget someone else writes later, needs no
+stylesheet of its own.
+
+## Documentation
+
+- [The contract](docs/contract.md): the rules, the names, the tokens, the layout primitives, the first set, how a
+  component is checked, and what is open.
+- [`TODO.md`](TODO.md): the work in order, with its checks.
+
+## Checks
+
+`npm test` runs the tests of the checks; `npm run check` applies them to `src/` (what a component's files may hold, and
+what they weigh against `budgets.json`). Node only, no install.
+
+The first consumer is the frame that is moving into Workspace; Workspace's own pages are at
+[work-a-space/workspace](https://github.com/work-a-space/workspace).

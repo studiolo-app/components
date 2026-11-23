@@ -1,0 +1,6 @@
+/* check: <input type="checkbox" class="ws-check"> or type="radio", inside or beside its <label>. The browser's own control,
+   in the accent and the size of the text around it; it keeps its keyboard, group and form behaviour. Tokens: accent. */
+@layer ws.components {
+  .ws-check { font: inherit; accent-color: var(--ws-accent); width: 1.25em; height: 1.25em; margin: 0; flex-shrink: 0; }
+  .ws-check:enabled { cursor: pointer; }
+}

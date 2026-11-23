@@ -1,0 +1,9 @@
+{
+  "name": "workspace-components",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

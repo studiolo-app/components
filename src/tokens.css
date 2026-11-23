@@ -1,0 +1,12 @@
+/* The defaults of the tokens, and the order of the layers. A theme overrides a token; no component holds a literal.
+   A token is added here when a component uses it (docs/contract.md, "Tokens"). */
+@layer ws.tokens, ws.base, ws.layout, ws.components;
+
+@layer ws.tokens {
+  :where(:root, :host) {
+    --ws-ground: #f4f1ea; --ws-surface: #fffdf8; --ws-raised: #ebe7dc; --ws-ink: #1f2a2e; --ws-muted: #5a696c; --ws-rule: #dfdacd;
+    --ws-accent: #a0512c; --ws-on-accent: #ffffff; --ws-attention: #a0512c;
+    --ws-scrim: color-mix(in srgb, var(--ws-ink) 35%, transparent);
+    --ws-line: 1px; --ws-radius: 16px; --ws-pad: 1.25rem; --ws-tracking: .1em; --ws-dock: 0rem;
+  }
+}
