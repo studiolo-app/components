@@ -1,18 +1,20 @@
 /* menu: menu(trigger, items, { label, align }) wraps a button and opens a popover under it; Escape, a click outside and
    focus back to the trigger are the browser's. items() runs at each opening: { label, icon (a node), href | onclick,
-   current | checked }, { heading } or "separator". data-align="left" lines the menu up with the trigger's left edge.
-   sheet(items, { label }) is the same list in a dialog at the bottom of the screen, the phone's form (see dialog.css).
-   Placement uses CSS anchor positioning. Tokens: surface, raised, ink, muted, rule, line, radius. */
+   current | checked }, { heading } or "separator". data-align="start" lines the menu up with the trigger's start edge.
+   sheet(items, { label, close }) is the same list in a dialog at the bottom of the screen, the phone's form (see dialog.css);
+   close is the caller's button, in a footer.
+   Placement uses CSS anchor positioning in the menu's own direction: it ends where the trigger ends, and "start" where it starts.
+   Tokens: surface, raised, ink, muted, rule, line, radius. Needs base.css. */
 @layer ws.components {
   .ws-menu__host { display: contents; }
-  .ws-menu { box-sizing: border-box; inset: auto; margin: .5rem 0 0; position-area: bottom span-left; position-try-fallbacks: flip-block; min-width: 14rem; max-height: 70dvh; overflow: auto; padding: .375rem; color: var(--ws-ink); background: var(--ws-surface); border: var(--ws-line) solid var(--ws-rule); border-radius: var(--ws-radius); }
-  .ws-menu[data-align=left] { position-area: bottom span-right; }
+  .ws-menu { inset: auto; margin: .5rem 0 0; position-area: self-block-end span-self-inline-start; position-try-fallbacks: flip-block; min-width: 14rem; max-height: 70dvh; overflow: auto; padding: .375rem; color: var(--ws-ink); }
+  .ws-menu[data-align=start] { position-area: self-block-end span-self-inline-end; }
   .ws-menu:popover-open, .ws-menu__list { display: flex; flex-direction: column; }
-  .ws-menu__item { display: flex; align-items: center; gap: .75em; font: inherit; font-size: .875em; color: var(--ws-muted); text-align: left; text-decoration: none; white-space: nowrap; background: none; border: 0; padding: .5em .75em; border-radius: calc(var(--ws-radius) * .6); cursor: pointer; }
+  .ws-menu__item { display: flex; align-items: center; gap: .75em; font-size: .875em; color: var(--ws-muted); text-align: start; text-decoration: none; white-space: nowrap; padding: .5em .75em; }
   .ws-menu__item:hover, .ws-menu__item:focus-visible, .ws-menu__item[aria-current], .ws-menu__item[aria-checked=true] { color: var(--ws-ink); }
   .ws-menu__item:hover, .ws-menu__item:focus-visible { background: var(--ws-raised); }
   .ws-menu__item[aria-current], .ws-menu__item[aria-checked=true] { font-weight: 500; }
   .ws-menu__label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
-  .ws-menu__heading { margin: 0; padding: .5em .75em .25em; font-size: .75em; color: var(--ws-muted); overflow: hidden; text-overflow: ellipsis; }
+  .ws-menu__heading { padding: .5em .75em .25em; font-size: .75em; color: var(--ws-muted); overflow: hidden; text-overflow: ellipsis; }
   .ws-menu__separator { margin: .375rem 0; border: 0; border-top: var(--ws-line) solid var(--ws-rule); }
 }

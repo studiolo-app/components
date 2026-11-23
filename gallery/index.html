@@ -4,6 +4,7 @@
 <title>Workspace components</title>
 <!-- Serve the repository folder with any static server (the script is a module, which a file: address does not allow). -->
 <link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/base.css">
 <link rel="stylesheet" href="../src/button.css">
 <link rel="stylesheet" href="../src/card.css">
 <link rel="stylesheet" href="../src/eyebrow.css">
@@ -15,11 +16,14 @@
 <link rel="stylesheet" href="../src/toast.css">
 <link rel="stylesheet" href="../src/tabs.css">
 <link rel="stylesheet" href="../src/menu.css">
+<link rel="stylesheet" href="../src/skeleton.css">
+<link rel="stylesheet" href="../src/empty.css">
+<link rel="stylesheet" href="../src/layout.css">
 <style>
   /* the gallery's own: a second theme is only other token values */
   body { margin: 0; padding: 1.5rem; font: 1rem/1.4 system-ui, sans-serif; color: var(--ws-ink); background: var(--ws-ground); }
-  [data-theme=dark] { --ws-ground: #101619; --ws-surface: #172025; --ws-ink: #ebe7da; --ws-muted: #9aa8ab; --ws-raised: #202c32; --ws-rule: #2a373d; --ws-accent: #e5a37b; --ws-on-accent: #231208; --ws-attention: #e5a37b; --ws-scrim: rgb(0 0 0 / .6); }
-  [data-theme=sharp] { --ws-radius: 0px; --ws-line: 2px; --ws-tracking: 0; }
+  [data-theme=dark] { --ws-ground: #101619; --ws-surface: #172025; --ws-ink: #ebe7da; --ws-muted: #9aa8ab; --ws-raised: #202c32; --ws-rule: #2a373d; --ws-accent: #e5a37b; --ws-on-accent: #231208; --ws-attention: #e5a37b; --ws-positive: #7fc79a; --ws-scrim: rgb(0 0 0 / .6); }
+  [data-theme=sharp] { --ws-radius: 0px; --ws-line: 2px; --ws-tracking: 0; --ws-focus-color: var(--ws-ink); --ws-focus-width: 3px; --ws-focus-offset: 3px; --ws-focus-halo: 3px; }
   section { padding: 1rem; margin-bottom: 1rem; color: var(--ws-ink); }
   h2 { margin: 0 0 .75rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
   .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: .75rem; }
@@ -85,6 +89,24 @@
       <a class="ws-link" data-tone="muted" href="#">a muted link</a>
       <button class="ws-link">a button that reads as a link</button>
     </div>
+    <div class="ws-grid" data-min="narrow" data-row="loading">
+      <div class="ws-skeleton" role="status" aria-busy="true" aria-label="Loading">
+        <div class="ws-skeleton__bar" aria-hidden="true"></div><div class="ws-skeleton__bar" aria-hidden="true"></div><div class="ws-skeleton__bar" aria-hidden="true"></div>
+      </div>
+      <div class="ws-empty" role="alert" data-tone="error">The list could not be loaded.<button class="ws-button" data-kind="outline">Try again</button></div>
+      <div class="ws-empty">Nothing here yet.<a class="ws-link" href="#">Add the first one</a></div>
+    </div>
+    <div class="ws-stack" data-gap="tight" data-row="layout">
+      <div class="ws-row"><span class="ws-chip">row</span><span class="ws-chip">centred</span><span class="ws-chip" data-size="small">small</span></div>
+      <div class="ws-cluster" data-gap="wide"><span class="ws-chip">cluster, wide gap</span><span class="ws-chip">a</span><span class="ws-chip">b</span><span class="ws-chip">c</span><span class="ws-chip">d</span><span class="ws-chip">e</span><span class="ws-chip">f</span><span class="ws-chip">g</span><span class="ws-chip">h</span></div>
+      <div class="ws-stack" data-align="start" data-gap="none"><span class="ws-chip">stack, start, no gap</span><span class="ws-chip">second</span></div>
+    </div>
+    <div class="ws-row" data-row="focus">
+      <button class="ws-button">tab to me</button>
+      <a class="ws-link" href="#">and to me</a>
+      <input class="ws-field" data-width="auto" size="8" value="and me">
+      <input class="ws-check" type="checkbox" aria-label="and me">
+    </div>
   </section>
 </template>
 <script type="module">
@@ -95,20 +117,21 @@
   import { menu, sheet } from '../src/menu.js';
   const log = [];
   const open = (theme, size) => {
-    const close = button('×', () => box.close(), { shape: 'icon', label: 'Close' });
+    const close = button('×', null, { shape: 'icon', label: 'Close' });
     const box = dialog([
       Object.assign(document.createElement('header'), { className: 'ws-dialog__header' }),
       Object.assign(document.createElement('div'), { className: 'ws-dialog__body', textContent: 'A body that scrolls when it is long. '.repeat(size === 'wide' ? 6 : 3) }),
       Object.assign(document.createElement('footer'), { className: 'ws-dialog__actions' })],
-      { label: 'Example', size, theme: theme === 'light' ? null : theme, onclose: () => log.push('closed ' + theme) });
+      { label: 'Example', size, close, theme: theme === 'light' ? null : theme, onclose: () => log.push('closed ' + theme) });
     const title = Object.assign(document.createElement('h3'), { className: 'ws-dialog__title', textContent: 'A dialog' });
     box.querySelector('header').append(title, close);
     box.querySelector('footer').append(button('Cancel', () => box.close(), { kind: 'outline' }), button('Save', () => box.close(), { kind: 'primary' }));
   };
-  for (const theme of ['light', 'dark', 'sharp']) {
+  for (const theme of ['light', 'dark', 'sharp', 'rtl']) {
     const part = document.getElementById('set').content.cloneNode(true);
     const section = part.querySelector('section');
-    if (theme !== 'light') section.dataset.theme = theme;
+    if (theme === 'rtl') section.dir = 'rtl';
+    else if (theme !== 'light') section.dataset.theme = theme;
     if (theme === 'dark') section.style.background = 'var(--ws-ground)';
     part.querySelector('.name').textContent = theme;
     part.querySelector('[data-row=factory]').append(
@@ -130,8 +153,8 @@
       { label: 'Checked', checked: true, onclick: () => {} }];
     part.querySelector('[data-row=factory]').append(
       menu(button('a menu', null, { kind: 'outline' }), items, { label: 'Example menu', theme: theme === 'light' ? null : theme }),
-      menu(button('left aligned', null, { kind: 'outline' }), items, { label: 'Left menu', align: 'left', theme: theme === 'light' ? null : theme }),
-      button('a sheet', () => sheet(items(), { label: 'Example sheet' }), { kind: 'outline' }));
+      menu(button('start aligned', null, { kind: 'outline' }), items, { label: 'Start menu', align: 'start', theme: theme === 'light' ? null : theme }),
+      button('a sheet', () => sheet(items(), { label: 'Example sheet', close: button('Close', null, { kind: 'outline' }) }), { kind: 'outline' }));
     const shown = part.querySelector('[data-shown]');
     part.querySelector('[data-row=tabs]').prepend(tabs(
       [{ id: 'all', label: 'All' }, { id: 'needs', label: 'Needs you', count: 3 }, { id: 'done', label: 'Done' }], 'all',

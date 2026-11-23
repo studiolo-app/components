@@ -1,5 +1,5 @@
 /* eyebrow: <h2 class="ws-eyebrow">Caption</h2>, the small capitals over a card or a group; any element.
-   Tokens: muted, tracking (0 turns the spacing off; a readable mode may also set text-transform: none). */
+   Tokens: muted, tracking (0 turns the spacing off), case (none turns the capitals off, for a script that has none). Needs base.css. */
 @layer ws.components {
-  .ws-eyebrow { margin: 0; color: var(--ws-muted); font-size: .6875em; font-weight: 600; text-transform: uppercase; letter-spacing: var(--ws-tracking); }
+  .ws-eyebrow { color: var(--ws-muted); font-size: .6875em; font-weight: 600; text-transform: var(--ws-case); letter-spacing: var(--ws-tracking); }
 }

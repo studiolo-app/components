@@ -1,9 +1,9 @@
 /* toast: toast(text, { tone, action, duration }) shows one short message over everything (a popover, so over a dialog too).
    tone "error" is an alert and stays; action is { label, onclick } (Undo). Tokens: ink, ground, attention, on-accent, radius, dock.
-   dock is the height of the host's own fixed bar at the bottom, so the toast sits above it. */
+   dock is the height of the host's own fixed bar at the bottom, so the toast sits above it. Needs base.css. */
 @layer ws.components {
-  .ws-toast { position: fixed; inset: auto auto calc(1rem + var(--ws-dock) + env(safe-area-inset-bottom)) 50%; translate: -50% 0; box-sizing: border-box; width: max-content; max-width: 90vw; margin: 0; padding: .75em 1em; font: inherit; font-size: .875em; color: var(--ws-ground); background: var(--ws-ink); border: 0; border-radius: calc(var(--ws-radius) * .6); }
+  .ws-toast { position: fixed; inset: auto auto calc(1rem + var(--ws-dock) + env(safe-area-inset-bottom)) 50%; translate: -50% 0; width: max-content; max-width: 90vw; padding: .75em 1em; font-size: .875em; color: var(--ws-ground); background: var(--ws-ink); border: 0; }
   .ws-toast:popover-open { display: flex; align-items: center; gap: 1em; }
   .ws-toast[data-tone=error] { color: var(--ws-on-accent); background: var(--ws-attention); }
-  .ws-toast__action { font: inherit; font-weight: 600; color: inherit; text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; }
+  .ws-toast__action { font-weight: 600; color: inherit; text-decoration: underline; padding: 0; }
 }

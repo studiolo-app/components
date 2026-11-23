@@ -1,0 +1,11 @@
+/* skeleton: <div class="ws-skeleton" role="status" aria-busy="true" aria-label="…"> and, inside, one
+   <div class="ws-skeleton__bar" aria-hidden="true"></div> for each row. What is shown while something loads: grey bars where the
+   content will be, never a spinner. The label is the caller's ("Loading"), one status for a screen reader. Every third bar is
+   shorter, like lines of text. The bars pulse; --ws-motion 0 stops them. Tokens: raised, radius, motion. */
+@layer ws.components {
+  .ws-skeleton { display: flex; flex-direction: column; gap: .75em; }
+  .ws-skeleton__bar { height: 1.25em; background: var(--ws-raised); border-radius: calc(var(--ws-radius) * .6); animation: ws-pulse calc(var(--ws-motion) * 1.5s) ease-in-out infinite; }
+  .ws-skeleton__bar:nth-child(3n + 2) { width: 83%; }
+  .ws-skeleton__bar:nth-child(3n) { width: 67%; }
+  @keyframes ws-pulse { 50% { opacity: .5; } }
+}
