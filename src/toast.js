@@ -1,7 +1,8 @@
 import { mark } from './data.js';
-export const toast = (text, { tone, action, duration = tone === 'error' ? 0 : 3500, ...data } = {}) => {
-  document.querySelector('.ws-toast')?.remove();
-  const el = document.createElement('div');
+let last;
+export const toast = (text, { tone, action, duration = tone === 'error' ? 0 : 3500, parts = [], ...data } = {}) => {
+  last?.remove();
+  const el = last = document.createElement('div');
   el.className = 'ws-toast';
   el.popover = 'manual';
   el.setAttribute('role', tone === 'error' ? 'alert' : 'status');
@@ -16,8 +17,14 @@ export const toast = (text, { tone, action, duration = tone === 'error' ? 0 : 35
     label.onclick = () => { el.remove(); action.onclick(); };
     el.append(label);
   }
+  if (duration) el.style.setProperty('--ws-toast-time', duration + 'ms');
+  parts.forEach(part => part(el));
   document.body.append(el);
   el.showPopover();
-  if (duration) setTimeout(() => el.remove(), duration);
+  if (duration) {
+    const clock = el.animate([], duration);
+    clock.onfinish = () => el.remove();
+    for (const type of ['mouseenter', 'mouseleave', 'focusin', 'focusout']) el.addEventListener(type, () => el.matches(':hover, :focus-within') ? clock.pause() : clock.play());
+  }
   return el;
 };

@@ -1,6 +1,9 @@
 // The checks of docs/contract.md that need no browser: what a component's files may hold, and what they weigh.
-// node tools/check.mjs [dir]   (default: src). Exit code 1 when anything is wrong. No dependency: node's own modules only.
+// node tools/check.mjs [dir]   (default: src). Exit code 1 when anything is wrong. Node's own modules and esbuild, which only
+// measures: a file weighs what esbuild's minifier leaves of it, gzipped, the way a build for production would ship it
+// (run `npm install` once for it). The library itself has no dependency.
 
+import { buildSync, transformSync } from 'esbuild';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { extname, join } from 'node:path';
@@ -75,31 +78,63 @@ export function jsViolations(source) {
   return out;
 }
 
-/** The declarations (`property: value`) that `sources` ({ file: css }) repeat in `minFiles` files or more, outside base.css and
- *  tokens.css: what several components share is said once, in base.css. Counts files, not rules. */
-export function repeated(sources, minFiles) {
-  const where = new Map();
+/** A component's file holds what it needs, so what several say alike can drift. The focus ring is the one thing every
+ *  interactive component says, and a theme changes it through its tokens: so each rule that draws one (`outline`) must hold the same
+ *  declarations as the others. `sources` is `{ file: css }`; the ring written most often is the one the rest are compared with. */
+export function ringProblems(sources) {
+  const rings = [];
   for (const [file, source] of Object.entries(sources)) {
-    if (file === 'base.css' || file === 'tokens.css') continue;
     walk(withoutComments(source, 'css'), ({ prelude, body }) => {
-      if (prelude.startsWith('@') || body === undefined) return;
-      for (const declaration of body.split(';')) {
-        const at = declaration.indexOf(':');
-        if (at >= 0) {
-          const pair = `${declaration.slice(0, at).trim()}: ${declaration.slice(at + 1).trim()}`;
-          where.set(pair, (where.get(pair) ?? new Set()).add(file));
-        }
-      }
+      if (prelude.startsWith('@') || body === undefined || !/(?:^|;)\s*outline\s*:/.test(body)) return;
+      rings.push({ file, prelude, text: body.split(';').map(d => d.trim().replace(/\s+/g, ' ')).filter(Boolean).join('; ') });
     });
   }
-  return [...where].filter(([, files]) => files.size >= minFiles).map(([pair, files]) => ({ pair, files: [...files] }))
-    .sort((a, b) => b.files.length - a.files.length);
+  const count = new Map();
+  for (const { text } of rings) count.set(text, (count.get(text) ?? 0) + 1);
+  const usual = [...count].sort((a, b) => b[1] - a[1])[0]?.[0];
+  return rings.filter(ring => ring.text !== usual).map(({ file, prelude }) => `${file}: the focus ring of ${prelude} is not the one the other components draw`);
 }
 
-/** Lines of code (no blank line, no comment) and the gzip size of the file as it is shipped. */
+/** The corner of a control is the theme's radius times a factor, written in every control's file: the factors must be one. */
+export function radiusProblems(sources) {
+  const found = [];
+  for (const [file, source] of Object.entries(sources)) {
+    walk(withoutComments(source, 'css'), ({ prelude, body }) => {
+      if (prelude.startsWith('@') || body === undefined) return;
+      for (const [, factor] of body.matchAll(/(?:^|;)\s*border-radius\s*:\s*calc\(\s*var\(--ws-radius\)\s*\*\s*([^)\s]+)\s*\)/g)) found.push({ file, prelude, factor });
+    });
+  }
+  const count = new Map();
+  for (const { factor } of found) count.set(factor, (count.get(factor) ?? 0) + 1);
+  const usual = [...count].sort((a, b) => b[1] - a[1])[0]?.[0];
+  return found.filter(item => item.factor !== usual).map(({ file, prelude, factor }) => `${file}: the corner of ${prelude} is the radius times ${factor}, not ${usual} like the other controls`);
+}
+
+/** A token a component reads with no fallback (`var(--ws-x)`) must be defined somewhere: in the tokens file, in a rule of a stylesheet or in a
+ *  script that sets it (`setProperty('--ws-x', …)`); a theme that leaves it out would otherwise draw with nothing. `sources` is `{ file: text }`
+ *  for the stylesheets and the scripts. */
+export function tokenProblems(sources) {
+  const defined = new Set(), reads = [];
+  for (const [file, source] of Object.entries(sources)) {
+    const code = withoutComments(source, file.endsWith('.js') ? 'js' : 'css');
+    if (file.endsWith('.css')) {
+      for (const [, name] of code.matchAll(/(?:^|[;{\s])(--ws-[a-z0-9-]+)\s*:/g)) defined.add(name);
+      for (const [, name] of code.matchAll(/var\(\s*(--ws-[a-z0-9-]+)\s*\)/g)) reads.push({ file, name });
+    } else {
+      for (const [, name] of code.matchAll(/['"`](--ws-[a-z0-9-]+)['"`]/g)) defined.add(name);
+    }
+  }
+  const seen = new Set();
+  return reads.filter(({ file, name }) => !defined.has(name) && !seen.has(file + name) && seen.add(file + name)).map(({ file, name }) => `${file}: var(${name}) is read with no fallback and nothing defines it`);
+}
+
+const gzipped = text => gzipSync(text, { level: 9 }).length;
+const minified = (source, loader) => transformSync(source, { loader, minify: true }).code;
+
+/** Lines of code (no blank line, no comment) and the gzip size of the file minified by esbuild, as a build for production ships it. */
 export function measure(source, kind) {
   const lines = withoutComments(source, kind).split(/\r?\n/).filter(line => line.trim()).length;
-  return { lines, gzip: gzipSync(source, { level: 9 }).length };
+  return { lines, gzip: gzipped(minified(source, kind)) };
 }
 
 /** `budgets` is `{ "button.css": {lines, gzip}, …, "total": {gzip} }`, the owner's figures. */
@@ -115,31 +150,45 @@ export function budgetProblems(rows, budgets) {
   return out;
 }
 
-/** Every file of the folder, measured and checked. `budgets.duplicates.files`, when the owner has set it, is the number of files
- *  a declaration may be in before it must move to base.css; with none set, repetition is not a problem (`--duplicates` lists it). */
+/** `pieces` is `{ dialog: { files: [...], library: bytes, source: "name version" }, … }`: the lightest library found for a piece,
+ *  measured by the owner's rule. A piece, with `tokens.css` that every one needs, may not weigh more than that
+ *  library: its scripts bundled with what they import (a module shared by two is counted once), its stylesheets minified, all
+ *  by esbuild, in one gzip stream. `dir` is the folder of the files and `sources` is `{ file: text }`. */
+export function pieceProblems(dir, sources, pieces = {}) {
+  const out = [];
+  for (const [name, { files, library, source }] of Object.entries(pieces)) {
+    const wanted = [...files, 'tokens.css'], missing = wanted.filter(file => !(file in sources));
+    if (missing.length) { out.push(`${name}: no such file: ${missing.join(', ')}`); continue; }
+    const scripts = files.filter(file => file.endsWith('.js')).map(file => join(dir, file));
+    const code = [...wanted.filter(file => file.endsWith('.css')).map(file => minified(sources[file], 'css')),
+      ...(scripts.length ? buildSync({ entryPoints: scripts, bundle: true, splitting: true, format: 'esm', minify: true, write: false, outdir: join(dir, '.out'), logLevel: 'silent' }).outputFiles.map(file => file.text) : [])].join('\n');
+    const size = gzipped(code);
+    if (size > library) out.push(`${name}: ${size} B gzip with tokens, over the lightest library found, ${source}, at ${library} B`);
+  }
+  return out;
+}
+
+/** Every file of the folder, measured and checked. */
 export function checkDir(dir, budgets) {
-  const rows = [], problems = [], css = {};
+  const rows = [], problems = [], css = {}, sources = {};
   for (const file of existsSync(dir) ? readdirSync(dir).sort() : []) {
     const kind = extname(file).slice(1);
     if (kind !== 'css' && kind !== 'js') continue;
     const source = readFileSync(join(dir, file), 'utf8');
+    sources[file] = source;
     if (kind === 'css') css[file] = source;
     rows.push({ file, ...measure(source, kind) });
     const found = kind === 'css' ? cssViolations(source, { tokens: file === 'tokens.css' }) : jsViolations(source);
     problems.push(...found.map(problem => `${file}: ${problem}`));
   }
-  const limit = budgets.duplicates?.files;
-  if (limit) for (const { pair, files } of repeated(css, limit)) problems.push(`${pair} is in ${files.length} files (${files.join(', ')}): say it once in base.css`);
-  return { rows, problems: [...problems, ...budgetProblems(rows, budgets)], css };
+  return { rows, problems: [...problems, ...ringProblems(css), ...radiusProblems(css), ...tokenProblems(sources), ...budgetProblems(rows, budgets), ...pieceProblems(dir, sources, budgets.pieces)] };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('..', import.meta.url));
   const budgetsFile = join(root, 'budgets.json');
-  const args = process.argv.slice(2), list = args.includes('--duplicates');
-  const { rows, problems, css } = checkDir(args.find(arg => !arg.startsWith('--')) ?? join(root, 'src'), existsSync(budgetsFile) ? JSON.parse(readFileSync(budgetsFile, 'utf8')) : {});
-  if (list) for (const { pair, files } of repeated(css, 2)) console.log(`${String(files.length).padStart(2)} files  ${pair}`);
-  else for (const { file, lines, gzip } of rows) console.log(`${file.padEnd(24)} ${String(lines).padStart(4)} lines ${String(gzip).padStart(6)} B gzip`);
+  const { rows, problems } = checkDir(process.argv[2] ?? join(root, 'src'), existsSync(budgetsFile) ? JSON.parse(readFileSync(budgetsFile, 'utf8')) : {});
+  for (const { file, lines, gzip } of rows) console.log(`${file.padEnd(24)} ${String(lines).padStart(4)} lines ${String(gzip).padStart(6)} B gzip`);
   for (const problem of problems) console.error(`FAIL ${problem}`);
   console.log(problems.length ? `${problems.length} problem(s)` : `${rows.length} file(s) pass`);
   process.exit(problems.length ? 1 : 0);

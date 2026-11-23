@@ -1,7 +1,8 @@
 /* link: <a class="ws-link" href="…">, or <button class="ws-link"> for an action that reads as a link.
-   data-tone="muted" is the quiet one; the accent is the default. Tokens: accent, muted, ink. Needs base.css. */
+   data-tone="muted" is the quiet one; the accent is the default. Tokens: accent, muted, ink, focus. Needs tokens.css. */
 @layer ws.components {
-  .ws-link { color: var(--ws-accent); text-decoration: underline; text-underline-offset: .25em; padding: 0; }
+  .ws-link { font: inherit; color: var(--ws-accent); background: none; cursor: pointer; text-decoration: underline; text-underline-offset: .25em; padding: 0; border: 0; }
+  .ws-link:focus-visible { outline: var(--ws-focus-width) solid var(--ws-focus-color, var(--ws-accent)); outline-offset: var(--ws-focus-offset); box-shadow: 0 0 0 var(--ws-focus-halo) var(--ws-ground); }
   .ws-link[data-tone=muted] { color: var(--ws-muted); }
   .ws-link[data-tone=muted]:hover { color: var(--ws-ink); }
 }

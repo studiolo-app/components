@@ -1,13 +1,18 @@
 /* The defaults of the tokens, and the order of the layers. A theme overrides a token; no component holds a literal.
-   A token is added here when a component uses it. */
-@layer ws.tokens, ws.base, ws.layout, ws.components;
+   A token is added here when a component uses it. The colours are pairs, light-dark(light, dark): they follow the
+   color-scheme of the element a component is in, so `color-scheme: dark` on any part of the page turns that part dark, and
+   `color-scheme: light dark` on the page follows the person's system. Nothing here sets color-scheme, so a page that does not
+   is light, as before. */
+@layer ws.tokens, ws.layout, ws.components;
 
 @layer ws.tokens {
   :where(:root, :host) {
-    --ws-ground: #f4f1ea; --ws-surface: #fffdf8; --ws-raised: #ebe7dc; --ws-ink: #1f2a2e; --ws-muted: #5a696c; --ws-rule: #dfdacd;
-    --ws-accent: #a0512c; --ws-on-accent: #ffffff; --ws-attention: #a0512c; --ws-positive: #2e6b44;
-    --ws-scrim: color-mix(in srgb, var(--ws-ink) 35%, transparent);
-    --ws-line: 1px; --ws-radius: 16px; --ws-pad: 1.25rem; --ws-gap: 1rem; --ws-tracking: .1em; --ws-case: uppercase; --ws-dock: 0rem;
+    --ws-ground: light-dark(#f4f1ea, #101619); --ws-surface: light-dark(#fffdf8, #172025); --ws-raised: light-dark(#ebe7dc, #202c32);
+    --ws-ink: light-dark(#1f2a2e, #ebe7da); --ws-muted: light-dark(#5a696c, #9aa8ab); --ws-rule: light-dark(#dfdacd, #2a373d);
+    --ws-accent: light-dark(#a0512c, #e5a37b); --ws-on-accent: light-dark(#ffffff, #231208);
+    --ws-attention: light-dark(#a0512c, #e5a37b); --ws-positive: light-dark(#2e6b44, #7fc79a);
+    --ws-scrim: light-dark(color-mix(in srgb, #1f2a2e 35%, transparent), rgb(0 0 0 / .6));
+    --ws-line: 1px; --ws-radius: 16px; --ws-pad: 1.25rem; --ws-gap: 1rem; --ws-measure: 68ch; --ws-tracking: .1em; --ws-case: uppercase; --ws-dock: 0rem; --ws-dot: 1;
     --ws-focus-width: 2px; --ws-focus-offset: 2px; --ws-focus-halo: 0; --ws-motion: 1;
   }
 }

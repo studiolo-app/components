@@ -4,8 +4,8 @@ The interface pieces every part of Workspace draws the same way: a button, a fie
 HTML elements, one stylesheet of tokens a theme changes, and a function for each piece. No dependency, no build step to
 use them, no Shadow DOM.
 
-**Status: a contract and a first set of thirteen components and four layout primitives** (`src/`, seen in `gallery/index.html`). What a component is, how a
-theme reaches it and how it is checked are in the contract. A component's CSS needs `src/tokens.css` and `src/base.css`, and `src/layout.css` for the layout primitives.
+**Status: a contract and a first set of sixteen components and five layout primitives** (`src/`, seen in `gallery/index.html`). What a component is, how a
+theme reaches it and how it is checked are in the contract. A component's CSS needs `src/tokens.css` and nothing else; the layout primitives are `src/layout.css`.
 
 ## Why a repository of its own
 
@@ -23,7 +23,8 @@ stylesheet of its own.
 ## Checks
 
 `npm test` runs the tests of the checks; `npm run check` applies them to `src/` (what a component's files may hold, and
-what they weigh against `budgets.json`). Node only, no install.
+what they weigh against `budgets.json`). Node and one tool, esbuild, which only measures the weight as a build for production
+would leave it (`npm install` once; nothing to install to use a component).
 
 The first consumer is the frame that is moving into Workspace; Workspace's own pages are at
 [work-a-space/workspace](https://github.com/work-a-space/workspace).

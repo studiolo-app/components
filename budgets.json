@@ -1,26 +1,55 @@
 {
-  "base.css": { "lines": 15, "gzip": 550 },
-  "tokens.css": { "lines": 10, "gzip": 450 },
-  "button.css": { "lines": 17, "gzip": 650 },
-  "button.js": { "lines": 11, "gzip": 400 },
-  "card.css": { "lines": 4, "gzip": 350 },
-  "check.css": { "lines": 4, "gzip": 300 },
-  "chip.css": { "lines": 9, "gzip": 550 },
+  "avatar.css": { "lines": 5, "gzip": 250 },
+  "tokens.css": { "lines": 12, "gzip": 450 },
+  "button.css": { "lines": 18, "gzip": 450 },
+  "button.js": { "lines": 11, "gzip": 250 },
+  "card.css": { "lines": 4, "gzip": 150 },
+  "check.css": { "lines": 5, "gzip": 250 },
+  "choice.css": { "lines": 14, "gzip": 550 },
+  "chip.css": { "lines": 15, "gzip": 600 },
   "data.js": { "lines": 4, "gzip": 150 },
-  "dialog.css": { "lines": 11, "gzip": 750 },
+  "dialog.css": { "lines": 11, "gzip": 500 },
   "dialog.js": { "lines": 13, "gzip": 300 },
-  "empty.css": { "lines": 4, "gzip": 450 },
-  "eyebrow.css": { "lines": 3, "gzip": 300 },
-  "field.css": { "lines": 6, "gzip": 450 },
-  "layout.css": { "lines": 17, "gzip": 700 },
-  "link.css": { "lines": 5, "gzip": 350 },
-  "menu.css": { "lines": 13, "gzip": 900 },
+  "empty.css": { "lines": 4, "gzip": 200 },
+  "eyebrow.css": { "lines": 3, "gzip": 150 },
+  "field.css": { "lines": 8, "gzip": 350 },
+  "layout.css": { "lines": 18, "gzip": 400 },
+  "link.css": { "lines": 6, "gzip": 300 },
+  "menu-check.css": { "lines": 3, "gzip": 200 },
+  "menu.css": { "lines": 14, "gzip": 650 },
   "menu.js": { "lines": 55, "gzip": 1100 },
-  "skeleton.css": { "lines": 7, "gzip": 550 },
-  "tabs.css": { "lines": 7, "gzip": 550 },
+  "sheet.css": { "lines": 4, "gzip": 250 },
+  "sheet.js": { "lines": 7, "gzip": 250 },
+  "skeleton.css": { "lines": 8, "gzip": 300 },
+  "tabs.css": { "lines": 9, "gzip": 450 },
   "tabs.js": { "lines": 39, "gzip": 650 },
-  "toast.css": { "lines": 6, "gzip": 600 },
-  "toast.js": { "lines": 23, "gzip": 450 },
-  "total": { "gzip": 10750 },
-  "duplicates": { "files": 8 }
+  "toast.css": { "lines": 8, "gzip": 500 },
+  "toast.js": { "lines": 30, "gzip": 500 },
+  "navlink.css": { "lines": 10, "gzip": 550 },
+  "toast-bar.css": { "lines": 5, "gzip": 300 },
+  "toast-close.css": { "lines": 5, "gzip": 250 },
+  "toast-close.js": { "lines": 6, "gzip": 150 },
+  "toast-place.css": { "lines": 6, "gzip": 150 },
+  "total": { "gzip": 10300 },
+  "pieces": {
+    "dialog": { "files": [
+        "dialog.css",
+        "dialog.js",
+        "data.js"
+      ], "library": 1713, "source": "a11y-dialog 8.1.5" },
+    "toast": { "files": [
+        "toast.css",
+        "toast.js",
+        "data.js"
+      ], "library": 2626, "source": "toastify-js 1.12.0 with its CSS" },
+    "tabs": { "files": [
+        "tabs.css",
+        "tabs.js",
+        "data.js"
+      ], "library": 2819, "source": "@u-elements/u-tabs 2.0.0" },
+    "menu": { "files": [
+        "menu.css",
+        "menu.js"
+      ], "library": 1735, "source": "@github/details-menu-element 1.0.13" }
+  }
 }
