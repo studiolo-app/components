@@ -52,11 +52,7 @@ Only work whose outcome can be checked now. One outcome per entry, with `Done wh
    approved before its code. Notes, for its next sync: `base.css` is gone, so its import and the `ws.base` layer go; a page loads
    the files it uses, and the new ones are `avatar`, `choice`, `navlink`, `menu-check`, `sheet` (with `sheet.js`, which `menu.js` no longer
    holds) and the toast's parts.
-10. **The card's treatments, its edge and its small-heading style.** Why: the first consumer's themes choose flat, filled,
-    outline, offset or lifted tiles, an accent edge on the top or the left, and capitals or not on the title; it writes
-    them as `html[data-tile] .tile` rules in its own stylesheet, so a theme of the library does not reach them. Done when
-    `data-treatment` and `data-edge` are on `ws-card` (the contract already says so), the owner has settled which
-    treatments exist, and the first consumer maps its theme to them and drops its rules. Blocked by: 5.
+10. **The first consumer takes the card's treatments.** Why: its themes choose flat, filled, outline, offset or lifted tiles, an accent edge on the top or the left, and capitals or not on the title, and it writes them as `html[data-tile] .tile` rules in its own stylesheet, so a theme of the library does not reach them. The library has them now (`card-treatment.css`, `data-treatment`, `data-edge`; `docs/contract.md`, "Tokens"), and the capitals are the eyebrow's token `case`. Done when the first consumer loads the file, writes the attributes from its theme, accepts the shadows as the library draws them (not its own) and drops its rules. Blocked by: 5.
 12. **The notice.** Why: 1 use (a message with a title, a text and links, shown when an import ends), so it waits for a second use.
     Done when the owner has chosen: a variant of the toast (a title and links), a component of its own, or a piece the
     first consumer keeps, composed from `ws-card` and `ws-link`.

@@ -1,0 +1,15 @@
+/* card-treatment: optional. Load it after card.css for the treatments a theme chooses by name, written on the card by the host, which
+   reads the theme: data-treatment="flat|filled|outline|offset|lifted" and data-edge="top|start". flat is a rule above and no box, filled a
+   raised ground and no line, outline the ink for the line, offset a heavier line and a hard shadow beside it, lifted a soft shadow; an
+   edge is an accent line on the top or on the side where the text starts (the left, in a left-to-right page). A treatment is one
+   or the other, an edge goes with any. The shadows take their colour from the token shadow. Tokens: ink, raised, accent, shadow, line.
+   Needs card.css. */
+@layer ws.components {
+  .ws-card[data-treatment=flat] { background: transparent; border-color: transparent; border-block-start-color: var(--ws-ink); border-radius: 0; padding-inline: .125rem; }
+  .ws-card[data-treatment=filled] { background: var(--ws-raised); border-color: transparent; }
+  .ws-card[data-treatment=outline] { background: transparent; border-color: var(--ws-ink); }
+  .ws-card[data-treatment=offset] { border: calc(var(--ws-line) * 2) solid var(--ws-ink); box-shadow: .3rem .3rem 0 var(--ws-ink); }
+  .ws-card[data-treatment=lifted] { box-shadow: 0 .0625rem .125rem var(--ws-shadow), 0 .25rem .625rem -.25rem var(--ws-shadow); }
+  .ws-card[data-edge=top] { border-block-start: calc(var(--ws-line) * 4) solid var(--ws-accent); }
+  .ws-card[data-edge=start] { border-inline-start: calc(var(--ws-line) * 5) solid var(--ws-accent); }
+}

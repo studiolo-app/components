@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="../src/sheet.css">
 <link rel="stylesheet" href="../src/skeleton.css">
 <link rel="stylesheet" href="../src/empty.css">
+<link rel="stylesheet" href="../src/card-treatment.css">
 <link rel="stylesheet" href="../src/layout.css">
 <style>
   /* the gallery's own: a second theme is only other token values */
@@ -68,6 +69,15 @@
       <div class="ws-card"><h3 class="ws-eyebrow">An eyebrow</h3>A card under a caption.</div>
     </div>
     <div class="row" data-row="measure"><p class="ws-measure" style="margin:0">Running text keeps to the measure of the theme, about sixty-eight characters of its own size, however wide the place it is in: the eye finds the start of the next line only so far away. A theme sets it with one token.</p></div>
+    <div class="row" data-row="treatments" style="gap:1.25rem">
+      <div class="ws-card" data-treatment="flat">flat</div>
+      <div class="ws-card" data-treatment="filled">filled</div>
+      <div class="ws-card" data-treatment="outline">outline</div>
+      <div class="ws-card" data-treatment="offset">offset</div>
+      <div class="ws-card" data-treatment="lifted">lifted</div>
+      <div class="ws-card" data-edge="top">edge top</div>
+      <div class="ws-card" data-edge="start" data-treatment="lifted">edge start, lifted</div>
+    </div>
     <div class="row" data-row="fields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))">
       <label>Name<input class="ws-field" placeholder="a placeholder"></label>
       <label>Kind<select class="ws-field"><option>one</option><option>two</option></select></label>

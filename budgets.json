@@ -4,6 +4,7 @@
   "button.css": { "lines": 18, "gzip": 450 },
   "button.js": { "lines": 11, "gzip": 250 },
   "card.css": { "lines": 4, "gzip": 150 },
+  "card-treatment.css": { "lines": 9, "gzip": 300 },
   "check.css": { "lines": 5, "gzip": 250 },
   "choice.css": { "lines": 14, "gzip": 550 },
   "chip.css": { "lines": 15, "gzip": 600 },
@@ -30,7 +31,7 @@
   "toast-close.css": { "lines": 5, "gzip": 250 },
   "toast-close.js": { "lines": 6, "gzip": 150 },
   "toast-place.css": { "lines": 6, "gzip": 150 },
-  "total": { "gzip": 10300 },
+  "total": { "gzip": 10650 },
   "pieces": {
     "dialog": { "files": [
         "dialog.css",
