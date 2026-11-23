@@ -1,0 +1,21 @@
+/* choice: <label class="ws-choice"><input type="radio" name="x"> …what the caller puts…</label>, a radio or a checkbox drawn as a
+   whole card. The native input stays, laid transparent over the card, so the group, the arrow keys, Space, the form value and
+   what a screen reader says are the browser's; the caller's content is the label. Checked is `:checked`, never a class.
+   For a segmented row put the choices in <div class="ws-choices">: the borders join, the ends are rounded and the card's
+   padding is kept. A card form needs no group: the caller lays the choices out with ws-stack, ws-cluster or ws-grid. The
+   library draws no check mark and holds no text. Tokens: surface, rule, raised, accent, radius, line, focus. Needs tokens.css.
+   Forced colours: checked is drawn in system colours. */
+@layer ws.components {
+  .ws-choice { box-sizing: border-box; position: relative; display: block; padding: .625em 1em; cursor: pointer; background: var(--ws-surface); border: var(--ws-line) solid var(--ws-rule); border-radius: calc(var(--ws-radius) * .6); }
+  .ws-choice:has(:focus-visible) { outline: var(--ws-focus-width) solid var(--ws-focus-color, var(--ws-accent)); outline-offset: var(--ws-focus-offset); box-shadow: 0 0 0 var(--ws-focus-halo) var(--ws-ground); }
+  .ws-choice > input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: inherit; }
+  .ws-choice:has(:enabled:not(:checked)):hover { background: var(--ws-raised); }
+  .ws-choice:has(:checked) { z-index: 1; border-color: var(--ws-accent); background: color-mix(in srgb, var(--ws-accent) 15%, transparent); }
+  .ws-choice:has(:disabled) { opacity: .4; cursor: default; }
+  .ws-choices { display: inline-flex; }
+  .ws-choices > .ws-choice { border-radius: 0; }
+  .ws-choices > .ws-choice + .ws-choice { margin-inline-start: calc(var(--ws-line) * -1); }
+  .ws-choices > .ws-choice:first-child { border-start-start-radius: calc(var(--ws-radius) * .6); border-end-start-radius: calc(var(--ws-radius) * .6); }
+  .ws-choices > .ws-choice:last-child { border-start-end-radius: calc(var(--ws-radius) * .6); border-end-end-radius: calc(var(--ws-radius) * .6); }
+  @media (forced-colors: active) { .ws-choice:has(:checked) { background: Highlight; color: HighlightText; } }
+}

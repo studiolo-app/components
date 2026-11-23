@@ -1,6 +1,8 @@
 /* check: <input type="checkbox" class="ws-check"> or type="radio", inside or beside its <label>. The browser's own control,
-   in the accent and the size of the text around it; it keeps its keyboard, group and form behaviour. Tokens: accent. Needs base.css. */
+   in the accent and the size of the text around it; it keeps its keyboard, group and form behaviour. Tokens: accent, focus.
+   Needs tokens.css. */
 @layer ws.components {
-  .ws-check { accent-color: var(--ws-accent); width: 1.25em; height: 1.25em; flex-shrink: 0; }
+  .ws-check { font: inherit; margin: 0; accent-color: var(--ws-accent); width: 1.25em; height: 1.25em; flex-shrink: 0; }
+  .ws-check:focus-visible { outline: var(--ws-focus-width) solid var(--ws-focus-color, var(--ws-accent)); outline-offset: var(--ws-focus-offset); box-shadow: 0 0 0 var(--ws-focus-halo) var(--ws-ground); }
   .ws-check:enabled { cursor: pointer; }
 }

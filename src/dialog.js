@@ -6,7 +6,7 @@ export const dialog = (children, { label, onclose, close, ...data } = {}) => {
   if (label) el.setAttribute('aria-label', label);
   el.append(...[children].flat().filter(Boolean));
   el.onclose = () => { el.remove(); onclose?.(); };
-  if (close) close.onclick = () => el.close();
+  close?.addEventListener('click', () => el.close());
   document.body.append(el);
   el.showModal();
   return el;

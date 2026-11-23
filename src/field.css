@@ -1,9 +1,12 @@
 /* field: <input class="ws-field">, the same on <select> and <textarea>; pair it with a <label> by for/id.
-   Full width by default; data-width="auto" fits the content (a number, a date). The focus ring is drawn by base.css.
-   Tokens: ground, ink, muted, rule, line, radius. Needs base.css. */
+   Full width by default; data-width="auto" fits the content (a number, a date); data-shape="pill" rounds it fully, like the
+   button's (a search, a filter).
+   Tokens: ground, ink, muted, rule, line, radius, focus. Needs tokens.css. */
 @layer ws.components {
-  .ws-field { width: 100%; min-width: 0; color: var(--ws-ink); background: var(--ws-ground); padding: .5em .75em; border: var(--ws-line) solid var(--ws-rule); }
+  .ws-field { box-sizing: border-box; font: inherit; width: 100%; min-width: 0; color: var(--ws-ink); background: var(--ws-ground); padding: .5em .75em; border: var(--ws-line) solid var(--ws-rule); border-radius: calc(var(--ws-radius) * .6); }
+  .ws-field:focus-visible { outline: var(--ws-focus-width) solid var(--ws-focus-color, var(--ws-accent)); outline-offset: var(--ws-focus-offset); box-shadow: 0 0 0 var(--ws-focus-halo) var(--ws-ground); }
   .ws-field[data-width=auto] { width: auto; }
+  .ws-field[data-shape=pill] { border-radius: 100vmax; }
   .ws-field::placeholder { color: var(--ws-muted); }
   .ws-field:disabled { opacity: .6; cursor: not-allowed; }
 }

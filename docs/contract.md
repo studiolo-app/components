@@ -4,7 +4,7 @@ This page is the contract every component of this repository keeps, and every co
 component is, how a theme reaches it, how it is named, and how it is checked. It does not say how a component is built
 inside: that is each component's own page (`docs/components/`), written before its code.
 
-Status: **a contract and a first set of thirteen components and four layout primitives** (`src/`). What is tagged **[decided]** the owner took; **[proposal]** is for the owner to confirm;
+Status: **a contract and a first set of sixteen components and five layout primitives** (`src/`). What is tagged **[decided]** the owner took; **[proposal]** is for the owner to confirm;
 **[measured]** was run, with where.
 
 ## What this is for
@@ -92,33 +92,35 @@ any other budget.
   else inside a component is private, and a theme or widget must not depend on it.
 - A custom property is `--ws-<name>`; one that only a component reads is `--ws-<component>-<name>`.
 - A factory is the component's name as a function (`button`, `dialog`), in `src/<component>.js`; its stylesheet is
-  `src/<component>.css`. What several components share is in `src/base.css`.
+  `src/<component>.css`. A component's files hold everything it needs; the one file several share is `src/tokens.css`.
 
 ## Cascade layers
 
-The library declares `@layer ws.tokens, ws.base, ws.layout, ws.components;` and puts every rule in one of them. A consumer
+The library declares `@layer ws.tokens, ws.layout, ws.components;` and puts every rule in one of them. A consumer
 imports it before its own layers, so a rule of the consumer wins over a component without raising specificity, and an
 application with no layers wins as well. Defaults of the tokens are set on `:where(:root, :host)`, so they work on the page and
 inside a container that adopts the sheet, and any theme overrides them with no specificity fight.
 
-**[decided] `base.css` is the `ws.base` layer.** A declaration that several components share (a control's `font: inherit`, the
-bare button, the radius of a control, the pill, the panel's surface and line, `box-sizing`, `margin: 0`) is written once there,
-in a rule that lists the components. Every component needs it, loaded after `tokens.css`; the head comment of each says so. A
-component's own rule is in a later layer, so it wins over the base and a variant never fights it (a variant of a component
-that the base also styles is written in the component, not in the base). Adding a component means adding it to the lists it
-belongs to.
+**[decided] A component's files hold all it needs, with no shared base file** (the owner, 2026-11-23). What several components say
+alike (a control's `font: inherit`, the bare button, the radius of a control, the pill, the panel's surface and line,
+`box-sizing`, `margin: 0`, the focus ring) each file says in its own rules, and gzip folds the repetition. So a piece is its own
+files and `tokens.css` and nothing else, a consumer may load one component alone, and adding a component changes no other file.
+The one thing every interactive component says, the focus ring, is checked to be the same text everywhere (section "How it is
+checked"), so a theme still reaches all of them through the focus tokens. This replaced a `base.css` that listed the components
+for each shared declaration, which every piece had to be charged for and which grew with each new component.
 
-**[measured]** here, by `gzip -9` of the files as they were (commit `e94e14f`) and as they are, comments included: the CSS of the
-eleven components, concatenated, 3,527 B before and 3,738 B after (`base.css` and its notes added); the code alone, without
-comments, 7,556 B raw before and 7,312 B after, 1,830 B gzip before and 1,877 B after. So the base does not make the library
-smaller once it is compressed, since gzip already folds the repeated declarations; the reason for it is one place to fix and one
-place a new component looks first.
+**[measured]** here, esbuild 0.28.2 and `gzip -9`, the CSS of the set (20 files, minified, concatenated, as a consumer that bundles
+them ships it): 2,926 B with `base.css`, 2,900 B without it (before the toast's parts and the colour pairs); brotli -11, 2,614 B and 2,585 B. Minified and not compressed it is
+larger, 11,780 B and 13,770 B, which is the repetition gzip folds. A consumer that serves each file apart pays more, since each
+file is compressed alone (not remeasured after the change; before it, by an automatic copy of the base into each file, the
+files summed to 5,510 B with the base and 6,343 B without).
 
-**[measured]** that it changes nothing drawn, in Chrome 158: the gallery at `e94e14f` and as it is, in two frames of one size.
-The computed styles of its 183 `.ws-*` elements are the same, except the random anchor names and the width of the button whose
-label was renamed. Opened, the dialog, the wide dialog, the toasts, the menu and the sheet (every child included) differ only in
-`text-align: left` becoming `start`, which draws the same on a left-to-right page. Outlines (focus, hover) were left out of the
-comparison, and Firefox and Safari were not tried.
+**[measured]** that it changes nothing drawn, in Chrome 158: the gallery before and after, in two frames of one size, every
+computed property of 2,760 snapshots (each `.ws-` element, its `::before` and `::after`, and the opened dialog, wide dialog,
+toasts, menus and sheet with every child and the dialog's `::backdrop`, in the four sections) is equal, except the opacity of the
+20 skeleton bars, which is where their animation was when each frame was read. The focus ring was compared apart: of 436 focusable
+elements, 264 took `:focus-visible` and the other 172 were equal too; outline and box shadow are the same in all. Not tried:
+Firefox, Safari.
 
 ## Tokens
 
@@ -130,11 +132,13 @@ here.
 |---|---|
 | Surfaces and ink | `ground`, `surface`, `raised`, `ink`, `muted`, `faint`, `rule` |
 | Accent and state | `accent`, `on-accent`, `attention`, `positive` (built; no component reads it yet, it is there for a host's theme, which asked for it by name), `neutral`, `secondary` |
-| Shape | `radius` (a control uses 0.6 of it), `line`, `gap` (built, the layout primitives read it), `pad`, `icon-stroke` |
+| Shape | `radius` (a control uses 0.6 of it), `line`, `gap` (built, the layout primitives read it), `pad`, `measure` (built, `68ch`: the longest a line of running text may be, read by `ws-measure`), `icon-stroke` |
 | Type | `font`, `display`, `tracking` (spacing of capitals), `case` (the eyebrow's capitals: `uppercase` or `none`, **[decided]**, built), `title-weight`, `title-tracking`, `title-scale`, `accent-style`, `figure-weight` |
+| Status | `dot`: 1 or 0, **[decided]** built; the chip's status dot (`data-dot`: neutral, positive, attention, accent) is drawn at 1 and gone, with its gap, at 0, so a theme says a status as a plain word; the tones are the tokens `muted`, `positive`, `attention` and `accent`, and the word beside the dot carries the meaning. Not measured in a browser; a stamp (a boxed, capital word) is not built |
 | Motion | `motion`: 1 or 0; every duration is `calc(var(--ws-motion) * N)`, so 0 stops motion and a keyframe animation with it (built; `skeleton` reads it) |
-| Focus | `focus-color`, `focus-width`, `focus-offset`, `focus-halo` (built, drawn by `base.css`: the halo is the width of a ring in the ground colour around the outline, 0 by default; `focus-color` has no default, the ring is the accent where it is drawn) |
-| Layer | `scrim` (the colour behind a modal) |
+| Focus | `focus-color`, `focus-width`, `focus-offset`, `focus-halo` (built, drawn by each interactive component's own focus rule: the halo is the width of a ring in the ground colour around the outline, 0 by default; `focus-color` has no default, the ring is the accent where it is drawn) |
+| Layer | `scrim` (the colour behind a modal; a pair of its own, not made from `ink`, so a theme on a part of the page cannot leave it behind) |
+| Component | `toast-edge` (built, the gap of a toast to the screen's edge, `1rem`; **[decided]** the name), `skeleton-height` (built, **[decided]**): the height of a skeleton's bars, `1.25em` by default, set on the skeleton by the caller. The first token that only one component reads (`--ws-<component>-<name>`), with its default as the fallback in the rule that reads it |
 
 A default that is another token (`--ws-focus-color: var(--ws-accent)`) is not written in `tokens.css`, because a custom property
 that holds a `var()` is resolved where it is declared, on the page, so a theme set on one part of the page would not reach it.
@@ -147,14 +151,36 @@ A treatment is a variant of a component that a theme chooses by name: a card can
 knows no theme. The treatments are not in the card yet: they come with the first theme set (`TODO.md`), where the owner
 settles which ones exist. A treatment that needs a shadow takes its colour from a token (`--ws-shadow`), never a literal.
 
+**[decided] The colours are pairs** (the owner, 2026-11-23). Each colour token of `tokens.css` is `light-dark(light, dark)`, so it follows the
+`color-scheme` of the element a component is in: `color-scheme: dark` on any part of the page turns that part dark, with nothing
+else written, and `color-scheme: light dark` on the page follows the person's system. `tokens.css` sets no `color-scheme`, so a page
+that does not is light, as before; whether the library should follow the system by default is open. **[measured]** in Chrome 158:
+a card inside a `color-scheme: dark` box draws the dark surface, the scrim of that box is the dark one, `light dark` on the page
+gave the dark surface with the system preferring dark, and the gallery's dark section, now only `color-scheme: dark`, draws as the
+section that listed ten values did (computed styles of 2,472 elements: the same, except the native check box, which now draws dark as
+the scheme says, the toast's new box and the skeleton's animation). The pairs add about 90 B to every piece, the dark values
+being in `tokens.css`, which every piece carries (section "Budgets"). A theme with other colours overrides the tokens as before.
+
 Every value of a theme is a plain string or number, so a theme can be sent as a map to wherever the components are drawn.
 
 ## Layout
 
-[proposal] Four primitives, so that nothing needs a utility class: `ws-stack` (a column), `ws-row` (a line),
-`ws-cluster` (a line that wraps) and `ws-grid` (columns that fit). Their space is `data-gap` (`none`, `tight`,
+[proposal] Five primitives, so that nothing needs a utility class: `ws-stack` (a column), `ws-row` (a line),
+`ws-cluster` (a line that wraps), `ws-grid` (columns that fit) and `ws-measure` (the longest a line of text may be). Their space is `data-gap` (`none`, `tight`,
 `normal`, `wide`: 0, 0.5, 1 and 2 times `gap`), their alignment `data-align`, and a grid's column width `data-min`
 (`narrow`, `normal`, `wide`). A piece of layout nobody listed is a request to the owner.
+
+**Units, against the owner's flowchart** (whatunit.com, a map of which CSS length unit to use for which property, read on 2026-11-23 from its
+Figma board; the small notes in its boxes were not all legible). Font sizes are `em`, since a component is the size of the text around it; spacing that follows
+the text is `em` and the fixed one `rem`; borders and the like are `px`, only in `tokens.css`; widths are not declared where the element fills by itself;
+heights are not declared except for drawn things (in `em`), and a `max-height` has `overflow: auto`; the viewport is reached by `%` in the top
+layer (section "Optional parts") and by `dvh` for the menu; a grid is `fr` over a fixed minimum. The map also says to give running
+text a width in `ch`, and the library had none: **[decided]** (the owner asked for it, 2026-11-23) `measure` is a token of `68ch` and `ws-measure` the class that
+reads it, put on the element that holds the text; the value is mine and a theme changes it. And it says space may follow the screen with
+`clamp()`: **[measured]** in Chrome 158, in frames of 340, 700, 1100 and 1700 px, a theme of two lines in the gallery
+(`--ws-pad: clamp(1rem, 3vw, 1.75rem); --ws-gap: clamp(.5rem, 2vw, 1.25rem)`) gave a card's padding of 16, 21, 28 and 28 px and a grid's gap of 8, 14, 20 and 20 px,
+where the light theme gave 20 and 16 px at every width; and the measure held the text to 587 px (68 characters of the gallery's 16 px font)
+wherever there was more room, and to the width of its place where there was less. No component changed: they read the tokens.
 
 Built in `src/layout.css` (the `ws.layout` layer). What the contract did not say, and the owner is to confirm: `data-align` is
 `start`, `center`, `end` or `stretch` on a stack, a row and a cluster (not on a grid), a row and a cluster are centred and a stack
@@ -172,21 +198,87 @@ is how it is seen. The owner approves the comment and the code together.
 
 | Pieces | Base |
 |---|---|
-| button, link, eyebrow (the small heading), chip, avatar, card, skeleton, empty state | one element and CSS; no JavaScript |
+| button, link, navlink, eyebrow (the small heading), chip, avatar, card, skeleton, empty state | one element and CSS; no JavaScript |
 | field (label, control, hint, error), text input, select, textarea, check, radio | native controls and CSS |
 | tabs, menu, dialog, toast and notice | native `popover` and `dialog`, and a few lines of arrow-key handling |
-| the four layout primitives | CSS |
+| the five layout primitives | CSS |
+
+### The navigation link, settled by the owner on 2026-11-23
+
+`ws-navlink` is one entry of a bar or of a list of places, a link or a button, with `aria-current` for the current one. It is a
+component, not the frame's: the first consumer's top bar and its settings list write the same recipe by hand. The row or the
+column is the caller's (`ws-row`, `ws-stack`), and the mark of the current entry is `data-mark` (none for a pill of the raised
+surface, `underline`, `block`, `plain`), which a theme chooses and the host writes on each entry. A bar that stacks an icon over the
+name (the phone's) stays the frame's, being the shell and one use. **[measured]** in Chrome 158, in a page of the library alone: the
+four marks and a column draw as written, a `<button class="ws-navlink">` looks as a link does. Not tried: Firefox and Safari.
+
+### Small gaps of the set, settled by the owner on 2026-11-23
+
+Counts are of the first consumer's source (`grep` over its `web/src/main/web`, outside the library's copy).
+
+- **Built:** the skeleton's bar height as the token `skeleton-height` (about 20 calls give a height, in 5 values from 2 to 4 rem and one
+  of 16); a field's round shape, `data-shape="pill"` on `ws-field`, as the button's (6 uses in 5 files); a check mark on the chosen item
+  of a menu or a sheet, as an optional file, `menu-check.css`, loaded after `menu.css` (8 calls with `checked`), kept apart so the menu
+  stays under the lightest library's weight (section "Budgets").
+- **Composed, not built:** a button with a sentence under it (8 calls in 3 files) is `ws-stack data-align="start" data-gap="tight"`
+  holding a `ws-button` and a paragraph; the paragraph's small muted text is the application's own (the first consumer writes it
+  190 times with its own utility classes, which this library does not provide, rule 3).
+- **Not built, for want of a second use:** a field that reads as text until it is touched (1 use, and two search fields with no border
+  inside a bar that look alike but are not the same thing); and a quieter toast over a phone's bottom bar (no use found: the first
+  consumer does not even set the token `dock`).
+
+### Optional parts, settled by the owner on 2026-11-23
+
+**[decided]** (the owner, 2026-11-23, "use the best architecture", leaving the choice to me) no other component gets parts now. Measured, a
+variant costs 7 to 80 B gzip in its file, and the first consumer uses the chip's `data-size` and `data-tone` and every mark of the navlink (never the chip's
+`data-dot`), so a split would save it nothing and add a file to load. A feature becomes a part when a page that does not use it exists and
+the feature weighs enough to matter, and the toast's three are the model: a stylesheet or a function the caller passes, nothing in the core
+that knows of it. **Sizes are percentages.** A modal dialog and a popover are in the top layer, whose containing block is the viewport, so the
+dialog, the sheet and the toast size themselves by `%` and not by `vw` or `dvh`, as the browser's own modal dialog does (Chrome 158: `max-height:
+calc(100% - 6px - 2em)`); **[measured]** in Chrome 158 in frames of 900 x 600 and 340 x 560: the same rectangles as with `vw` and `dvh`, for
+the dialog, the wide dialog, the sheet and the toast. The menu keeps `dvh`: there a percentage is of the room `position-area` leaves, and the
+menu then shrank to 99 px under a low trigger instead of turning over to where there were 480 px. Not tried: a phone whose toolbar hides.
+
+A feature that only some pages want is a file of its own, a stylesheet or a function the caller passes, and costs nothing where it is
+not loaded. The toast is the first: `toast.css` and `toast.js` are the toast (bottom and middle, a clock, the `tone`, the `action`);
+`toast-place.css` puts it in any of nine places (`data-y` top or middle, `data-x` start or end, the gap being `toast-edge`),
+`toast-bar.css` draws a bar that shortens with the clock (`data-bar`, its `::after`, no script), `toast-close.js` and
+`toast-close.css` are the part `toast(text, { parts: [close(button)] })`: the caller's button, which a click and Escape from inside
+the toast both use. The clock is an animation the factory starts with `element.animate`, whose end removes the toast; a page's CSS (`animation: none`, a shortened duration, the token `motion` at 0) does not touch it, and it stops while the pointer is over the toast or
+focus is inside it. MDN shows `Element.animate()` and `Animation.pause()` as widely available (March 2020). **[measured]** in Chrome 158 (the gallery, and a page of the toast alone): the nine places to the pixel,
+`start` and `end` mirrored on a right-to-left page, the default place the same as before (also with `dock`), the clock removing the
+toast at its time and stopping on focus and on a real pointer over it, the same under `animation: none !important` (what the first
+consumer's frame writes for less motion), under durations of .01 ms and under `motion` at 0 (a first version, a CSS animation, stayed
+for ever under the first and went at once under the second), the bar at 0.75 of its width after a quarter of the time, Escape and the button closing, an
+error staying and having no bar, `motion` at 0 not removing the toast, a consumer's rule with no layer winning. By `gzip -9` with
+`tokens.css`: the toast alone 1,273 B (brotli 1,085), and each part added to it: places +60 B, bar +153 B, close +130 B (script and
+stylesheet), all three 1,600 B (brotli 1,378). Not tried: Firefox, Safari, a screen reader, the toast's leaving animation, several toasts at once
+(a new one replaces the last one the factory made).
+
+Invoker commands (`commandfor`, `command`) open and close a dialog and a popover with no script, **[measured]** in Chrome 158: a
+`show-modal` button opened the dialog modally, a `close` button closed it and focus went back to the first, and `toggle-popover`
+opened and closed a popover. MDN shows them as newly available (December 2025). The factories do not use them; they are the way for a
+page written as HTML.
 
 ## Accessibility
 
 - The keyboard follows the ARIA Authoring Practices pattern of the piece (tabs, menu, dialog).
 - A target is at least 24 CSS pixels, with the hit area enlarged by padding where the drawing is smaller.
-- Focus is drawn by `base.css` from the focus tokens, so the person's strong ring is one token change. **[measured]** in Chrome 158,
+- Focus is drawn by each interactive component from the focus tokens, one rule that reads the same in every file, so the person's strong ring is one token change. **[measured]** in Chrome 158,
   with a real Tab key and then script focus, on a button, a link, a field, a box and a tab: a 2 px ring offset 2 px in the accent,
   which a theme on a part of the page changes; the gallery's `sharp` section sets the strong values (3 px, offset 3 px, a 3 px
   halo, in the ink) and the computed styles are those. The reach of a ring (width plus offset) must fit the padding of a parent
   that clips: the menu's is .375rem and the strong ring's reach is 6 px, so a larger offset would be cut. A dialog's body has no
   padding at its top, so a control at its top edge would be cut: not measured, since the gallery's dialog has none there.
+- **Forced colours.** Under `forced-colors: active` the browser sets `color`, `background-color` and `border-color` to system colours and takes
+  away `box-shadow` and a gradient background (MDN, `@media/forced-colors`, widely available since September 2022). The states that
+  a component says only with those are then the same as the others': a pressed chip, a checked choice, a selected tab, the current
+  navlink (its weight changes by 100 only), the toast's edge and the skeleton's bars. The focus ring is an `outline`, which stays.
+  **[decided]** (the owner, 2026-11-23) one `@media (forced-colors: active)` rule for each of those six, at the end of its file, with
+  system colours: `Highlight` and `HighlightText` for the pressed, checked, selected and current states, `CanvasText` for the toast's
+  edge, `GrayText` for the skeleton's bars (the navlink's plain mark keeps its underline, which stays). System colour keywords are
+  not colour literals for the check. Cost by `gzip -9`: 235 B over the six files, one line each. **[not verified]** in a browser: none
+  could be driven here with the mode on, so the rules are written from MDN and the CSS, not seen; outside the mode they match nothing.
 - Contrast is a property of a theme, not of a component: the gallery measures every theme's pairs and fails the one
   that does not pass.
 - Motion goes through `--ws-motion`; nothing moves when it is 0. **[measured]** in Chrome 158 on the skeleton, the only thing that
@@ -215,12 +307,15 @@ stated here), for what `src/` uses:
 | `translate`, `:where()`, `env()` | widely available (August 2022, January 2021, January 2020) |
 | `color-mix()` | widely available (May 2023) |
 | `:popover-open`, `popoverTargetElement` | widely available (April 2024) |
+| `:has()`, `:focus-visible` (`choice.css` and every focus rule) | widely available (December 2023, March 2022) |
+| `light-dark()`, `color-scheme` (`tokens.css`) | widely available (May 2024, January 2022) |
+| `Element.animate()`, `Animation.pause()` (`toast.js`) | widely available (March 2020) |
 | Popover API (`popover`) | newly available (January 2025) |
 | `anchor-name`, `position-area`, `position-try-fallbacks` | newly available (January 2026) |
 | `accent-color` (`check.css`) | **limited availability**: the page says it does not work in some of the most widely used browsers |
-| `closedby` (`menu.js`, the sheet) | **limited availability** (MDN page `HTMLDialogElement/closedBy`; the page names no browser) |
+| `closedby` (`sheet.js`) | **limited availability** (MDN page `HTMLDialogElement/closedBy`; the page names no browser) |
 | `self-block-end`, `span-self-inline-start` (`menu.css`) | in the formal syntax of the `position-area` page, newly available (January 2026) |
-| `dvh` | not determined: the `<length>` page has a badge for `<length>` only (widely available, July 2015) and no separate one for `dvh` |
+| `dvh` (`menu.css`, the only use left) | no badge of its own on MDN, read twice (the `<length>` page has one for `<length>` only; its last 6 kB were not read); the menu already needs anchor positioning, newly available (January 2026), so a browser that can place it is, as far as I know from memory and not from a page read, newer than any without `dvh` |
 | `position-anchor` | not looked up |
 
 **[decided] The exception is `accent-color`**: a browser without it draws the native control in its own colour, and it works.
@@ -244,10 +339,14 @@ A component is not accepted until each of these runs and passes:
   ancestor), no nested rule, nothing outside `@layer ws`. In its script: no import that is not a relative file, no
   markup made from text, no listener on the window or the document. The literals live in `tokens.css`, which holds
   nothing but `--ws-` properties.
-- **Repetition.** A declaration (`property: value`) that is in `N` component files or more must move to `base.css`; `N` is
-  `duplicates.files` in `budgets.json`, **[decided]** 8; `npm run check -- --duplicates` lists what is repeated in two files or
-  more. Some repetition is the same word and not the same thing (`color: var(--ws-ink)`, `align-items: center`, which is in 6 to 7
-  files), so the limit starts high and is lowered as the base takes what is shared.
+- **The same ring.** The focus ring is the one declaration every interactive component says. Each rule that draws one
+  (`outline`) must hold the same declarations as the rest, so a theme's focus tokens reach all of them; the ring written most often
+  is the one the others are compared with. **The same corner.** A control's corner is `calc(var(--ws-radius) * factor)`, said in nine
+  rules of nine files; the factor must be one, so a theme's radius reaches all of them alike (the panel's plain `var(--ws-radius)` is another
+  recipe and not checked). Other repetition between files is not a problem: gzip folds it.
+- **A token that exists.** A token a component reads with no fallback (`var(--ws-x)`) must be defined: in `tokens.css`, in a rule of
+  a stylesheet, or by a script that sets it (the toast's time). So a component cannot ask for a token nobody gave. It does not see a theme
+  that leaves a defined token to its default, which only the gallery can show.
 - **What these checks do not see.** They read the text of the files. A colour written as an unusual name, a text
   written into a script and a theme that a component ignores are caught only by the gallery, which is not built yet.
 - **A gallery in a real browser.** Every component, in every variant and state, under every theme the repository ships and
@@ -261,16 +360,57 @@ A component is not accepted until each of these runs and passes:
 
 The figures live in `budgets.json`, for each file (`button.css`: lines and gzip bytes) and for the whole (`total`); a
 file with no budget fails. `npm run check` reads it. Lines are lines of code, without blank lines or comments; the size is
-the file as it is shipped, comments included, so a component's head comment is kept short.
+the gzip size of the file minified by esbuild, as a build for production ships it, so a component's head comment (its
+specification) is as long as it needs to be. esbuild (0.28.2, `devDependencies`) is the one tool of the repository, and it is
+there only to measure: `npm install` once to run the check, nothing to install to use a component.
 
-**[decided]** The rule that sets a figure: lines as measured, gzip bytes of the file as it is shipped (comments included, since a
-consumer has no build to remove them), rounded up to the next 50, the total the same. A component does not grow past its figure
-without the owner raising it, which is how "minimal" is kept. A reference, **[measured]** here: the first consumer's `dom.js` (button, tick, tabs,
-menu, sheet, dialog, notice, toast and icons) is 7.0 kB gzip as JavaScript (`gzip -9` of the file as it stands), without the
+**[decided]** The rule that sets a figure: lines as measured, gzip bytes of the file minified by esbuild, rounded up to the
+next 50, the total the same. The figures written before the check minified (the files' own and the total) were set by the rule as
+it was, on the code with its comments out, and have not been recalculated: they are looser than the rule now gives. A component does not grow past its figure
+without the owner raising it, which is how "minimal" is kept. **[decided]** (the owner, 2026-11-23) the figures of the 18 files that grew with the conversion, the colour pairs, the toast's parts and the forced-colours rules, or had none, were set by this rule on that day, and the total is 10,300 B (10,269 B measured; it was 8,200 B). The files that shrank (`dialog.css`, `menu.js`) keep their old, looser figure. A reference, **[measured]** here: the first consumer's `dom.js` (button, tick, tabs,
+menu, sheet, dialog, notice, toast and icons) is 7.0 kB gzip as JavaScript (`gzip -9` of the file as it stands, comments included, so not measured like the library's figures), without the
 stylesheet its classes need; Lit alone is 6.0 kB and a headless dialog of one popular library 20.9 kB (esbuild, minified,
 gzip -9, each on its own). The library is to be lighter than the first, and it uses neither of the others.
 
-**[decided]** `base.css` is 12 lines and 450 B, by the same rule, and the total is 8,900 B (the files weigh 8,872 B as they are).
+**[decided]** A piece that has an equivalent among the vanilla libraries (dialog, toast, tabs, menu) may not weigh more than the
+lightest library found for it, a ceiling in addition to its files' figures. A piece is its files and `data.js`, with `tokens.css`, which every piece needs; the
+library is bundled with its dependencies. `budgets.json` (`pieces`) holds the library's
+size and name, and `npm run check` fails over it. The check measures a piece as the libraries were measured: scripts bundled and
+stylesheets minified by esbuild, a module shared by two scripts counted once, all in one `gzip -9` stream (the order of the
+parts changes the result by some bytes: the check puts the stylesheets first). By the check, 2026-11-23 (the files with their own shared declarations, no base): dialog 1,051 B of 1,713,
+toast 1,273 of 2,626, tabs 1,243 of 2,819 and menu 1,631 of 1,735. A
+piece with no equivalent (button, card, chip, avatar, choice) keeps its files' figures and the total. A library lighter than a
+piece is found by measuring it as the table below does, then replacing the figure; a heavier one is never a reason to raise one.
+
+**[measured]** by `npm run check`, 2026-11-23: the 27 files, each gzipped alone, sum 8,958 B; the figures of the files the
+conversion made larger (`button.css`, `check.css`, `chip.css`, `choice.css`, `field.css`, `link.css`, `menu.css`, `tabs.css`, `toast.css`),
+of `navlink.css` and of the total are the owner's to set (`TODO.md`), so the check fails on them until the owner does.
+
+**[measured]** against the lightest vanilla libraries found by `npm search` (2026-11-23; esbuild 0.28.2, minified, `gzip -9`, a
+library bundled with its dependencies, each package installed with no script run, in a folder outside the repository). Ours is the
+component's own files (`data.js` bundled in) with `tokens.css`, as the check measures a piece, in the order of the parts that the check uses. The libraries ship no stylesheet except Toastify, so their column is JavaScript alone, which is
+generous to them.
+
+| Piece | Library (version) | Library, B | Ours, B |
+|---|---|---|---|
+| dialog | a11y-dialog 8.1.5 | 1,713 | 1,051 |
+| dialog | micromodal 0.7.0 | 3,107 | 1,051 |
+| toast | toastify-js 1.12.0, with its CSS | 2,626 | 1,273 (1,600 with the three optional parts) |
+| tabs | @u-elements/u-tabs 2.0.0 | 2,819 | 1,243 |
+| menu | @github/details-menu-element 1.0.13 | 1,735 | 1,631 |
+| menu | makeup-menu-button 0.5.0 | 5,484 | 1,631 |
+| sheet, with dialog and menu | none compared | | not remeasured after the colour pairs (2,158 before) |
+
+Not measured: that the libraries do what ours do (they differ: a11y-dialog traps focus itself where ours uses the native modal; the
+GitHub menu is a `<details>` and has no anchoring or sheet), React, Vue and Svelte libraries, and the pieces with no equivalent
+(button, card, chip, avatar, choice). The menu was the one place where a library on its own was lighter than ours (1,987 B
+against 1,735 B) while every piece paid for the whole of a shared base; it was refactored (the sheet in `sheet.js` apart from the menu,
+the trigger as the popover's implicit anchor, `autofocus` instead of a toggle handler, `data.js` no longer imported, the sheet's list
+rule in `sheet.css`) and then the base was dropped (section "Cascade layers"), which is why it is now 104 B under (it was 196 B before the colour pairs added to `tokens.css`). The refactor kept
+the same behaviour **[measured]** in Chrome 158 on a page with four menus (default, start-aligned, right-to-left, flipped near the
+bottom edge): the rectangles of the trigger and of the panel, the focus on opening, the roles, the arrow, Home and End keys, the
+click and the return of focus were the same before and after. Not tried: Firefox and Safari, a real Escape key, a screen reader. What
+did not shrink: rewriting the ARIA attributes as properties (`ariaChecked`) and merging CSS rules, which gzip had already folded.
 
 ## Versions
 
@@ -279,11 +419,12 @@ renaming or removing a token, a part or a variant is a major one. Everything els
 
 ## What is open
 
-- The budgets (above).
+- Forced colours (section "Accessibility"): the six rules are written and not seen with the mode on.
+- **[decided]** (the owner, 2026-11-23, leaving the choice to me) the toast's names stay (`data-y`, `data-x`, `data-bar`, `toast-edge`, `parts`, `close`), and the library never sets `color-scheme` itself: the page owns it, and `color-scheme: light dark` on the page is the one line that follows the system.
 - Whether a date field and a toast the owner has built elsewhere match this contract; if so they are taken in, not rewritten.
 - The fallback where CSS anchor positioning is missing: the menu places itself with it (`position-area`); MDN's badge says newly available (January 2026), and we saw it working in Chrome 158 only, not in Firefox or Safari.
 - The right-to-left item still open (section "Accessibility"): the menu's placement.
 - Whether `closedby` on a dialog can be relied on: the sheet uses `closedby="any"` for a click outside; seen working in Chrome 158 only.
-- The treatments a theme may choose, beyond a card's five.
+- The treatments a theme may choose, beyond a card's five, and whether a status may be a stamp.
 - The name of the package and the licence (Workspace's `TODO.md`, Next 3).
 - How the first consumer adopts it (`TODO.md`).

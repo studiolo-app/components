@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { budgetProblems, checkDir, cssViolations, jsViolations, measure, repeated } from '../tools/check.mjs';
+import { budgetProblems, checkDir, cssViolations, jsViolations, measure, pieceProblems, radiusProblems, ringProblems, tokenProblems } from '../tools/check.mjs';
 
 const GOOD_CSS = `
 /* button: <button class="ws-button" data-kind="primary|outline|danger"> */
@@ -61,11 +61,12 @@ test('a script with no dependency passes, and each way of breaking the contract 
   }
 });
 
-test('lines count code only, and the weight is the size of the file as it is shipped', () => {
+test('lines count code only, and the weight is the gzip size of the code with its comments out', () => {
   const css = '/* a\n   comment */\n\n.ws-a { color: var(--ws-ink); }\n';
   assert.equal(measure(css, 'css').lines, 1);
   assert.equal(measure('// x\n\nexport const a = 1;\n/* y */\n', 'js').lines, 1);
   assert.ok(measure(css, 'css').gzip > 0);
+  assert.equal(measure(css, 'css').gzip, measure(`/* ${'a longer comment '.repeat(40)} */\n${css}`, 'css').gzip);
 });
 
 test('a file with no budget, a file over its budget and a total over its budget fail', () => {
@@ -78,32 +79,52 @@ test('a file with no budget, a file over its budget and a total over its budget 
   assert.deepEqual(budgetProblems([], {}), []);
 });
 
-test('a declaration in several files is found, counted by files and not by rules, and base.css and tokens.css are not counted', () => {
-  const rule = (name, body) => inLayer(`.ws-${name} { ${body} } .ws-${name}:hover { ${body} }`);
-  const sources = { 'a.css': rule('a', 'cursor: pointer;'), 'b.css': rule('b', 'cursor: pointer;'), 'c.css': rule('c', 'cursor: pointer; margin: 0;'),
-    'base.css': rule('d', 'margin: 0;'), 'tokens.css': ':where(:root) { --ws-x: 1; }' };
-  assert.deepEqual(repeated(sources, 3).map(r => r.pair), ['cursor: pointer']);
-  assert.deepEqual(repeated(sources, 4), []);
-  assert.deepEqual(repeated({ 'a.css': rule('a', 'margin: 0;'), 'base.css': rule('b', 'margin: 0;') }, 2), []);
+test('every focus ring is written the same way, and the one that differs is found', () => {
+  const ring = 'outline: var(--ws-focus-width) solid var(--ws-focus-color, var(--ws-accent)); box-shadow: 0 0 0 var(--ws-focus-halo) var(--ws-ground);';
+  const spread = ring.replace('; ', ';\n    ');
+  const same = { 'a.css': inLayer(`.ws-a:focus-visible { ${ring} }`), 'b.css': inLayer(`.ws-b:focus-visible, .ws-c:focus-visible { ${spread} }`), 'c.css': inLayer('.ws-d { color: var(--ws-ink); }') };
+  assert.deepEqual(ringProblems(same), []);
+  const problems = ringProblems({ ...same, 'd.css': inLayer('.ws-e:focus-visible { outline: 1em solid var(--ws-ink); }') });
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /^d\.css: the focus ring of \.ws-e:focus-visible/);
+  assert.deepEqual(ringProblems({}), []);
 });
 
-test('with a limit in the budgets a repeated declaration fails the run, with none it does not', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'ws-dup-'));
-  for (const name of ['a', 'b', 'c']) writeFileSync(join(dir, `${name}.css`), inLayer(`.ws-${name} { cursor: pointer; }`));
-  const budgets = Object.fromEntries(['a', 'b', 'c'].map(n => [`${n}.css`, { lines: 1, gzip: 200 }]));
-  budgets.total = { gzip: 600 };
-  assert.deepEqual(checkDir(dir, budgets).problems, []);
-  assert.deepEqual(checkDir(dir, { ...budgets, duplicates: { files: 4 } }).problems, []);
-  const { problems } = checkDir(dir, { ...budgets, duplicates: { files: 3 } });
+test('every control rounds its corner by the same factor, and the one that differs is found', () => {
+  const same = { 'a.css': inLayer('.ws-a { border-radius: calc(var(--ws-radius) * .6); }'), 'b.css': inLayer('.ws-b { padding: 0; border-radius: calc( var(--ws-radius)  *  .6 ); }'), 'c.css': inLayer('.ws-c { border-radius: var(--ws-radius); }') };
+  assert.deepEqual(radiusProblems(same), []);
+  const problems = radiusProblems({ ...same, 'd.css': inLayer('.ws-d { border-radius: calc(var(--ws-radius) * .5); }') });
   assert.equal(problems.length, 1);
-  assert.match(problems[0], /cursor: pointer is in 3 files/);
+  assert.match(problems[0], /^d\.css: the corner of \.ws-d is the radius times \.5, not \.6/);
+  assert.deepEqual(radiusProblems({}), []);
+});
+
+test('a token read with no fallback must be defined, and the one that is not is found', () => {
+  const sources = { 'tokens.css': '@layer ws.tokens { :where(:root, :host) { --ws-ink: #000; --ws-line: 1px; } }', 'a.css': inLayer('.ws-a { color: var(--ws-ink); border: var(--ws-line) solid var(--ws-edge, var(--ws-ink)); animation: x var(--ws-time); }'), 'a.js': "el.style.setProperty('--ws-time', '1s');" };
+  assert.deepEqual(tokenProblems(sources), []);
+  const problems = tokenProblems({ ...sources, 'b.css': inLayer('.ws-b { color: var(--ws-missing); background: var(--ws-missing); outline: var(--ws-edge, 0); }') });
+  assert.deepEqual(problems, ['b.css: var(--ws-missing) is read with no fallback and nothing defines it']);
+  assert.deepEqual(tokenProblems({}), []);
+});
+
+test('a piece may not weigh more than the lightest library found for it', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ws-piece-'));
+  const sources = { 'p.css': inLayer('.ws-p { cursor: pointer; }'), 'p.js': 'import { a } from "./d.js"; export const p = () => a("p");\n', 'd.js': 'export const a = x => document.createElement(x);\n',
+    'tokens.css': inLayer('.ws-p { padding: 0; }') };
+  for (const [file, text] of Object.entries(sources)) writeFileSync(join(dir, file), text);
+  const piece = (library, files = ['p.css', 'p.js', 'd.js']) => ({ p: { files, library, source: 'lib 1.0' } });
+  assert.deepEqual(pieceProblems(dir, sources, piece(10000)), []);
+  assert.match(pieceProblems(dir, sources, piece(10))[0], /p: \d+ B gzip with tokens, over the lightest library found, lib 1\.0, at 10 B/);
+  assert.match(pieceProblems(dir, sources, piece(1, ['x.css']))[0], /no such file: x\.css/);
+  assert.deepEqual(pieceProblems(dir, sources), []);
 });
 
 test('a folder is checked file by file, and a broken one makes the run fail', () => {
   const dir = mkdtempSync(join(tmpdir(), 'ws-check-'));
   writeFileSync(join(dir, 'a.css'), GOOD_CSS);
   writeFileSync(join(dir, 'a.js'), 'export const a = () => document.createElement("a");\n');
-  const budgets = { 'a.css': { lines: 20, gzip: 400 }, 'a.js': { lines: 3, gzip: 100 }, total: { gzip: 500 } };
+  writeFileSync(join(dir, 'tokens.css'), '@layer ws.tokens { :where(:root, :host) { --ws-ink: #000; --ws-line: 1px; --ws-accent: #f00; } }\n');
+  const budgets = { 'a.css': { lines: 20, gzip: 400 }, 'a.js': { lines: 3, gzip: 100 }, 'tokens.css': { lines: 5, gzip: 200 }, total: { gzip: 800 } };
   assert.deepEqual(checkDir(dir, budgets).problems, []);
   writeFileSync(join(dir, 'b.css'), inLayer('.ws-b { color: #000; }'));
   const { problems } = checkDir(dir, budgets);

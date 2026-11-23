@@ -1,7 +1,7 @@
 /* card: <div class="ws-card"> content </div>, on any element (div, section, article).
    data-pad="none" for a card whose children bring their own padding (a list, a table).
-   No script, no title: a heading is the eyebrow's or the content's. Tokens: surface, rule, line, radius, pad. Needs base.css. */
+   No script, no title: a heading is the eyebrow's or the content's. Tokens: surface, rule, line, radius, pad. Needs tokens.css. */
 @layer ws.components {
-  .ws-card { padding: var(--ws-pad); }
+  .ws-card { padding: var(--ws-pad); background: var(--ws-surface); border: var(--ws-line) solid var(--ws-rule); border-radius: var(--ws-radius); }
   .ws-card[data-pad=none] { padding: 0; }
 }

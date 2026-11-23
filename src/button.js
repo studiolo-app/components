@@ -9,6 +9,6 @@ export const button = (content, onclick, { label, ...data } = {}) => {
   mark(el, data);
   if (label) el.setAttribute('aria-label', label);
   el.append(content);
-  el.onclick = onclick;
+  if (onclick) el.addEventListener('click', onclick);
   return el;
 };

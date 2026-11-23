@@ -1,0 +1,8 @@
+/* toast-close: optional, the look of toast-close.js. Load it after toast.css. The caller's button (a bare <button> with its own name,
+   and whatever mark it shows, a × or an icon) takes the toast's text colour, with no background or border, and fades back a
+   little until the pointer is on it. Tokens: focus. Needs toast.css. */
+@layer ws.components {
+  .ws-toast__close { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0 .25em; margin-inline-start: auto; opacity: .7; }
+  .ws-toast__close:hover { opacity: 1; }
+  .ws-toast__close:focus-visible { outline: var(--ws-focus-width) solid var(--ws-focus-color, var(--ws-accent)); outline-offset: var(--ws-focus-offset); box-shadow: 0 0 0 var(--ws-focus-halo) var(--ws-ground); }
+}

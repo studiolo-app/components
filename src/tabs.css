@@ -1,11 +1,14 @@
 /* tabs: tabs(items, current, choose, { label }) makes the row; items are { id, label, count }, choose(id) shows the part.
    One tab is in the tab order and the arrow keys move between them (reversed on a right-to-left page), as in the ARIA pattern;
-   the panels are the host's (role="tabpanel", aria-labelledby). Tokens: surface, raised, rule, line, ink, muted, accent.
-   Needs base.css. */
+   the panels are the host's (role="tabpanel", aria-labelledby). Tokens: surface, raised, rule, line, ink, muted, accent, focus.
+   Needs tokens.css.
+   Forced colours: selected is drawn in system colours. */
 @layer ws.components {
-  .ws-tabs { display: inline-flex; gap: .25rem; padding: .25rem; }
-  .ws-tab { display: inline-flex; align-items: center; gap: .375em; font-size: .875em; color: var(--ws-muted); padding: .375em 1em; }
+  .ws-tabs { display: inline-flex; gap: .25rem; padding: .25rem; background: var(--ws-surface); border: var(--ws-line) solid var(--ws-rule); border-radius: 100vmax; }
+  .ws-tab { display: inline-flex; align-items: center; gap: .375em; font: inherit; font-size: .875em; color: var(--ws-muted); background: none; cursor: pointer; padding: .375em 1em; border: 0; border-radius: 100vmax; }
+  .ws-tab:focus-visible { outline: var(--ws-focus-width) solid var(--ws-focus-color, var(--ws-accent)); outline-offset: var(--ws-focus-offset); box-shadow: 0 0 0 var(--ws-focus-halo) var(--ws-ground); }
   .ws-tab:hover, .ws-tab[aria-selected=true] { color: var(--ws-ink); }
   .ws-tab[aria-selected=true] { background: var(--ws-raised); }
   .ws-tab__count { font-weight: 600; color: var(--ws-accent); font-variant-numeric: tabular-nums; }
+  @media (forced-colors: active) { .ws-tab[aria-selected=true] { background: Highlight; color: HighlightText; } }
 }

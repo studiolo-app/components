@@ -1,15 +1,14 @@
 /* dialog: the browser's own <dialog>, opened with dialog() or showModal(); Escape, focus and the backdrop are the browser's.
    Parts, all optional: ws-dialog__header (a ws-dialog__title and a close button), ws-dialog__body (scrolls), ws-dialog__actions.
    dialog(children, { label, onclose, close }): close is the caller's button; a click closes it.
-   data-size="wide" for a dialog that holds a gallery; data-edge="bottom" for a sheet that rises from the bottom (menu.js). Tokens: surface, ink, rule, line, radius, pad, scrim. Needs base.css. */
+   data-size="wide" for a dialog that holds a gallery. Its sizes are percentages, of the viewport (a modal dialog is in the top layer), as the browser's own are, so no viewport unit is needed. Tokens: surface, ink, rule, line, radius, pad, scrim. Needs tokens.css. */
 @layer ws.components {
-  .ws-dialog { width: min(calc(100vw - 2rem), 36rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; color: var(--ws-ink); }
-  .ws-dialog[data-size=wide] { width: min(calc(100vw - 2rem), 72rem); }
-  .ws-dialog[data-edge=bottom] { width: 100%; max-width: 100%; max-height: 85dvh; margin: auto 0 0; padding: .5rem .5rem calc(.5rem + env(safe-area-inset-bottom)); border-width: var(--ws-line) 0 0; border-radius: var(--ws-radius) var(--ws-radius) 0 0; overflow: auto; }
+  .ws-dialog { box-sizing: border-box; background: var(--ws-surface); border: var(--ws-line) solid var(--ws-rule); border-radius: var(--ws-radius); width: min(calc(100% - 2rem), 36rem); max-height: calc(100% - 2rem); margin: auto; padding: 0; color: var(--ws-ink); }
+  .ws-dialog[data-size=wide] { width: min(calc(100% - 2rem), 72rem); }
   .ws-dialog[open] { display: flex; flex-direction: column; }
   .ws-dialog::backdrop { background: var(--ws-scrim); }
   .ws-dialog__header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: var(--ws-pad) var(--ws-pad) .75rem; }
-  .ws-dialog__title { font-size: 1.125em; font-weight: 600; }
+  .ws-dialog__title { margin: 0; font-size: 1.125em; font-weight: 600; }
   .ws-dialog__body { padding: 0 var(--ws-pad) var(--ws-pad); overflow: auto; }
   .ws-dialog__actions { display: flex; justify-content: flex-end; gap: .5rem; padding: .75rem var(--ws-pad); border-top: var(--ws-line) solid var(--ws-rule); }
 }

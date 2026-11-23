@@ -4,25 +4,33 @@
 <title>Workspace components</title>
 <!-- Serve the repository folder with any static server (the script is a module, which a file: address does not allow). -->
 <link rel="stylesheet" href="../src/tokens.css">
-<link rel="stylesheet" href="../src/base.css">
 <link rel="stylesheet" href="../src/button.css">
 <link rel="stylesheet" href="../src/card.css">
 <link rel="stylesheet" href="../src/eyebrow.css">
 <link rel="stylesheet" href="../src/link.css">
 <link rel="stylesheet" href="../src/field.css">
 <link rel="stylesheet" href="../src/chip.css">
+<link rel="stylesheet" href="../src/avatar.css">
+<link rel="stylesheet" href="../src/choice.css">
 <link rel="stylesheet" href="../src/check.css">
 <link rel="stylesheet" href="../src/dialog.css">
 <link rel="stylesheet" href="../src/toast.css">
+<link rel="stylesheet" href="../src/toast-place.css">
+<link rel="stylesheet" href="../src/toast-bar.css">
+<link rel="stylesheet" href="../src/toast-close.css">
 <link rel="stylesheet" href="../src/tabs.css">
+<link rel="stylesheet" href="../src/navlink.css">
 <link rel="stylesheet" href="../src/menu.css">
+<link rel="stylesheet" href="../src/menu-check.css">
+<link rel="stylesheet" href="../src/sheet.css">
 <link rel="stylesheet" href="../src/skeleton.css">
 <link rel="stylesheet" href="../src/empty.css">
 <link rel="stylesheet" href="../src/layout.css">
 <style>
   /* the gallery's own: a second theme is only other token values */
   body { margin: 0; padding: 1.5rem; font: 1rem/1.4 system-ui, sans-serif; color: var(--ws-ink); background: var(--ws-ground); }
-  [data-theme=dark] { --ws-ground: #101619; --ws-surface: #172025; --ws-ink: #ebe7da; --ws-muted: #9aa8ab; --ws-raised: #202c32; --ws-rule: #2a373d; --ws-accent: #e5a37b; --ws-on-accent: #231208; --ws-attention: #e5a37b; --ws-positive: #7fc79a; --ws-scrim: rgb(0 0 0 / .6); }
+  [data-theme=dark] { color-scheme: dark; }
+  [data-theme=fluid] { --ws-pad: clamp(1rem, 3vw, 1.75rem); --ws-gap: clamp(.5rem, 2vw, 1.25rem); }
   [data-theme=sharp] { --ws-radius: 0px; --ws-line: 2px; --ws-tracking: 0; --ws-focus-color: var(--ws-ink); --ws-focus-width: 3px; --ws-focus-offset: 3px; --ws-focus-halo: 3px; }
   section { padding: 1rem; margin-bottom: 1rem; color: var(--ws-ink); }
   h2 { margin: 0 0 .75rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
@@ -59,12 +67,14 @@
       <div class="ws-card"><button class="ws-button" data-kind="primary">A card holding a button</button></div>
       <div class="ws-card"><h3 class="ws-eyebrow">An eyebrow</h3>A card under a caption.</div>
     </div>
+    <div class="row" data-row="measure"><p class="ws-measure" style="margin:0">Running text keeps to the measure of the theme, about sixty-eight characters of its own size, however wide the place it is in: the eye finds the start of the next line only so far away. A theme sets it with one token.</p></div>
     <div class="row" data-row="fields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))">
       <label>Name<input class="ws-field" placeholder="a placeholder"></label>
       <label>Kind<select class="ws-field"><option>one</option><option>two</option></select></label>
       <label>Note<textarea class="ws-field" rows="2">some text</textarea></label>
       <label>Disabled<input class="ws-field" value="not editable" disabled></label>
       <label>Amount<br><input class="ws-field" data-width="auto" size="6" value="12.50"></label>
+      <label>Search<input class="ws-field" data-shape="pill" placeholder="a round field"></label>
       <div class="ws-card"><label>Inside a card<input class="ws-field" value="on a card"></label></div>
     </div>
     <div class="row" data-row="checks">
@@ -84,6 +94,42 @@
       <button class="ws-chip" aria-pressed="true">toggle on</button>
       <button class="ws-chip" disabled>disabled</button>
     </div>
+    <div class="ws-grid" data-min="narrow" data-row="choices">
+      <label class="ws-choice"><input type="radio" name="c-card" checked>A choice drawn as a card</label>
+      <label class="ws-choice"><input type="radio" name="c-card">Another one of the same group</label>
+      <label class="ws-choice"><input type="radio" name="c-card" disabled>A disabled one</label>
+      <label class="ws-choice"><input type="checkbox" checked>A checkbox drawn as a card</label>
+    </div>
+    <div class="row" data-row="segments">
+      <div class="ws-choices">
+        <label class="ws-choice"><input type="radio" name="c-seg" checked>Day</label>
+        <label class="ws-choice"><input type="radio" name="c-seg">Week</label>
+        <label class="ws-choice"><input type="radio" name="c-seg">Month</label>
+      </div>
+    </div>
+    <div class="ws-stack" data-gap="tight" data-row="navlinks">
+      <nav class="ws-row" data-gap="tight" aria-label="Pill (default)"><a class="ws-navlink" href="#a" aria-current="page">Home</a><a class="ws-navlink" href="#b">Reports</a><a class="ws-navlink" href="#c">Settings</a><button class="ws-navlink" type="button">More</button></nav>
+      <nav class="ws-row" data-gap="tight" aria-label="Underline"><a class="ws-navlink" data-mark="underline" href="#a" aria-current="page">Home</a><a class="ws-navlink" data-mark="underline" href="#b">Reports</a><a class="ws-navlink" data-mark="underline" href="#c">Settings</a></nav>
+      <nav class="ws-row" data-gap="tight" aria-label="Block"><a class="ws-navlink" data-mark="block" href="#a" aria-current="page">Home</a><a class="ws-navlink" data-mark="block" href="#b">Reports</a><a class="ws-navlink" data-mark="block" href="#c">Settings</a></nav>
+      <nav class="ws-row" data-gap="tight" aria-label="Plain"><a class="ws-navlink" data-mark="plain" href="#a" aria-current="page">Home</a><a class="ws-navlink" data-mark="plain" href="#b">Reports</a><a class="ws-navlink" data-mark="plain" href="#c">Settings</a></nav>
+      <nav class="ws-stack" data-gap="none" data-align="start" aria-label="A column"><a class="ws-navlink" href="#a">First place</a><a class="ws-navlink" href="#b" aria-current="page">Second place</a></nav>
+    </div>
+    <div class="row" data-row="status">
+      <span class="ws-chip" data-dot="neutral">Not started</span>
+      <span class="ws-chip" data-dot="positive">Done</span>
+      <span class="ws-chip" data-dot="attention">Needs a look</span>
+      <span class="ws-chip" data-dot="accent" data-tone="accent">Current</span>
+      <span class="ws-chip" data-size="small" data-tone="muted" data-dot="positive">small, muted</span>
+      <span class="ws-chip" data-dot="positive" style="--ws-dot:0">dot 0: a plain word</span>
+    </div>
+    <div class="row" data-row="avatars">
+      <span class="ws-avatar" aria-hidden="true">A</span>
+      <span class="ws-avatar" data-tone="accent" aria-hidden="true">B</span>
+      <span class="ws-avatar" data-size="small" aria-hidden="true">C</span>
+      <span class="ws-avatar" data-size="small" data-tone="accent" aria-hidden="true">D</span>
+      <span class="ws-avatar" role="img" aria-label="Shared"><svg width="1em" height="1em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="2.5"/><circle cx="11.5" cy="7" r="2"/><path d="M1.5 13c.5-2.5 2.5-3.5 4.5-3.5s4 1 4.5 3.5M11 10c2 0 3.200 1 3.500 3"/></svg></span>
+      <span class="ws-chip"><span class="ws-avatar" data-size="small" aria-hidden="true">E</span>a holder in a chip</span>
+    </div>
     <div class="row" data-row="links">
       <a class="ws-link" href="#">an accent link</a>
       <a class="ws-link" data-tone="muted" href="#">a muted link</a>
@@ -92,6 +138,9 @@
     <div class="ws-grid" data-min="narrow" data-row="loading">
       <div class="ws-skeleton" role="status" aria-busy="true" aria-label="Loading">
         <div class="ws-skeleton__bar" aria-hidden="true"></div><div class="ws-skeleton__bar" aria-hidden="true"></div><div class="ws-skeleton__bar" aria-hidden="true"></div>
+      </div>
+      <div class="ws-skeleton" role="status" aria-busy="true" aria-label="Loading" style="--ws-skeleton-height: 3rem">
+        <div class="ws-skeleton__bar" aria-hidden="true"></div><div class="ws-skeleton__bar" aria-hidden="true"></div>
       </div>
       <div class="ws-empty" role="alert" data-tone="error">The list could not be loaded.<button class="ws-button" data-kind="outline">Try again</button></div>
       <div class="ws-empty">Nothing here yet.<a class="ws-link" href="#">Add the first one</a></div>
@@ -113,8 +162,10 @@
   import { button } from '../src/button.js';
   import { dialog } from '../src/dialog.js';
   import { toast } from '../src/toast.js';
+  import { close as closePart } from '../src/toast-close.js';
   import { tabs } from '../src/tabs.js';
-  import { menu, sheet } from '../src/menu.js';
+  import { menu } from '../src/menu.js';
+  import { sheet } from '../src/sheet.js';
   const log = [];
   const open = (theme, size) => {
     const close = button('×', null, { shape: 'icon', label: 'Close' });
@@ -127,7 +178,7 @@
     box.querySelector('header').append(title, close);
     box.querySelector('footer').append(button('Cancel', () => box.close(), { kind: 'outline' }), button('Save', () => box.close(), { kind: 'primary' }));
   };
-  for (const theme of ['light', 'dark', 'sharp', 'rtl']) {
+  for (const theme of ['light', 'dark', 'sharp', 'fluid', 'rtl']) {
     const part = document.getElementById('set').content.cloneNode(true);
     const section = part.querySelector('section');
     if (theme === 'rtl') section.dir = 'rtl';
@@ -142,7 +193,8 @@
       button('open a wide one', () => open(theme, 'wide'), { kind: 'outline' }),
       button('toast', () => toast('Saved', { theme: theme === 'light' ? null : theme }), { kind: 'outline' }),
       button('toast with undo', () => toast('Page deleted', { theme: theme === 'light' ? null : theme, action: { label: 'Undo', onclick: () => log.push('undo ' + theme) } }), { kind: 'outline' }),
-      button('error toast', () => toast('Could not save', { tone: 'error', theme: theme === 'light' ? null : theme }), { kind: 'outline' }));
+      button('error toast', () => toast('Could not save', { tone: 'error', theme: theme === 'light' ? null : theme }), { kind: 'outline' }),
+      button('toast at the top end, with a bar and a close', () => toast('Exported', { y: 'top', x: 'end', bar: true, duration: 6000, theme: theme === 'light' ? null : theme, parts: [closePart(Object.assign(document.createElement('button'), { type: 'button', textContent: '×', ariaLabel: 'Close' }))] }), { kind: 'outline' }));
     const items = () => [
       { heading: 'A heading' },
       { label: 'A plain action', icon: Object.assign(document.createElement('span'), { textContent: '+' }), onclick: () => log.push('action ' + theme) },
@@ -152,8 +204,8 @@
       { label: 'Not checked', checked: false, onclick: () => log.push('unchecked ' + theme) },
       { label: 'Checked', checked: true, onclick: () => {} }];
     part.querySelector('[data-row=factory]').append(
-      menu(button('a menu', null, { kind: 'outline' }), items, { label: 'Example menu', theme: theme === 'light' ? null : theme }),
-      menu(button('start aligned', null, { kind: 'outline' }), items, { label: 'Start menu', align: 'start', theme: theme === 'light' ? null : theme }),
+      menu(button('a menu', null, { kind: 'outline' }), items, { label: 'Example menu' }),
+      menu(button('start aligned', null, { kind: 'outline' }), items, { label: 'Start menu', align: 'start' }),
       button('a sheet', () => sheet(items(), { label: 'Example sheet', close: button('Close', null, { kind: 'outline' }) }), { kind: 'outline' }));
     const shown = part.querySelector('[data-shown]');
     part.querySelector('[data-row=tabs]').prepend(tabs(

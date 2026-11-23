@@ -1,9 +1,19 @@
-/* toast: toast(text, { tone, action, duration }) shows one short message over everything (a popover, so over a dialog too).
-   tone "error" is an alert and stays; action is { label, onclick } (Undo). Tokens: ink, ground, attention, on-accent, radius, dock.
-   dock is the height of the host's own fixed bar at the bottom, so the toast sits above it. Needs base.css. */
+/* toast: toast(text, { tone, action, duration, parts }) shows one short message over everything (a popover, so over a dialog too),
+   at the bottom and in the middle unless toast-place.css says otherwise. It goes by itself after duration (3.5 s; an error stays),
+   and the clock stops while the pointer is over it or focus is inside it, so a person has the time to read and to reach a button.
+   The clock is an animation the factory starts with element.animate, whose end removes the toast, so a page that turns CSS animations
+   off or makes them shorter does not change how long a toast stays; --ws-toast-time, set by the factory, is its length, for the bar.
+   tone "error" is an alert; action is { label, onclick } (Undo); parts is a list of functions, each given the toast, for what a
+   page opts into (toast-close.js). Optional files, loaded after this one: toast-place.css (data-y, data-x), toast-bar.css (data-bar),
+   toast-close.css (the look of the close part).
+   Tokens: ink, ground, attention, on-accent, radius, dock, focus; the component's own: toast-edge (the gap to the screen's edge,
+   1rem). dock is the height of the host's own fixed bar at the bottom, so the toast sits above it. Needs tokens.css.
+   Forced colours: the edge is drawn in system colours. */
 @layer ws.components {
-  .ws-toast { position: fixed; inset: auto auto calc(1rem + var(--ws-dock) + env(safe-area-inset-bottom)) 50%; translate: -50% 0; width: max-content; max-width: 90vw; padding: .75em 1em; font-size: .875em; color: var(--ws-ground); background: var(--ws-ink); border: 0; }
+  .ws-toast { box-sizing: border-box; margin: auto auto calc(var(--ws-toast-edge, 1rem) + var(--ws-dock) + env(safe-area-inset-bottom)); font: inherit; width: max-content; max-width: 90%; padding: .75em 1em; font-size: .875em; color: var(--ws-ground); background: var(--ws-ink); border: 0; border-radius: calc(var(--ws-radius) * .6); }
   .ws-toast:popover-open { display: flex; align-items: center; gap: 1em; }
   .ws-toast[data-tone=error] { color: var(--ws-on-accent); background: var(--ws-attention); }
-  .ws-toast__action { font-weight: 600; color: inherit; text-decoration: underline; padding: 0; }
+  .ws-toast__action { font: inherit; font-weight: 600; color: inherit; background: none; cursor: pointer; text-decoration: underline; padding: 0; border: 0; }
+  .ws-toast__action:focus-visible { outline: var(--ws-focus-width) solid var(--ws-focus-color, var(--ws-accent)); outline-offset: var(--ws-focus-offset); box-shadow: 0 0 0 var(--ws-focus-halo) var(--ws-ground); }
+  @media (forced-colors: active) { .ws-toast { border: var(--ws-line) solid CanvasText; } }
 }
