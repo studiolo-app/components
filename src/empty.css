@@ -1,0 +1,8 @@
+/* empty: <div class="ws-empty"> a message, then what to do next (a button or a link, the caller's) </div>. [proposal] The name and
+   the tone are the owner's to confirm: it is the first consumer's "failure" (a message and a way to try again) and its empty
+   state. data-tone="error" colours the message; the box then wants role="alert" from the caller.
+   Tokens: surface, rule, line, radius, pad, attention. Needs base.css (the panel). */
+@layer ws.components {
+  .ws-empty { display: flex; flex-direction: column; align-items: flex-start; gap: .75em; padding: var(--ws-pad); }
+  .ws-empty[data-tone=error] { color: var(--ws-attention); }
+}

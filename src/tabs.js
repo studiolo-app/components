@@ -27,7 +27,7 @@ export const tabs = (items, current, choose, { label, ...data } = {}) => {
     list.append(tab);
   }
   list.onkeydown = event => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key] * (getComputedStyle(list).direction === 'rtl' ? -1 : 1);
     if (!step) return;
     event.preventDefault();
     const next = items[([...list.children].indexOf(event.target) + step + items.length) % items.length];

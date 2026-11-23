@@ -1,8 +1,8 @@
 /* chip: <span class="ws-chip"> for a label, <button class="ws-chip" aria-pressed="false"> for a choice that toggles.
    data-size="small" for a label in a line of text; data-tone="muted" or "accent" for a label that says more or less.
-   Pressed looks like the accent tone. Tokens: ink, muted, accent, raised, rule, line. */
+   Pressed looks like the accent tone. Tokens: ink, muted, accent, raised, rule, line. Needs base.css. */
 @layer ws.components {
-  .ws-chip { display: inline-flex; align-items: center; gap: .375em; font: inherit; font-size: .875em; color: var(--ws-ink); background: none; padding: .25em .75em; border: var(--ws-line) solid var(--ws-rule); border-radius: 100vmax; }
+  .ws-chip { display: inline-flex; align-items: center; gap: .375em; font-size: .875em; color: var(--ws-ink); padding: .25em .75em; border: var(--ws-line) solid var(--ws-rule); }
   .ws-chip[data-size=small] { font-size: .75em; padding: .125em .625em; }
   .ws-chip[data-tone=muted] { color: var(--ws-muted); }
   .ws-chip:enabled { cursor: pointer; }

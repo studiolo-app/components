@@ -75,6 +75,27 @@ export function jsViolations(source) {
   return out;
 }
 
+/** The declarations (`property: value`) that `sources` ({ file: css }) repeat in `minFiles` files or more, outside base.css and
+ *  tokens.css: what several components share is said once, in base.css. Counts files, not rules. */
+export function repeated(sources, minFiles) {
+  const where = new Map();
+  for (const [file, source] of Object.entries(sources)) {
+    if (file === 'base.css' || file === 'tokens.css') continue;
+    walk(withoutComments(source, 'css'), ({ prelude, body }) => {
+      if (prelude.startsWith('@') || body === undefined) return;
+      for (const declaration of body.split(';')) {
+        const at = declaration.indexOf(':');
+        if (at >= 0) {
+          const pair = `${declaration.slice(0, at).trim()}: ${declaration.slice(at + 1).trim()}`;
+          where.set(pair, (where.get(pair) ?? new Set()).add(file));
+        }
+      }
+    });
+  }
+  return [...where].filter(([, files]) => files.size >= minFiles).map(([pair, files]) => ({ pair, files: [...files] }))
+    .sort((a, b) => b.files.length - a.files.length);
+}
+
 /** Lines of code (no blank line, no comment) and the gzip size of the file as it is shipped. */
 export function measure(source, kind) {
   const lines = withoutComments(source, kind).split(/\r?\n/).filter(line => line.trim()).length;
@@ -94,25 +115,31 @@ export function budgetProblems(rows, budgets) {
   return out;
 }
 
-/** Every file of the folder, measured and checked. */
+/** Every file of the folder, measured and checked. `budgets.duplicates.files`, when the owner has set it, is the number of files
+ *  a declaration may be in before it must move to base.css; with none set, repetition is not a problem (`--duplicates` lists it). */
 export function checkDir(dir, budgets) {
-  const rows = [], problems = [];
+  const rows = [], problems = [], css = {};
   for (const file of existsSync(dir) ? readdirSync(dir).sort() : []) {
     const kind = extname(file).slice(1);
     if (kind !== 'css' && kind !== 'js') continue;
     const source = readFileSync(join(dir, file), 'utf8');
+    if (kind === 'css') css[file] = source;
     rows.push({ file, ...measure(source, kind) });
     const found = kind === 'css' ? cssViolations(source, { tokens: file === 'tokens.css' }) : jsViolations(source);
     problems.push(...found.map(problem => `${file}: ${problem}`));
   }
-  return { rows, problems: [...problems, ...budgetProblems(rows, budgets)] };
+  const limit = budgets.duplicates?.files;
+  if (limit) for (const { pair, files } of repeated(css, limit)) problems.push(`${pair} is in ${files.length} files (${files.join(', ')}): say it once in base.css`);
+  return { rows, problems: [...problems, ...budgetProblems(rows, budgets)], css };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('..', import.meta.url));
   const budgetsFile = join(root, 'budgets.json');
-  const { rows, problems } = checkDir(process.argv[2] ?? join(root, 'src'), existsSync(budgetsFile) ? JSON.parse(readFileSync(budgetsFile, 'utf8')) : {});
-  for (const { file, lines, gzip } of rows) console.log(`${file.padEnd(24)} ${String(lines).padStart(4)} lines ${String(gzip).padStart(6)} B gzip`);
+  const args = process.argv.slice(2), list = args.includes('--duplicates');
+  const { rows, problems, css } = checkDir(args.find(arg => !arg.startsWith('--')) ?? join(root, 'src'), existsSync(budgetsFile) ? JSON.parse(readFileSync(budgetsFile, 'utf8')) : {});
+  if (list) for (const { pair, files } of repeated(css, 2)) console.log(`${String(files.length).padStart(2)} files  ${pair}`);
+  else for (const { file, lines, gzip } of rows) console.log(`${file.padEnd(24)} ${String(lines).padStart(4)} lines ${String(gzip).padStart(6)} B gzip`);
   for (const problem of problems) console.error(`FAIL ${problem}`);
   console.log(problems.length ? `${problems.length} problem(s)` : `${rows.length} file(s) pass`);
   process.exit(problems.length ? 1 : 0);

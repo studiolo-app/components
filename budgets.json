@@ -1,5 +1,6 @@
 {
-  "tokens.css": { "lines": 9, "gzip": 400 },
+  "base.css": { "lines": 15, "gzip": 550 },
+  "tokens.css": { "lines": 10, "gzip": 450 },
   "button.css": { "lines": 17, "gzip": 650 },
   "button.js": { "lines": 11, "gzip": 400 },
   "card.css": { "lines": 4, "gzip": 350 },
@@ -7,15 +8,19 @@
   "chip.css": { "lines": 9, "gzip": 550 },
   "data.js": { "lines": 4, "gzip": 150 },
   "dialog.css": { "lines": 11, "gzip": 750 },
-  "dialog.js": { "lines": 12, "gzip": 300 },
+  "dialog.js": { "lines": 13, "gzip": 300 },
+  "empty.css": { "lines": 4, "gzip": 450 },
   "eyebrow.css": { "lines": 3, "gzip": 300 },
   "field.css": { "lines": 6, "gzip": 450 },
+  "layout.css": { "lines": 17, "gzip": 700 },
   "link.css": { "lines": 5, "gzip": 350 },
   "menu.css": { "lines": 13, "gzip": 900 },
-  "menu.js": { "lines": 55, "gzip": 1050 },
+  "menu.js": { "lines": 55, "gzip": 1100 },
+  "skeleton.css": { "lines": 7, "gzip": 550 },
   "tabs.css": { "lines": 7, "gzip": 550 },
   "tabs.js": { "lines": 39, "gzip": 650 },
   "toast.css": { "lines": 6, "gzip": 600 },
   "toast.js": { "lines": 23, "gzip": 450 },
-  "total": { "gzip": 8700 }
+  "total": { "gzip": 10750 },
+  "duplicates": { "files": 8 }
 }

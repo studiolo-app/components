@@ -4,8 +4,8 @@ The interface pieces every part of Workspace draws the same way: a button, a fie
 HTML elements, one stylesheet of tokens a theme changes, and a function for each piece. No dependency, no build step to
 use them, no Shadow DOM.
 
-**Status: a contract, no code.** What a component is, how a theme reaches it and how it is checked are in the
-contract; the components follow, each with its own page first.
+**Status: a contract and a first set of thirteen components and four layout primitives** (`src/`, seen in `gallery/index.html`). What a component is, how a
+theme reaches it and how it is checked are in the contract. A component's CSS needs `src/tokens.css` and `src/base.css`, and `src/layout.css` for the layout primitives.
 
 ## Why a repository of its own
 

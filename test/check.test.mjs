@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { budgetProblems, checkDir, cssViolations, jsViolations, measure } from '../tools/check.mjs';
+import { budgetProblems, checkDir, cssViolations, jsViolations, measure, repeated } from '../tools/check.mjs';
 
 const GOOD_CSS = `
 /* button: <button class="ws-button" data-kind="primary|outline|danger"> */
@@ -76,6 +76,27 @@ test('a file with no budget, a file over its budget and a total over its budget 
   assert.equal(budgetProblems(rows, { ...budgets, 'a.css': { lines: 9, gzip: 120 } }).length, 1);
   assert.equal(budgetProblems(rows, { ...budgets, total: { gzip: 149 } }).length, 1);
   assert.deepEqual(budgetProblems([], {}), []);
+});
+
+test('a declaration in several files is found, counted by files and not by rules, and base.css and tokens.css are not counted', () => {
+  const rule = (name, body) => inLayer(`.ws-${name} { ${body} } .ws-${name}:hover { ${body} }`);
+  const sources = { 'a.css': rule('a', 'cursor: pointer;'), 'b.css': rule('b', 'cursor: pointer;'), 'c.css': rule('c', 'cursor: pointer; margin: 0;'),
+    'base.css': rule('d', 'margin: 0;'), 'tokens.css': ':where(:root) { --ws-x: 1; }' };
+  assert.deepEqual(repeated(sources, 3).map(r => r.pair), ['cursor: pointer']);
+  assert.deepEqual(repeated(sources, 4), []);
+  assert.deepEqual(repeated({ 'a.css': rule('a', 'margin: 0;'), 'base.css': rule('b', 'margin: 0;') }, 2), []);
+});
+
+test('with a limit in the budgets a repeated declaration fails the run, with none it does not', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ws-dup-'));
+  for (const name of ['a', 'b', 'c']) writeFileSync(join(dir, `${name}.css`), inLayer(`.ws-${name} { cursor: pointer; }`));
+  const budgets = Object.fromEntries(['a', 'b', 'c'].map(n => [`${n}.css`, { lines: 1, gzip: 200 }]));
+  budgets.total = { gzip: 600 };
+  assert.deepEqual(checkDir(dir, budgets).problems, []);
+  assert.deepEqual(checkDir(dir, { ...budgets, duplicates: { files: 4 } }).problems, []);
+  const { problems } = checkDir(dir, { ...budgets, duplicates: { files: 3 } });
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /cursor: pointer is in 3 files/);
 });
 
 test('a folder is checked file by file, and a broken one makes the run fail', () => {

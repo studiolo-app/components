@@ -1,9 +1,10 @@
 /* tabs: tabs(items, current, choose, { label }) makes the row; items are { id, label, count }, choose(id) shows the part.
-   One tab is in the tab order and the arrow keys move between them, as in the ARIA pattern; the panels are the host's
-   (role="tabpanel", aria-labelledby). Tokens: surface, raised, rule, line, ink, muted, accent. */
+   One tab is in the tab order and the arrow keys move between them (reversed on a right-to-left page), as in the ARIA pattern;
+   the panels are the host's (role="tabpanel", aria-labelledby). Tokens: surface, raised, rule, line, ink, muted, accent.
+   Needs base.css. */
 @layer ws.components {
-  .ws-tabs { display: inline-flex; gap: .25rem; padding: .25rem; background: var(--ws-surface); border: var(--ws-line) solid var(--ws-rule); border-radius: 100vmax; }
-  .ws-tab { display: inline-flex; align-items: center; gap: .375em; font: inherit; font-size: .875em; color: var(--ws-muted); background: none; border: 0; padding: .375em 1em; border-radius: 100vmax; cursor: pointer; }
+  .ws-tabs { display: inline-flex; gap: .25rem; padding: .25rem; }
+  .ws-tab { display: inline-flex; align-items: center; gap: .375em; font-size: .875em; color: var(--ws-muted); padding: .375em 1em; }
   .ws-tab:hover, .ws-tab[aria-selected=true] { color: var(--ws-ink); }
   .ws-tab[aria-selected=true] { background: var(--ws-raised); }
   .ws-tab__count { font-weight: 600; color: var(--ws-accent); font-variant-numeric: tabular-nums; }

@@ -1,0 +1,22 @@
+/* layout: four primitives, so that nothing needs a utility class. ws-stack is a column, ws-row a line, ws-cluster a line that
+   wraps, ws-grid columns that fit. data-gap="none|tight|normal|wide" is 0, .5, 1 and 2 times the gap token. [proposal] The
+   rest is the owner's to confirm: data-align="start|center|end|stretch" on a stack, a row and a cluster (a row and a cluster
+   are centred and a stack stretched unless told), and a grid's data-min="narrow|normal|wide", the narrowest column: 10, 16
+   and 24rem. Tokens: gap. */
+@layer ws.layout {
+  .ws-stack, .ws-row, .ws-cluster, .ws-grid { gap: var(--ws-gap); }
+  .ws-stack, .ws-row, .ws-cluster { display: flex; }
+  .ws-stack { flex-direction: column; }
+  .ws-row, .ws-cluster { align-items: center; }
+  .ws-cluster { flex-wrap: wrap; }
+  .ws-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+  .ws-grid[data-min=narrow] { grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }
+  .ws-grid[data-min=wide] { grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); }
+  .ws-stack[data-gap=none], .ws-row[data-gap=none], .ws-cluster[data-gap=none], .ws-grid[data-gap=none] { gap: 0; }
+  .ws-stack[data-gap=tight], .ws-row[data-gap=tight], .ws-cluster[data-gap=tight], .ws-grid[data-gap=tight] { gap: calc(var(--ws-gap) * .5); }
+  .ws-stack[data-gap=wide], .ws-row[data-gap=wide], .ws-cluster[data-gap=wide], .ws-grid[data-gap=wide] { gap: calc(var(--ws-gap) * 2); }
+  .ws-stack[data-align=start], .ws-row[data-align=start], .ws-cluster[data-align=start] { align-items: flex-start; }
+  .ws-stack[data-align=center], .ws-row[data-align=center], .ws-cluster[data-align=center] { align-items: center; }
+  .ws-stack[data-align=end], .ws-row[data-align=end], .ws-cluster[data-align=end] { align-items: flex-end; }
+  .ws-stack[data-align=stretch], .ws-row[data-align=stretch], .ws-cluster[data-align=stretch] { align-items: stretch; }
+}

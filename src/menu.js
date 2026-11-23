@@ -53,8 +53,8 @@ export const menu = (trigger, items, { label, align, ...data } = {}) => {
   return make('div', 'ws-menu__host', trigger, panel);
 };
 
-export const sheet = (items, { label } = {}) => {
-  const box = dialog(fill(make('div', 'ws-menu__list'), items, () => box.close()), { label, edge: 'bottom' });
+export const sheet = (items, { label, close } = {}) => {
+  const box = dialog([fill(make('div', 'ws-menu__list'), items, () => box.close()), close && make('footer', 'ws-dialog__actions', close)], { label, close, edge: 'bottom' });
   box.setAttribute('closedby', 'any');
   return box;
 };
