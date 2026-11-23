@@ -3,16 +3,16 @@
    color-scheme of the element a component is in, so `color-scheme: dark` on any part of the page turns that part dark, and
    `color-scheme: light dark` on the page follows the person's system. Nothing here sets color-scheme, so a page that does not
    is light, as before. */
-@layer ws.tokens, ws.layout, ws.components;
+@layer st.tokens, st.layout, st.components;
 
-@layer ws.tokens {
+@layer st.tokens {
   :where(:root, :host) {
-    --ws-ground: light-dark(#f4f1ea, #101619); --ws-surface: light-dark(#fffdf8, #172025); --ws-raised: light-dark(#ebe7dc, #202c32);
-    --ws-ink: light-dark(#1f2a2e, #ebe7da); --ws-muted: light-dark(#5a696c, #9aa8ab); --ws-rule: light-dark(#dfdacd, #2a373d);
-    --ws-accent: light-dark(#a0512c, #e5a37b); --ws-on-accent: light-dark(#ffffff, #231208);
-    --ws-attention: light-dark(#a0512c, #e5a37b); --ws-positive: light-dark(#2e6b44, #7fc79a);
-    --ws-scrim: light-dark(color-mix(in srgb, #1f2a2e 35%, transparent), rgb(0 0 0 / .6)); --ws-shadow: light-dark(rgb(0 0 0 / .14), rgb(0 0 0 / .55));
-    --ws-line: 1px; --ws-radius: 16px; --ws-pad: 1.25rem; --ws-gap: 1rem; --ws-measure: 68ch; --ws-tracking: .1em; --ws-case: uppercase; --ws-dock: 0rem; --ws-dot: 1;
-    --ws-focus-width: 2px; --ws-focus-offset: 2px; --ws-focus-halo: 0; --ws-motion: 1;
+    --st-ground: light-dark(#f4f1ea, #101619); --st-surface: light-dark(#fffdf8, #172025); --st-raised: light-dark(#ebe7dc, #202c32);
+    --st-ink: light-dark(#1f2a2e, #ebe7da); --st-muted: light-dark(#5a696c, #9aa8ab); --st-rule: light-dark(#dfdacd, #2a373d);
+    --st-accent: light-dark(#a0512c, #e5a37b); --st-on-accent: light-dark(#ffffff, #231208);
+    --st-attention: light-dark(#a0512c, #e5a37b); --st-positive: light-dark(#2e6b44, #7fc79a);
+    --st-scrim: light-dark(color-mix(in srgb, #1f2a2e 35%, transparent), rgb(0 0 0 / .6)); --st-shadow: light-dark(rgb(0 0 0 / .14), rgb(0 0 0 / .55));
+    --st-line: 1px; --st-radius: 16px; --st-pad: 1.25rem; --st-gap: 1rem; --st-measure: 68ch; --st-tracking: .1em; --st-case: uppercase; --st-dock: 0rem; --st-dot: 1;
+    --st-focus-width: 2px; --st-focus-offset: 2px; --st-focus-halo: 0; --st-motion: 1;
   }
 }

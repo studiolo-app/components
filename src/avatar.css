@@ -1,10 +1,10 @@
-/* avatar: <span class="ws-avatar">A</span>, a circle that holds the one initial the caller gives, or an icon the caller draws
+/* avatar: <span class="st-avatar">A</span>, a circle that holds the one initial the caller gives, or an icon the caller draws
    (an inline svg or a glyph; the library holds no text and no icon). data-size="small" beside a line of small text;
    data-tone="accent" for the one that says more (the default is the raised tone). It is a picture, not a control: the caller
    hides it (aria-hidden) when a name stands beside it, or gives it role="img" and an aria-label. The size is in em, so it
    follows the text around it; the ink is the text's. Tokens: raised, accent, on-accent. Needs tokens.css. */
-@layer ws.components {
-  .ws-avatar { display: inline-grid; place-items: center; flex: none; box-sizing: border-box; inline-size: 2em; block-size: 2em; font-size: .875em; background: var(--ws-raised); border-radius: 100vmax; }
-  .ws-avatar[data-size=small] { font-size: .75em; }
-  .ws-avatar[data-tone=accent] { background: var(--ws-accent); color: var(--ws-on-accent); }
+@layer st.components {
+  .st-avatar { display: inline-grid; place-items: center; flex: none; box-sizing: border-box; inline-size: 2em; block-size: 2em; font-size: .875em; background: var(--st-raised); border-radius: 100vmax; }
+  .st-avatar[data-size=small] { font-size: .75em; }
+  .st-avatar[data-tone=accent] { background: var(--st-accent); color: var(--st-on-accent); }
 }

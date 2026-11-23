@@ -2,6 +2,6 @@
    (aria-checked="true"). It is made of borders, so it holds no text and takes the item's colour; the mark is the same in a
    right-to-left page, as a tick is. The chosen item is also darker and heavier without it (menu.css), and the state is said by
    aria-checked, not by the mark. Tokens: line. Needs menu.css. */
-@layer ws.components {
-  .ws-menu__item[aria-checked=true]::after { content: ""; flex: none; inline-size: .3em; block-size: .6em; border: solid currentColor; border-width: 0 calc(var(--ws-line) * 2) calc(var(--ws-line) * 2) 0; transform: rotate(45deg); }
+@layer st.components {
+  .st-menu__item[aria-checked=true]::after { content: ""; flex: none; inline-size: .3em; block-size: .6em; border: solid currentColor; border-width: 0 calc(var(--st-line) * 2) calc(var(--st-line) * 2) 0; transform: rotate(45deg); }
 }

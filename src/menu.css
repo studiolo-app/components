@@ -6,17 +6,17 @@
    Placement uses CSS anchor positioning in the menu's own direction: it ends where the trigger ends, and "start" where it starts.
    The trigger is the popover's implicit anchor, so no anchor name is written.
    Tokens: surface, raised, ink, muted, rule, line, radius, focus. Needs tokens.css. */
-@layer ws.components {
-  .ws-menu__host { display: contents; }
-  .ws-menu { box-sizing: border-box; background: var(--ws-surface); border: var(--ws-line) solid var(--ws-rule); border-radius: var(--ws-radius); inset: auto; margin: .5rem 0 0; position-area: self-block-end span-self-inline-start; position-try-fallbacks: flip-block; min-width: 14rem; max-height: 70dvh; overflow: auto; padding: .375rem; color: var(--ws-ink); }
-  .ws-menu[data-align=start] { position-area: self-block-end span-self-inline-end; }
-  .ws-menu:popover-open { display: flex; flex-direction: column; }
-  .ws-menu__item { font: inherit; background: none; cursor: pointer; border: 0; border-radius: calc(var(--ws-radius) * .6); display: flex; align-items: center; gap: .75em; font-size: .875em; color: var(--ws-muted); text-align: start; text-decoration: none; white-space: nowrap; padding: .5em .75em; }
-  .ws-menu__item:focus-visible { outline: var(--ws-focus-width) solid var(--ws-focus-color, var(--ws-accent)); outline-offset: var(--ws-focus-offset); box-shadow: 0 0 0 var(--ws-focus-halo) var(--ws-ground); }
-  .ws-menu__item:hover, .ws-menu__item:focus-visible, .ws-menu__item[aria-current], .ws-menu__item[aria-checked=true] { color: var(--ws-ink); }
-  .ws-menu__item:hover, .ws-menu__item:focus-visible { background: var(--ws-raised); }
-  .ws-menu__item[aria-current], .ws-menu__item[aria-checked=true] { font-weight: 500; }
-  .ws-menu__label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
-  .ws-menu__heading { margin: 0; padding: .5em .75em .25em; font-size: .75em; color: var(--ws-muted); overflow: hidden; text-overflow: ellipsis; }
-  .ws-menu__separator { margin: .375rem 0; border: 0; border-top: var(--ws-line) solid var(--ws-rule); }
+@layer st.components {
+  .st-menu__host { display: contents; }
+  .st-menu { box-sizing: border-box; background: var(--st-surface); border: var(--st-line) solid var(--st-rule); border-radius: var(--st-radius); inset: auto; margin: .5rem 0 0; position-area: self-block-end span-self-inline-start; position-try-fallbacks: flip-block; min-width: 14rem; max-height: 70dvh; overflow: auto; padding: .375rem; color: var(--st-ink); }
+  .st-menu[data-align=start] { position-area: self-block-end span-self-inline-end; }
+  .st-menu:popover-open { display: flex; flex-direction: column; }
+  .st-menu__item { font: inherit; background: none; cursor: pointer; border: 0; border-radius: calc(var(--st-radius) * .6); display: flex; align-items: center; gap: .75em; font-size: .875em; color: var(--st-muted); text-align: start; text-decoration: none; white-space: nowrap; padding: .5em .75em; }
+  .st-menu__item:focus-visible { outline: var(--st-focus-width) solid var(--st-focus-color, var(--st-accent)); outline-offset: var(--st-focus-offset); box-shadow: 0 0 0 var(--st-focus-halo) var(--st-ground); }
+  .st-menu__item:hover, .st-menu__item:focus-visible, .st-menu__item[aria-current], .st-menu__item[aria-checked=true] { color: var(--st-ink); }
+  .st-menu__item:hover, .st-menu__item:focus-visible { background: var(--st-raised); }
+  .st-menu__item[aria-current], .st-menu__item[aria-checked=true] { font-weight: 500; }
+  .st-menu__label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .st-menu__heading { margin: 0; padding: .5em .75em .25em; font-size: .75em; color: var(--st-muted); overflow: hidden; text-overflow: ellipsis; }
+  .st-menu__separator { margin: .375rem 0; border: 0; border-top: var(--st-line) solid var(--st-rule); }
 }

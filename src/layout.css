@@ -1,24 +1,24 @@
-/* layout: five primitives, so that nothing needs a utility class. ws-stack is a column, ws-row a line, ws-cluster a line that
-   wraps, ws-grid columns that fit, ws-measure the longest a line of running text may be (the token measure, in ch, the width of a "0" of
+/* layout: five primitives, so that nothing needs a utility class. st-stack is a column, st-row a line, st-cluster a line that
+   wraps, st-grid columns that fit, st-measure the longest a line of running text may be (the token measure, in ch, the width of a "0" of
    the text's own size) on the element that holds the text. data-gap="none|tight|normal|wide" is 0, .5, 1 and 2 times the gap token. [proposal] The
    rest is the owner's to confirm: data-align="start|center|end|stretch" on a stack, a row and a cluster (a row and a cluster
    are centred and a stack stretched unless told), and a grid's data-min="narrow|normal|wide", the narrowest column: 10, 16
    and 24rem. Tokens: gap, measure. */
-@layer ws.layout {
-  .ws-stack, .ws-row, .ws-cluster, .ws-grid { gap: var(--ws-gap); }
-  .ws-stack, .ws-row, .ws-cluster { display: flex; }
-  .ws-stack { flex-direction: column; }
-  .ws-row, .ws-cluster { align-items: center; }
-  .ws-cluster { flex-wrap: wrap; }
-  .ws-measure { max-inline-size: var(--ws-measure); }
-  .ws-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
-  .ws-grid[data-min=narrow] { grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }
-  .ws-grid[data-min=wide] { grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); }
-  .ws-stack[data-gap=none], .ws-row[data-gap=none], .ws-cluster[data-gap=none], .ws-grid[data-gap=none] { gap: 0; }
-  .ws-stack[data-gap=tight], .ws-row[data-gap=tight], .ws-cluster[data-gap=tight], .ws-grid[data-gap=tight] { gap: calc(var(--ws-gap) * .5); }
-  .ws-stack[data-gap=wide], .ws-row[data-gap=wide], .ws-cluster[data-gap=wide], .ws-grid[data-gap=wide] { gap: calc(var(--ws-gap) * 2); }
-  .ws-stack[data-align=start], .ws-row[data-align=start], .ws-cluster[data-align=start] { align-items: flex-start; }
-  .ws-stack[data-align=center], .ws-row[data-align=center], .ws-cluster[data-align=center] { align-items: center; }
-  .ws-stack[data-align=end], .ws-row[data-align=end], .ws-cluster[data-align=end] { align-items: flex-end; }
-  .ws-stack[data-align=stretch], .ws-row[data-align=stretch], .ws-cluster[data-align=stretch] { align-items: stretch; }
+@layer st.layout {
+  .st-stack, .st-row, .st-cluster, .st-grid { gap: var(--st-gap); }
+  .st-stack, .st-row, .st-cluster { display: flex; }
+  .st-stack { flex-direction: column; }
+  .st-row, .st-cluster { align-items: center; }
+  .st-cluster { flex-wrap: wrap; }
+  .st-measure { max-inline-size: var(--st-measure); }
+  .st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+  .st-grid[data-min=narrow] { grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }
+  .st-grid[data-min=wide] { grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); }
+  .st-stack[data-gap=none], .st-row[data-gap=none], .st-cluster[data-gap=none], .st-grid[data-gap=none] { gap: 0; }
+  .st-stack[data-gap=tight], .st-row[data-gap=tight], .st-cluster[data-gap=tight], .st-grid[data-gap=tight] { gap: calc(var(--st-gap) * .5); }
+  .st-stack[data-gap=wide], .st-row[data-gap=wide], .st-cluster[data-gap=wide], .st-grid[data-gap=wide] { gap: calc(var(--st-gap) * 2); }
+  .st-stack[data-align=start], .st-row[data-align=start], .st-cluster[data-align=start] { align-items: flex-start; }
+  .st-stack[data-align=center], .st-row[data-align=center], .st-cluster[data-align=center] { align-items: center; }
+  .st-stack[data-align=end], .st-row[data-align=end], .st-cluster[data-align=end] { align-items: flex-end; }
+  .st-stack[data-align=stretch], .st-row[data-align=stretch], .st-cluster[data-align=stretch] { align-items: stretch; }
 }

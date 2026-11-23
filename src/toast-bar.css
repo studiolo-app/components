@@ -2,8 +2,8 @@
    with the clock (the bar is a CSS animation: a page that turns those off loses the bar, not the clock); the factory takes it as an option (toast(text, { bar: true }) writes data-bar). It is the toast's ::after, so
    there is no element and no script, and a toast that stays (an error) has none. It is a motion, so the token motion at 0 takes it
    away. The bar is the text's colour, a little faded. Tokens: line, motion. Needs toast.css. */
-@layer ws.components {
-  .ws-toast[data-bar]::after { content: ""; position: absolute; inset-block-end: 0; inset-inline-start: 0; inline-size: 0; block-size: calc(var(--ws-line) * 3); background: currentColor; opacity: .4; animation: ws-toast-bar calc(var(--ws-motion) * var(--ws-toast-time)) linear forwards; }
-  .ws-toast:is(:hover, :focus-within)::after { animation-play-state: paused; }
-  @keyframes ws-toast-bar { from { inline-size: 100%; } }
+@layer st.components {
+  .st-toast[data-bar]::after { content: ""; position: absolute; inset-block-end: 0; inset-inline-start: 0; inline-size: 0; block-size: calc(var(--st-line) * 3); background: currentColor; opacity: .4; animation: st-toast-bar calc(var(--st-motion) * var(--st-toast-time)) linear forwards; }
+  .st-toast:is(:hover, :focus-within)::after { animation-play-state: paused; }
+  @keyframes st-toast-bar { from { inline-size: 100%; } }
 }

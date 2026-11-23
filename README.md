@@ -1,6 +1,6 @@
-# Workspace components
+# Studiolo components
 
-The interface pieces every part of Workspace draws the same way: a button, a field, a card, tabs, a menu, a dialog. Plain
+The interface pieces every part of Studiolo draws the same way: a button, a field, a card, tabs, a menu, a dialog. Plain
 HTML elements, one stylesheet of tokens a theme changes, and a function for each piece. No dependency, no build step to
 use them, no Shadow DOM.
 
@@ -9,7 +9,7 @@ theme reaches it and how it is checked are in the contract. A component's CSS ne
 
 ## Why a repository of its own
 
-Workspace and the applications on it must look and behave alike without each writing its own card, field and tab strip.
+Studiolo and the applications on it must look and behave alike without each writing its own card, field and tab strip.
 The first consumer's frame wrote its card eight times in four ways and a theme did not reach them all. This repository holds
 each piece once, so a theme reaches every one and an application, or a widget someone else writes later, needs no
 stylesheet of its own.
@@ -27,5 +27,5 @@ what they weigh against `budgets.json`). Node and one tool, esbuild, which only 
 would leave it (`npm install` once; nothing to install to use a component). `npm run check:browser` opens the gallery in Firefox, headless,
 and does by script and by pointer what a person does (the tool is two files of `tools/` with no dependency; it needs Firefox on the machine and is not part of `npm test`).
 
-The first consumer is the frame that is moving into Workspace; Workspace's own pages are at
-[work-a-space/workspace](https://github.com/work-a-space/workspace).
+The first consumer is the frame that is moving into Studiolo; Studiolo's own pages are at
+[studiolo-app/core](https://github.com/studiolo-app/core).

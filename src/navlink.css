@@ -1,18 +1,18 @@
-/* navlink: <a class="ws-navlink" href aria-current="page"> or a <button class="ws-navlink">, one entry of a bar or a list of
+/* navlink: <a class="st-navlink" href aria-current="page"> or a <button class="st-navlink">, one entry of a bar or a list of
    places (a top bar, a settings menu). Muted, ink on hover; the current one (aria-current, never a class) is on the raised surface.
    data-mark chooses how the current one is marked, which a theme picks and the host writes on each entry: none (a pill of the
    raised surface), "underline" (a line of the accent under it), "block" (the accent behind it) or "plain" (bold and underlined
    text). The line is a background, so the focus ring's halo is not lost. The row or the column is the caller's
-   (ws-row, ws-stack). A bar with an icon over the name is the frame's, not this. Tokens: raised, ink, muted, accent, on-accent,
+   (st-row, st-stack). A bar with an icon over the name is the frame's, not this. Tokens: raised, ink, muted, accent, on-accent,
    line, radius, focus. Needs tokens.css.
    Forced colours: current (the plain mark keeps its underline) is drawn in system colours. */
-@layer ws.components {
-  .ws-navlink { display: inline-flex; align-items: center; gap: .375em; font: inherit; font-size: .875em; color: var(--ws-muted); text-decoration: none; white-space: nowrap; padding: .4375em .875em; background: none; border: 0; border-radius: calc(var(--ws-radius) * .6); cursor: pointer; }
-  .ws-navlink:focus-visible { outline: var(--ws-focus-width) solid var(--ws-focus-color, var(--ws-accent)); outline-offset: var(--ws-focus-offset); box-shadow: 0 0 0 var(--ws-focus-halo) var(--ws-ground); }
-  .ws-navlink:hover { color: var(--ws-ink); background: var(--ws-raised); }
-  .ws-navlink[aria-current] { color: var(--ws-ink); background: var(--ws-raised); font-weight: 500; }
-  .ws-navlink[data-mark=underline][aria-current] { border-radius: 0; background: linear-gradient(var(--ws-accent), var(--ws-accent)) bottom / 100% calc(var(--ws-line) * 2) no-repeat; }
-  .ws-navlink[data-mark=block][aria-current] { color: var(--ws-on-accent); background: var(--ws-accent); }
-  .ws-navlink[data-mark=plain][aria-current] { background: none; font-weight: 700; text-decoration: underline; text-decoration-thickness: calc(var(--ws-line) * 2); text-underline-offset: .4em; }
-  @media (forced-colors: active) { .ws-navlink[aria-current]:not([data-mark=plain]) { background: Highlight; color: HighlightText; } }
+@layer st.components {
+  .st-navlink { display: inline-flex; align-items: center; gap: .375em; font: inherit; font-size: .875em; color: var(--st-muted); text-decoration: none; white-space: nowrap; padding: .4375em .875em; background: none; border: 0; border-radius: calc(var(--st-radius) * .6); cursor: pointer; }
+  .st-navlink:focus-visible { outline: var(--st-focus-width) solid var(--st-focus-color, var(--st-accent)); outline-offset: var(--st-focus-offset); box-shadow: 0 0 0 var(--st-focus-halo) var(--st-ground); }
+  .st-navlink:hover { color: var(--st-ink); background: var(--st-raised); }
+  .st-navlink[aria-current] { color: var(--st-ink); background: var(--st-raised); font-weight: 500; }
+  .st-navlink[data-mark=underline][aria-current] { border-radius: 0; background: linear-gradient(var(--st-accent), var(--st-accent)) bottom / 100% calc(var(--st-line) * 2) no-repeat; }
+  .st-navlink[data-mark=block][aria-current] { color: var(--st-on-accent); background: var(--st-accent); }
+  .st-navlink[data-mark=plain][aria-current] { background: none; font-weight: 700; text-decoration: underline; text-decoration-thickness: calc(var(--st-line) * 2); text-underline-offset: .4em; }
+  @media (forced-colors: active) { .st-navlink[aria-current]:not([data-mark=plain]) { background: Highlight; color: HighlightText; } }
 }

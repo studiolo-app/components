@@ -36,16 +36,16 @@ function walk(css, visit, top = true) {
   }
 }
 
-/** What is wrong in a stylesheet. `tokens` is the file of defaults: only `--ws-` properties, where literals belong. */
+/** What is wrong in a stylesheet. `tokens` is the file of defaults: only `--st-` properties, where literals belong. */
 export function cssViolations(source, { tokens = false } = {}) {
   const out = [];
   walk(withoutComments(source, 'css'), ({ prelude, body, top }) => {
-    if (top && !/^@layer ws(?:[.,\s]|$)/.test(prelude)) out.push(`outside @layer ws: ${prelude.slice(0, 40)}`);
+    if (top && !/^@layer st(?:[.,\s]|$)/.test(prelude)) out.push(`outside @layer st: ${prelude.slice(0, 40)}`);
     if (prelude.startsWith('@') || body === undefined) return;
     for (const selector of prelude.split(/,(?![^(]*\))/).map(s => s.trim())) {
       const fine = tokens ? selector === ':where(:root, :host)'
-        : (/^\.ws-/.test(selector) && !/:host-context|\bhtml\b|\bbody\b|:root/.test(selector)) || KEYFRAME.test(selector);
-      if (!fine) out.push(`selector is not on a ws- class: ${selector}`);
+        : (/^\.st-/.test(selector) && !/:host-context|\bhtml\b|\bbody\b|:root/.test(selector)) || KEYFRAME.test(selector);
+      if (!fine) out.push(`selector is not on a st- class: ${selector}`);
     }
     if (body.includes('{')) out.push(`nested rule in ${prelude}`);
     for (const declaration of body.split(';')) {
@@ -53,15 +53,15 @@ export function cssViolations(source, { tokens = false } = {}) {
       if (at < 0) continue;
       const property = declaration.slice(0, at).trim(), value = declaration.slice(at + 1).trim();
       if (tokens) {
-        if (!property.startsWith('--ws-')) out.push(`the tokens file holds only --ws- properties: ${property}`);
+        if (!property.startsWith('--st-')) out.push(`the tokens file holds only --st- properties: ${property}`);
         continue;
       }
       const bare = value.replace(/var\([^)]*\)/g, '');
       if (COLOUR.test(bare)) out.push(`colour that is not a token, in ${property}: ${value}`);
       if (/[\d.]px\b/.test(bare)) out.push(`px does not follow the person's text size, in ${property}: ${value}`);
-      if (OWN_PROPERTY.test(property) && !(property === 'letter-spacing' && /^var\(--ws-/.test(value))) out.push(`${property} is the person's to set (letter-spacing only from a token)`);
+      if (OWN_PROPERTY.test(property) && !(property === 'letter-spacing' && /^var\(--st-/.test(value))) out.push(`${property} is the person's to set (letter-spacing only from a token)`);
       if (property === 'font' && value !== 'inherit') out.push(`font shorthand resets line-height: ${value}`);
-      if (property === 'font-family' && !/^var\(--ws-|^inherit$/.test(value)) out.push(`font-family is a token: ${value}`);
+      if (property === 'font-family' && !/^var\(--st-|^inherit$/.test(value)) out.push(`font-family is a token: ${value}`);
     }
   });
   return out;
@@ -101,7 +101,7 @@ export function radiusProblems(sources) {
   for (const [file, source] of Object.entries(sources)) {
     walk(withoutComments(source, 'css'), ({ prelude, body }) => {
       if (prelude.startsWith('@') || body === undefined) return;
-      for (const [, factor] of body.matchAll(/(?:^|;)\s*border-radius\s*:\s*calc\(\s*var\(--ws-radius\)\s*\*\s*([^)\s]+)\s*\)/g)) found.push({ file, prelude, factor });
+      for (const [, factor] of body.matchAll(/(?:^|;)\s*border-radius\s*:\s*calc\(\s*var\(--st-radius\)\s*\*\s*([^)\s]+)\s*\)/g)) found.push({ file, prelude, factor });
     });
   }
   const count = new Map();
@@ -110,18 +110,18 @@ export function radiusProblems(sources) {
   return found.filter(item => item.factor !== usual).map(({ file, prelude, factor }) => `${file}: the corner of ${prelude} is the radius times ${factor}, not ${usual} like the other controls`);
 }
 
-/** A token a component reads with no fallback (`var(--ws-x)`) must be defined somewhere: in the tokens file, in a rule of a stylesheet or in a
- *  script that sets it (`setProperty('--ws-x', …)`); a theme that leaves it out would otherwise draw with nothing. `sources` is `{ file: text }`
+/** A token a component reads with no fallback (`var(--st-x)`) must be defined somewhere: in the tokens file, in a rule of a stylesheet or in a
+ *  script that sets it (`setProperty('--st-x', …)`); a theme that leaves it out would otherwise draw with nothing. `sources` is `{ file: text }`
  *  for the stylesheets and the scripts. */
 export function tokenProblems(sources) {
   const defined = new Set(), reads = [];
   for (const [file, source] of Object.entries(sources)) {
     const code = withoutComments(source, file.endsWith('.js') ? 'js' : 'css');
     if (file.endsWith('.css')) {
-      for (const [, name] of code.matchAll(/(?:^|[;{\s])(--ws-[a-z0-9-]+)\s*:/g)) defined.add(name);
-      for (const [, name] of code.matchAll(/var\(\s*(--ws-[a-z0-9-]+)\s*\)/g)) reads.push({ file, name });
+      for (const [, name] of code.matchAll(/(?:^|[;{\s])(--st-[a-z0-9-]+)\s*:/g)) defined.add(name);
+      for (const [, name] of code.matchAll(/var\(\s*(--st-[a-z0-9-]+)\s*\)/g)) reads.push({ file, name });
     } else {
-      for (const [, name] of code.matchAll(/['"`](--ws-[a-z0-9-]+)['"`]/g)) defined.add(name);
+      for (const [, name] of code.matchAll(/['"`](--st-[a-z0-9-]+)['"`]/g)) defined.add(name);
     }
   }
   const seen = new Set();

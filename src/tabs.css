@@ -3,12 +3,12 @@
    the panels are the host's (role="tabpanel", aria-labelledby). Tokens: surface, raised, rule, line, ink, muted, accent, focus.
    Needs tokens.css.
    Forced colours: selected is drawn in system colours. */
-@layer ws.components {
-  .ws-tabs { display: inline-flex; gap: .25rem; padding: .25rem; background: var(--ws-surface); border: var(--ws-line) solid var(--ws-rule); border-radius: 100vmax; }
-  .ws-tab { display: inline-flex; align-items: center; gap: .375em; font: inherit; font-size: .875em; color: var(--ws-muted); background: none; cursor: pointer; padding: .375em 1em; border: 0; border-radius: 100vmax; }
-  .ws-tab:focus-visible { outline: var(--ws-focus-width) solid var(--ws-focus-color, var(--ws-accent)); outline-offset: var(--ws-focus-offset); box-shadow: 0 0 0 var(--ws-focus-halo) var(--ws-ground); }
-  .ws-tab:hover, .ws-tab[aria-selected=true] { color: var(--ws-ink); }
-  .ws-tab[aria-selected=true] { background: var(--ws-raised); }
-  .ws-tab__count { font-weight: 600; color: var(--ws-accent); font-variant-numeric: tabular-nums; }
-  @media (forced-colors: active) { .ws-tab[aria-selected=true] { background: Highlight; color: HighlightText; } }
+@layer st.components {
+  .st-tabs { display: inline-flex; gap: .25rem; padding: .25rem; background: var(--st-surface); border: var(--st-line) solid var(--st-rule); border-radius: 100vmax; }
+  .st-tab { display: inline-flex; align-items: center; gap: .375em; font: inherit; font-size: .875em; color: var(--st-muted); background: none; cursor: pointer; padding: .375em 1em; border: 0; border-radius: 100vmax; }
+  .st-tab:focus-visible { outline: var(--st-focus-width) solid var(--st-focus-color, var(--st-accent)); outline-offset: var(--st-focus-offset); box-shadow: 0 0 0 var(--st-focus-halo) var(--st-ground); }
+  .st-tab:hover, .st-tab[aria-selected=true] { color: var(--st-ink); }
+  .st-tab[aria-selected=true] { background: var(--st-raised); }
+  .st-tab__count { font-weight: 600; color: var(--st-accent); font-variant-numeric: tabular-nums; }
+  @media (forced-colors: active) { .st-tab[aria-selected=true] { background: Highlight; color: HighlightText; } }
 }

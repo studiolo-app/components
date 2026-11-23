@@ -1,7 +1,7 @@
-/* sheet: the list that sheet.js puts in a dialog, ws-menu__list, and the dialog's frame when it rises from the bottom edge
+/* sheet: the list that sheet.js puts in a dialog, st-menu__list, and the dialog's frame when it rises from the bottom edge
    (data-edge="bottom", which sheet.js writes; a dialog alone does not carry it). Its items are menu.css's. Tokens: line, radius.
    Needs menu.css and dialog.css. */
-@layer ws.components {
-  .ws-menu__list { display: flex; flex-direction: column; }
-  .ws-dialog[data-edge=bottom] { width: 100%; max-width: 100%; max-height: 85%; margin: auto 0 0; padding: .5rem .5rem calc(.5rem + env(safe-area-inset-bottom)); border-width: var(--ws-line) 0 0; border-radius: var(--ws-radius) var(--ws-radius) 0 0; overflow: auto; }
+@layer st.components {
+  .st-menu__list { display: flex; flex-direction: column; }
+  .st-dialog[data-edge=bottom] { width: 100%; max-width: 100%; max-height: 85%; margin: auto 0 0; padding: .5rem .5rem calc(.5rem + env(safe-area-inset-bottom)); border-width: var(--st-line) 0 0; border-radius: var(--st-radius) var(--st-radius) 0 0; overflow: auto; }
 }
