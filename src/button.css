@@ -14,7 +14,8 @@
   .st-button:enabled:hover { background: var(--st-raised); }
   .st-button:disabled { opacity: .4; cursor: not-allowed; }
   .st-button[data-kind=primary] { background: var(--st-accent); color: var(--st-on-accent); }
-  .st-button[data-kind=primary]:enabled:hover { opacity: .9; }
+  /* said again on hover: the quiet hover above is the stronger selector and would put its own ground under on-accent */
+  .st-button[data-kind=primary]:enabled:hover { background: var(--st-accent); opacity: .9; }
   .st-button[data-kind=outline] { border-color: var(--st-rule); }
   .st-button[data-kind=danger] { color: var(--st-attention); border-color: var(--st-attention); }
   .st-button[data-size=small] { padding: .375em .875em; font-size: .875em; }
