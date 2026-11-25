@@ -336,20 +336,23 @@ stated here), for what `src/` uses:
 | Popover API (`popover`) | newly available (January 2025) |
 | `anchor-name`, `position-area`, `position-try-fallbacks` | newly available (January 2026) |
 | `accent-color` (`check.css`) | **limited availability**: the page says it does not work in some of the most widely used browsers |
-| `closedby` (`sheet.js`) | **limited availability** (MDN page `HTMLDialogElement/closedBy`; the page names no browser) |
 | `self-block-end`, `span-self-inline-start` (`menu.css`) | in the formal syntax of the `position-area` page, newly available (January 2026) |
 | `dvh` (`menu.css`, the only use left) | no badge of its own on MDN, read twice (the `<length>` page has one for `<length>` only; its last 6 kB were not read); the menu already needs anchor positioning, newly available (January 2026), so a browser that can place it is, as far as I know from memory and not from a page read, newer than any without `dvh` |
 | `position-anchor` | not looked up |
 
 **[decided] The exception is `accent-color`**: a browser without it draws the native control in its own colour, and it works.
-`closedby` is the other feature below the threshold and is not an exception, because without it a phone has no way to close the
-sheet by a click outside. In Chrome 158 a real click outside closed the sheet; MDN's badge says other browsers lack it, and
-none was tried. So the caller gives a close: `sheet(items, { label, close })` puts the caller's button in a footer, and
-`dialog(children, { close })` makes any button of the caller's close the dialog on click (the library holds no text, so the button
-and its name are the caller's). **[measured]** in Chrome 158 with `closedby` taken off the sheet: a click outside left it open
-and the button closed it; the dialog's own close button closes it and runs `onclose`. Not tried: Firefox, Safari, and where focus
-goes after a sheet that a person opened with a real click is closed. The toast has no close part yet (`TODO.md`).
-Our own sightings are narrower than MDN's badges: anchor positioning and `closedby` were seen working in Chrome 158 and in Firefox (user agent `Firefox/160.0`, headless; section "How it is checked"), not yet in Safari.
+**[decided] A sheet closes on a click above it by its own listener** (the owner, 2026-11-25), and does not use `closedby`,
+which is below the threshold (limited availability, MDN page `HTMLDialogElement/closedBy`) and whose lack left a phone with
+no way to close the sheet by a tap outside. `Escape` and the platform's close request stay the browser's. The caller still
+gives a close, because a person who cannot tap outside needs one: `sheet(items, { label, close })` puts the caller's button
+in a footer, and `dialog(children, { close })` makes any button of the caller's close the dialog on click (the library holds
+no text, so the button and its name are the caller's). An application may keep that footer unseen until it has the focus.
+**[measured]** in Firefox, by the gallery's check: a sheet long enough to scroll stays on a click on its own padding and
+closes on a click above it; with the listener taken out, or without its test of where the click fell, the check fails. The
+dialog's own close button closes it and runs `onclose`. Not tried: Safari, a screen reader, and where focus goes after a
+sheet that a person opened with a real click is closed. The toast has no close part yet (`TODO.md`).
+Our own sightings are narrower than MDN's badges: anchor positioning was seen working in Chrome 158 and in Firefox (user
+agent `Firefox/160.0`, headless; section "How it is checked"), not yet in Safari.
 
 ## How it is checked
 
@@ -375,7 +378,7 @@ A component is not accepted until each of these runs and passes:
 - **The gallery in Firefox, by script** (`npm run check:browser`, `tools/gallery.mjs`, with a small driver of WebDriver BiDi in `tools/browser.mjs` and no
   dependency; it needs Firefox, found in `FIREFOX` or at its usual place). It opens the gallery headless and checks twelve things: the sections are drawn; a toast
   goes by itself, also when the page turns CSS animations off or makes them very short; a toast stays under a real pointer and goes after it; a dialog opens
-  modally and closes; a sheet closes on a click outside; a menu at the bottom of the page opens above its trigger; the arrow keys of tabs
+  modally and closes; a sheet stays on a click on its padding and closes on a click above it; a menu at the bottom of the page opens above its trigger; the arrow keys of tabs
   follow the direction; and, in a second Firefox with forced colours on, the states that colour said still differ. **[measured]** it passes on the repository
   (12), on a copy with the toast's `onfinish` taken out it fails four, and with the chip's forced-colours rule taken out it fails one. It is not part of `npm test`, which needs no browser.
 - **A gallery in a real browser.** Every component, in every variant and state, under every theme the repository ships and
@@ -453,7 +456,7 @@ renaming or removing a token, a part or a variant is a major one. Everything els
 - Whether a date field and a toast the owner has built elsewhere match this contract; if so they are taken in, not rewritten.
 - The fallback where CSS anchor positioning is missing: the menu places itself with it (`position-area`); MDN's badge says newly available (January 2026), and we saw it working in Chrome 158 and in Firefox, not in Safari (in Firefox a menu under a trigger at the bottom of the page turned over and opened above it, as in Chrome).
 - The right-to-left item still open (section "Accessibility"): the menu's placement.
-- Whether `closedby` on a dialog can be relied on: the sheet uses `closedby="any"` for a click outside; seen working in Chrome 158 and in Firefox (a click outside closed the sheet), not in Safari.
+- The sheet's click above it in Safari and on a real phone: seen in Firefox only (section "How it is checked").
 - The treatments a theme may choose, beyond the card's five, and whether a status may be a stamp.
 - The licence (Studiolo's `TODO.md`, Next 3). The package is named `components` (the owner, 2026-11-23).
 - How the first consumer adopts it (`TODO.md`).

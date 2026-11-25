@@ -46,10 +46,14 @@ export const checks = [
   ['a dialog opens modally and its close button removes it', async page => page.run(`(async () => {
     const { dialog } = await ${MODULE('dialog')}; const { button } = await ${MODULE('button')}; const close = button('x', null); const box = dialog(['text'], { label: 'd', close });
     const open = box.open; close.click(); await new Promise(r => setTimeout(r, 60)); return open && !document.body.contains(box); })()`)],
-  ['a sheet closes on a click outside it', async page => {
-    await page.run(`(async () => { const { sheet } = await ${MODULE('sheet')}; const { button } = await ${MODULE('button')}; window.__sheet = sheet([{ label: 'one' }], { label: 's', close: button('c', null) }); await new Promise(r => setTimeout(r, 100)); })()`);
+  ['a sheet stays on a click on its own padding and closes on a click above it', async page => {
+    const [x, y] = await page.run(`(async () => { const { sheet } = await ${MODULE('sheet')}; const { button } = await ${MODULE('button')}; window.__sheet = sheet(Array.from({ length: 40 }, (_, i) => ({ label: 'item ' + i })), { label: 's', close: button('c', null) }); await new Promise(r => setTimeout(r, 100));
+      window.__sheet.scrollTop = window.__sheet.scrollHeight;
+      const r = window.__sheet.getBoundingClientRect(); return [Math.round(r.left) + 3, Math.round(r.top) + 3]; })()`);
+    await page.click(x, y); await pause(300);
+    const stays = await page.run('document.body.contains(window.__sheet)');
     await page.click(5, 5); await pause(300);
-    return page.run('!document.body.contains(window.__sheet)');
+    return stays && await page.run('!document.body.contains(window.__sheet)');
   }],
   ['a menu under a trigger at the bottom of the page turns over and opens above it', async page => page.run(`(async () => {
     const { menu } = await ${MODULE('menu')}; const { button } = await ${MODULE('button')}; const trigger = button('menu', null);
