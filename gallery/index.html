@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="../src/avatar.css">
 <link rel="stylesheet" href="../src/choice.css">
 <link rel="stylesheet" href="../src/check.css">
+<link rel="stylesheet" href="../src/date.css">
 <link rel="stylesheet" href="../src/dialog.css">
 <link rel="stylesheet" href="../src/toast.css">
 <link rel="stylesheet" href="../src/toast-place.css">
@@ -86,6 +87,11 @@
       <label>Amount<br><input class="st-field" data-width="auto" size="6" value="12.50"></label>
       <label>Search<input class="st-field" data-shape="pill" placeholder="a round field"></label>
       <div class="st-card"><label>Inside a card<input class="st-field" value="on a card"></label></div>
+    </div>
+    <div class="row" data-row="dates">
+      <span class="st-date"><input type="date" value="2026-12-14" aria-label="A day"><button type="button" aria-label="Choose a day">▾</button></span>
+      <span class="st-date"><input type="date" value="2026-12-10" aria-label="From">–<input type="date" value="2026-12-18" aria-label="To"><button type="button" aria-label="Choose a period">▾</button></span>
+      <span class="st-date"><input type="date" min="2026-12-05" max="2027-02-20" aria-label="A day in a range"><button type="button" aria-label="Choose a day in a range">▾</button></span>
     </div>
     <div class="row" data-row="checks">
       <label><input class="st-check" type="checkbox"> unchecked</label>
@@ -170,6 +176,7 @@
 </template>
 <script type="module">
   import { button } from '../src/button.js';
+  import { date } from '../src/date.js';
   import { dialog } from '../src/dialog.js';
   import { toast } from '../src/toast.js';
   import { close as closePart } from '../src/toast-close.js';
@@ -217,6 +224,7 @@
       menu(button('a menu', null, { kind: 'outline' }), items, { label: 'Example menu' }),
       menu(button('start aligned', null, { kind: 'outline' }), items, { label: 'Start menu', align: 'start' }),
       button('a sheet', () => sheet(items(), { label: 'Example sheet', close: button('Close', null, { kind: 'outline' }) }), { kind: 'outline' }));
+    for (const host of part.querySelectorAll('.st-date')) date(host, { previous: 'Back', next: 'Forward' });
     const shown = part.querySelector('[data-shown]');
     part.querySelector('[data-row=tabs]').prepend(tabs(
       [{ id: 'all', label: 'All' }, { id: 'needs', label: 'Needs you', count: 3 }, { id: 'done', label: 'Done' }], 'all',

@@ -3,7 +3,7 @@
    the text's own size) on the element that holds the text. data-gap="none|tight|normal|wide" is 0, .5, 1 and 2 times the gap token. [proposal] The
    rest is the owner's to confirm: data-align="start|center|end|stretch" on a stack, a row and a cluster (a row and a cluster
    are centred and a stack stretched unless told), and a grid's data-min="narrow|normal|wide", the narrowest column: 10, 16
-   and 24rem. Tokens: gap, measure. */
+   and 24rem. Tokens: gap, measure. Needs tokens.css. */
 @layer st.layout {
   .st-stack, .st-row, .st-cluster, .st-grid { gap: var(--st-gap); }
   .st-stack, .st-row, .st-cluster { display: flex; }

@@ -80,12 +80,12 @@ export function jsViolations(source) {
 
 /** A component's file holds what it needs, so what several say alike can drift. The focus ring is the one thing every
  *  interactive component says, and a theme changes it through its tokens: so each rule that draws one (`outline`) must hold the same
- *  declarations as the others. `sources` is `{ file: css }`; the ring written most often is the one the rest are compared with. */
+ *  declarations as the others (a rule that only takes the browser's own ring away, `outline: none`, draws none). `sources` is `{ file: css }`; the ring written most often is the one the rest are compared with. */
 export function ringProblems(sources) {
   const rings = [];
   for (const [file, source] of Object.entries(sources)) {
     walk(withoutComments(source, 'css'), ({ prelude, body }) => {
-      if (prelude.startsWith('@') || body === undefined || !/(?:^|;)\s*outline\s*:/.test(body)) return;
+      if (prelude.startsWith('@') || body === undefined || !/(?:^|;)\s*outline\s*:(?!\s*(?:0|none)\s*(?:;|$))/.test(body)) return;
       rings.push({ file, prelude, text: body.split(';').map(d => d.trim().replace(/\s+/g, ' ')).filter(Boolean).join('; ') });
     });
   }
@@ -150,19 +150,23 @@ export function budgetProblems(rows, budgets) {
   return out;
 }
 
+/** What a page that uses these files downloads: the stylesheets minified, then the scripts bundled with what they import (a module
+ *  shared by two is counted once), all by esbuild, in one gzip stream. */
+export function pieceSize(dir, sources, files) {
+  const scripts = files.filter(file => file.endsWith('.js')).map(file => join(dir, file));
+  return gzipped([...files.filter(file => file.endsWith('.css')).map(file => minified(sources[file], 'css')),
+    ...(scripts.length ? buildSync({ entryPoints: scripts, bundle: true, splitting: true, format: 'esm', minify: true, write: false, outdir: join(dir, '.out'), logLevel: 'silent' }).outputFiles.map(file => file.text) : [])].join('\n'));
+}
+
 /** `pieces` is `{ dialog: { files: [...], library: bytes, source: "name version" }, … }`: the lightest library found for a piece,
  *  measured by the owner's rule. A piece, with `tokens.css` that every one needs, may not weigh more than that
- *  library: its scripts bundled with what they import (a module shared by two is counted once), its stylesheets minified, all
- *  by esbuild, in one gzip stream. `dir` is the folder of the files and `sources` is `{ file: text }`. */
+ *  library (`pieceSize`). `dir` is the folder of the files and `sources` is `{ file: text }`. */
 export function pieceProblems(dir, sources, pieces = {}) {
   const out = [];
   for (const [name, { files, library, source }] of Object.entries(pieces)) {
     const wanted = [...files, 'tokens.css'], missing = wanted.filter(file => !(file in sources));
     if (missing.length) { out.push(`${name}: no such file: ${missing.join(', ')}`); continue; }
-    const scripts = files.filter(file => file.endsWith('.js')).map(file => join(dir, file));
-    const code = [...wanted.filter(file => file.endsWith('.css')).map(file => minified(sources[file], 'css')),
-      ...(scripts.length ? buildSync({ entryPoints: scripts, bundle: true, splitting: true, format: 'esm', minify: true, write: false, outdir: join(dir, '.out'), logLevel: 'silent' }).outputFiles.map(file => file.text) : [])].join('\n');
-    const size = gzipped(code);
+    const size = pieceSize(dir, sources, wanted);
     if (size > library) out.push(`${name}: ${size} B gzip with tokens, over the lightest library found, ${source}, at ${library} B`);
   }
   return out;

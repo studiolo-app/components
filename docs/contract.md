@@ -4,7 +4,7 @@ This page is the contract every component of this repository keeps, and every co
 component is, how a theme reaches it, how it is named, and how it is checked. It does not say how a component is built
 inside: that is each component's own page (`docs/components/`), written before its code.
 
-Status: **a contract and a first set of sixteen components and five layout primitives** (`src/`). What is tagged **[decided]** the owner took; **[proposal]** is for the owner to confirm;
+Status: **a contract and a first set of seventeen components and five layout primitives** (`src/`). What is tagged **[decided]** the owner took; **[proposal]** is for the owner to confirm;
 **[measured]** was run, with where.
 
 ## What this is for
@@ -66,7 +66,8 @@ it carries no CSS.
 
 **[decided] 5. One way to consume.** A component is a CSS file and a function that returns real elements. Custom elements
 (`<st-tabs>`) are not part of this contract; they can be added later if an application that writes HTML on its server needs
-them.
+them. **[decided]** (the owner, 2026-12-12) A component whose field must stay the framework's or the form's own (`date`) is given the element that
+holds it, completes it and returns it; how each way goes in a framework is in [`use.md`](use.md).
 
 **[decided] 6. The theme reaches a component only as inherited custom properties.** The CSS of a component contains
 no selector on an ancestor (`html[data-x] …`) and no `:host-context`. A host that sets a trait on the page maps it to
@@ -216,6 +217,7 @@ is how it is seen. The owner approves the comment and the code together.
 |---|---|
 | button, link, navlink, eyebrow (the small heading), chip, avatar, card, skeleton, empty state | one element and CSS; no JavaScript |
 | field (label, control, hint, error), text input, select, textarea, check, radio | native controls and CSS |
+| date **[decided]** (the owner, 2026-12-12) | a native `<input type="date">`, and a calendar in a `popover` |
 | tabs, menu, dialog, toast and notice | native `popover` and `dialog`, and a few lines of arrow-key handling |
 | the five layout primitives | CSS |
 
@@ -335,6 +337,9 @@ stated here), for what `src/` uses:
 | `Element.animate()`, `Animation.pause()` (`toast.js`) | widely available (March 2020) |
 | Popover API (`popover`) | newly available (January 2025) |
 | `anchor-name`, `position-area`, `position-try-fallbacks` | newly available (January 2026) |
+| `:dir()`, ARIA as properties (`ariaPressed`, `role`), `valueAsDate`, `formatRange()` (`date`) | widely available (December 2023, October 2023, November 2017, August 2021), read on 2026-12-12 |
+| `<input type="date">` (`date`) | widely available (April 2021), with the note that some parts vary: its own icon is hidden in Chrome by a name and cut off in Firefox, which has none |
+| `Intl.Locale.getWeekInfo()` (`date.js`, the first day of the week) | newly available (July 2026), read on 2026-12-12 |
 | `accent-color` (`check.css`) | **limited availability**: the page says it does not work in some of the most widely used browsers |
 | `self-block-end`, `span-self-inline-start` (`menu.css`) | in the formal syntax of the `position-area` page, newly available (January 2026) |
 | `dvh` (`menu.css`, the only use left) | no badge of its own on MDN, read twice (the `<length>` page has one for `<length>` only; its last 6 kB were not read); the menu already needs anchor positioning, newly available (January 2026), so a browser that can place it is, as far as I know from memory and not from a page read, newer than any without `dvh` |
@@ -376,11 +381,12 @@ A component is not accepted until each of these runs and passes:
 - **What these checks do not see.** They read the text of the files. A colour written as an unusual name, a text
   written into a script and a theme that a component ignores are caught only by the gallery, which is not built yet.
 - **The gallery in Firefox, by script** (`npm run check:browser`, `tools/gallery.mjs`, with a small driver of WebDriver BiDi in `tools/browser.mjs` and no
-  dependency; it needs Firefox, found in `FIREFOX` or at its usual place). It opens the gallery headless and checks twelve things: the sections are drawn; a toast
+  dependency; it needs Firefox, found in `FIREFOX` or at its usual place). It opens the gallery headless and checks twenty things: the sections are drawn; a toast
   goes by itself, also when the page turns CSS animations off or makes them very short; a toast stays under a real pointer and goes after it; a dialog opens
   modally and closes; a sheet stays on a click on its padding and closes on a click above it; a menu at the bottom of the page opens above its trigger; the arrow keys of tabs
-  follow the direction; and, in a second Firefox with forced colours on, the states that colour said still differ. **[measured]** it passes on the repository
-  (12), on a copy with the toast's `onfinish` taken out it fails four, and with the chip's forced-colours rule taken out it fails one. It is not part of `npm test`, which needs no browser.
+  follow the direction; seven of the date (its keys, the ends of the months, what the form sends and refuses, a period, a calendar moved or asked for twice, the months and the
+  years, the language); and, in a second Firefox with forced colours on, the states that colour said still differ. **[measured]** it passes on the repository
+  (20), each of ten ways of breaking the date fails one, on a copy with the toast's `onfinish` taken out it fails four, and with the chip's forced-colours rule taken out it fails one. It is not part of `npm test`, which needs no browser.
 - **A gallery in a real browser.** Every component, in every variant and state, under every theme the repository ships and
   every one of the person's preferences (text size, spacing, contrast, focus, motion). It fails on a console error, a
   sideways scroll or a target under 24 px.
@@ -404,7 +410,7 @@ menu, sheet, dialog, notice, toast and icons) is 7.0 kB gzip as JavaScript (`gzi
 stylesheet its classes need; Lit alone is 6.0 kB and a headless dialog of one popular library 20.9 kB (esbuild, minified,
 gzip -9, each on its own). The library is to be lighter than the first, and it uses neither of the others.
 
-**[decided]** A piece that has an equivalent among the vanilla libraries (dialog, toast, tabs, menu) may not weigh more than the
+**[decided]** A piece that has an equivalent among the vanilla libraries (dialog, toast, tabs, menu, date) may not weigh more than the
 lightest library found for it, a ceiling in addition to its files' figures. A piece is its files and `data.js`, with `tokens.css`, which every piece needs; the
 library is bundled with its dependencies. `budgets.json` (`pieces`) holds the library's
 size and name, and `npm run check` fails over it. The check measures a piece as the libraries were measured: scripts bundled and
@@ -420,7 +426,7 @@ of `navlink.css` and of the total are the owner's to set (`TODO.md`), so the che
 
 **[measured]** against the lightest vanilla libraries found by `npm search` (2026-11-23; esbuild 0.28.2, minified, `gzip -9`, a
 library bundled with its dependencies, each package installed with no script run, in a folder outside the repository). Ours is the
-component's own files (`data.js` bundled in) with `tokens.css`, as the check measures a piece, in the order of the parts that the check uses. The libraries ship no stylesheet except Toastify, so their column is JavaScript alone, which is
+component's own files (`data.js` bundled in) with `tokens.css`, as the check measures a piece, in the order of the parts that the check uses. The libraries ship no stylesheet except Toastify and those of the date, so their column is JavaScript alone, which is
 generous to them.
 
 | Piece | Library (version) | Library, B | Ours, B |
@@ -431,6 +437,9 @@ generous to them.
 | tabs | @u-elements/u-tabs 2.0.0 | 2,819 | 1,243 |
 | menu | @github/details-menu-element 1.0.13 | 1,735 | 1,631 |
 | menu | makeup-menu-button 0.5.0 | 5,484 | 1,631 |
+| date, with a period and three views (2026-12-12) | tiny-date-picker 4.0.0-beta6, with its CSS; a single day | 4,724 | 2,989 |
+| date | pikaday 1.8.2, with its CSS | 7,559 | 2,989 |
+| date | flatpickr 4.6.13, with its CSS | 17,695 | 2,989 |
 | sheet, with dialog and menu | none compared | | not remeasured after the colour pairs (2,158 before) |
 
 Not measured: that the libraries do what ours do (they differ: a11y-dialog traps focus itself where ours uses the native modal; the
@@ -444,6 +453,13 @@ bottom edge): the rectangles of the trigger and of the panel, the focus on openi
 click and the return of focus were the same before and after. Not tried: Firefox and Safari, a real Escape key, a screen reader. What
 did not shrink: rewriting the ARIA attributes as properties (`ariaChecked`) and merging CSS rules, which gzip had already folded.
 
+**[decided]** (the owner, 2026-12-12) `date.js` 104 lines and 1,850 B, `date.css` 25 lines and 900 B, the total 13,300 B (13,266 B
+measured). **[measured]** the speed of the date against nine libraries, one page each, the same loop (2026-12-12; the low quartile, in
+milliseconds). A month later, laid out: 0.38 in Chrome 159, second of ten (the first 0.26), and 0.22 in Firefox 160, third (the first 0.15).
+Opening: 0.89 and 0.84, seventh of ten in Chrome and eighth in Firefox (the first 0.45 and 0.48). So it is the lightest and not the
+fastest at everything, and a frame on the screen lasts 16 ms. What a month cost most, half of it, was a `tabindex` written on the cell with the focus, which
+makes Chrome lay the page out at once: it is written last, on the two cells that change.
+
 ## Versions
 
 The documented anatomy (parts, variants, states, tokens) is the public interface. Adding to it is a minor version;
@@ -453,10 +469,9 @@ renaming or removing a token, a part or a variant is a major one. Everything els
 
 - Forced colours (section "Accessibility"): the six rules are written and not seen with the mode on.
 - **[decided]** (the owner, 2026-11-23, leaving the choice to me) the toast's names stay (`data-y`, `data-x`, `data-bar`, `toast-edge`, `parts`, `close`), and the library never sets `color-scheme` itself: the page owns it, and `color-scheme: light dark` on the page is the one line that follows the system.
-- Whether a date field and a toast the owner has built elsewhere match this contract; if so they are taken in, not rewritten.
+- Whether a toast the owner has built elsewhere matches this contract; if so it is taken in, not rewritten (the date field did not, and `date` was written anew).
 - The fallback where CSS anchor positioning is missing: the menu places itself with it (`position-area`); MDN's badge says newly available (January 2026), and we saw it working in Chrome 158 and in Firefox, not in Safari (in Firefox a menu under a trigger at the bottom of the page turned over and opened above it, as in Chrome).
 - The right-to-left item still open (section "Accessibility"): the menu's placement.
 - The sheet's click above it in Safari and on a real phone: seen in Firefox only (section "How it is checked").
 - The treatments a theme may choose, beyond the card's five, and whether a status may be a stamp.
-- The licence (Studiolo's `TODO.md`, Next 3). The package is named `components` (the owner, 2026-11-23).
 - How the first consumer adopts it (`TODO.md`).
