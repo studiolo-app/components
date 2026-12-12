@@ -22,6 +22,27 @@ import { toast } from 'components/toast.js';
 toast('Saved');
 ```
 
+### With Vite
+
+Keep the colours as they are written, in `vite.config.js`:
+
+```js
+export default {
+  build: { cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'] },  // the first that know light-dark()
+};
+```
+
+The colours are pairs, `light-dark(light, dark)`. Vite's production build, for older browsers, rewrites them in a form that needs
+`color-scheme` written in the page's CSS. **[measured]** with Vite 8.4, in Firefox 160: without this setting and without `color-scheme`
+the components have no colours at all; with `color-scheme` alone the colours are back, but a part of the page marked `color-scheme: dark`
+stays light; with this setting everything is as written. The development server does not show it. esbuild and webpack leave the colours alone.
+The versions in the setting are those of MDN's compatibility table.
+
+### More than one component
+
+`tokens.css` and `data.js` are the only files that components share. Import them as often as you like. **[measured]** with esbuild, Vite and
+webpack, a page with six components, five of them importing `tokens.css` again: the page gets it once, and `data.js` once.
+
 ## Three ways a component meets a framework
 
 1. **A class.** Button, card, chip, field, link and the others with no script: write `class="st-card"` in any template.

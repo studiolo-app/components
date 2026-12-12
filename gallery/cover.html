@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A page made with the components</title>
+<!-- The picture at the head of the README: an invented workshop's page, the components and the layout only. ?dark for the dark one.
+     Serve the repository folder with any static server. -->
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/layout.css">
+<link rel="stylesheet" href="../src/card.css">
+<link rel="stylesheet" href="../src/eyebrow.css">
+<link rel="stylesheet" href="../src/link.css">
+<link rel="stylesheet" href="../src/navlink.css">
+<link rel="stylesheet" href="../src/avatar.css">
+<link rel="stylesheet" href="../src/chip.css">
+<link rel="stylesheet" href="../src/field.css">
+<link rel="stylesheet" href="../src/check.css">
+<link rel="stylesheet" href="../src/choice.css">
+<link rel="stylesheet" href="../src/button.css">
+<link rel="stylesheet" href="../src/tabs.css">
+<link rel="stylesheet" href="../src/date.css">
+<link rel="stylesheet" href="../src/toast.css">
+<link rel="stylesheet" href="../src/toast-place.css">
+<style>
+  body { margin: 0; font: 1rem/1.4 system-ui, sans-serif; background: var(--st-ground); color: var(--st-ink); }
+  header { padding: .75rem 2rem; border-bottom: var(--st-line) solid var(--st-rule); background: var(--st-surface); }
+  main { display: grid; grid-template-columns: 1.25fr 1fr; gap: 1.5rem; padding: 1.5rem 2rem 2rem; align-items: start; max-width: 70rem; margin: auto; }
+  h1, h2, p, ul { margin: 0; }
+  h1 { font-size: 1.35rem; }
+  ul { padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: auto 1fr auto; gap: .9rem; align-items: center; padding: .8rem 1.25rem; border-top: var(--st-line) solid var(--st-rule); }
+  li small, .quiet { color: var(--st-muted); }
+  li p { display: grid; }
+  label { display: grid; gap: .3rem; }
+  .line { display: flex; align-items: center; gap: .5rem; }
+  .fill { flex: 1; }
+  .tall { min-height: 30rem; align-content: start; } /* the open calendar goes under its field */
+</style>
+<body>
+<header class="st-row">
+  <span class="st-avatar" data-tone="accent" aria-hidden="true">K</span><strong>Kiln &amp; Co.</strong>
+  <nav class="st-row fill" data-gap="tight" style="margin-inline-start:1rem"><a class="st-navlink" href="#" aria-current="page">Classes</a><a class="st-navlink" href="#">People</a><a class="st-navlink" href="#">Shelf</a></nav>
+  <button class="st-button" data-shape="pill" data-kind="outline" data-size="small">Help</button>
+</header>
+<main>
+  <section class="st-stack">
+    <div class="st-row"><h1 class="fill">This week</h1><span id="tabs"></span></div>
+    <div class="st-card" data-pad="none">
+      <div class="st-row" style="padding:.9rem 1.25rem"><h2 class="st-eyebrow fill">Classes</h2><a class="st-link" href="#">See all</a></div>
+      <ul>
+        <li><span class="st-avatar" aria-hidden="true">C</span><p><span>Clay for beginners</span><small>Monday, 18:00, Ines</small></p><span class="st-chip" data-dot="positive">Open</span></li>
+        <li><span class="st-avatar" aria-hidden="true">G</span><p><span>Glazes, the basics</span><small>Tuesday, 19:30, Marlo</small></p><span class="st-chip" data-dot="attention">2 places</span></li>
+        <li><span class="st-avatar" aria-hidden="true">W</span><p><span>An evening at the wheel</span><small>Thursday, 18:00, Ines</small></p><span class="st-chip" data-dot="neutral">Full</span></li>
+        <li><span class="st-avatar" aria-hidden="true">R</span><p><span>Raku in the garden</span><small>Saturday, 10:00, Teo</small></p><span class="st-chip" data-dot="positive">Open</span></li>
+      </ul>
+    </div>
+    <div class="st-cluster" data-gap="tight"><button class="st-chip" aria-pressed="true">All levels</button><button class="st-chip" aria-pressed="false">Beginners</button><button class="st-chip" aria-pressed="false">With a kiln</button></div>
+    <div class="st-row"><div class="st-choices"><label class="st-choice"><input type="radio" name="kind" checked>One class</label><label class="st-choice"><input type="radio" name="kind">A course</label></div>
+      <label class="line"><input type="checkbox" class="st-check" checked>Tools included</label></div>
+  </section>
+  <section class="st-card st-stack tall">
+    <h2 class="st-eyebrow">Book a place</h2>
+    <label>Name<input class="st-field" value="Noor Example"></label>
+    <div class="st-row">
+      <span class="fill">Day</span>
+      <span class="st-date" id="day"><input type="date" value="2027-03-11" aria-label="Day"><button type="button" aria-label="Choose a day">▾</button></span>
+      <button class="st-button" data-kind="primary">Book</button>
+    </div>
+  </section>
+</main>
+<script type="module">
+import { tabs } from '../src/tabs.js';
+import { date } from '../src/date.js';
+import { toast } from '../src/toast.js';
+if (location.search === '?dark') document.documentElement.style.colorScheme = 'dark';
+document.getElementById('tabs').append(tabs([{ id: 'week', label: 'Week', count: 4 }, { id: 'month', label: 'Month' }], 'week', () => {}, { label: 'Period' }));
+const day = date(document.getElementById('day'), { previous: 'Back', next: 'Forward' });
+day.querySelector('button').click();
+toast('Saved: Glazes, the basics', { duration: 0, x: 'start', action: { label: 'Undo', onclick() {} } });
+</script>

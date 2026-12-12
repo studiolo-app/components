@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One form, four themes</title>
+<!-- The same markup four times: only the tokens change, so each theme is the whole of what a page writes to get it.
+     Serve the repository folder with any static server. -->
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/layout.css">
+<link rel="stylesheet" href="../src/card.css">
+<link rel="stylesheet" href="../src/eyebrow.css">
+<link rel="stylesheet" href="../src/field.css">
+<link rel="stylesheet" href="../src/chip.css">
+<link rel="stylesheet" href="../src/check.css">
+<link rel="stylesheet" href="../src/button.css">
+<link rel="stylesheet" href="../src/tabs.css">
+<style>
+  .dark { color-scheme: dark; }
+  .print {
+    --st-ground: #ffffff; --st-surface: #ffffff; --st-raised: #f1f1f1; --st-ink: #111111; --st-muted: #555555; --st-rule: #111111;
+    --st-accent: #111111; --st-on-accent: #ffffff;
+    --st-radius: 0px; --st-line: 2px; --st-case: none; --st-tracking: 0; --st-dot: 0;
+  }
+  .sweet {
+    --st-ground: #fdf1f6; --st-surface: #ffffff; --st-raised: #fbe3ed; --st-ink: #3a1830; --st-muted: #7d5670; --st-rule: #f3cfdf;
+    --st-accent: #b4236b; --st-on-accent: #ffffff; --st-positive: #1f6f5c;
+    --st-radius: 28px; --st-pad: 1.6rem;
+  }
+
+  /* the page's own */
+  body { margin: 0; min-height: 100vh; display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); font: 1rem/1.4 system-ui, sans-serif; }
+  .theme { padding: 1.75rem; display: grid; align-items: center; background: var(--st-ground); color: var(--st-ink); }
+  .print { font-family: Georgia, serif; }
+  h2, p { margin: 0; }
+  label { display: grid; gap: .3rem; }
+  .line { display: flex; align-items: center; gap: .5rem; }
+</style>
+<body>
+<template>
+  <div class="st-card st-stack">
+    <div class="st-row"><h2 class="st-eyebrow" style="flex:1">New class</h2><span class="st-chip" data-size="small" data-dot="positive">Open</span></div>
+    <div class="tabs"></div>
+    <label>Name<input class="st-field" value="Clay for beginners"></label>
+    <label class="line"><input type="checkbox" class="st-check" checked> Tools included</label>
+    <div class="st-cluster"><button type="button" class="st-button" data-kind="primary">Save</button><button type="button" class="st-button" data-kind="outline">Preview</button></div>
+  </div>
+</template>
+<script type="module">
+import { tabs } from '../src/tabs.js';
+for (const theme of ['light', 'dark', 'print', 'sweet']) {
+  const part = document.createElement('div');
+  part.className = `theme ${theme}`;
+  part.append(document.querySelector('template').content.cloneNode(true));
+  part.querySelector('.tabs').append(tabs([{ id: 'a', label: 'Details' }, { id: 'b', label: 'People', count: 8 }], 'a', () => {}, { label: 'Class' }));
+  document.body.append(part);
+}
+</script>
