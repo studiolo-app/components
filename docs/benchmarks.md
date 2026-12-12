@@ -70,24 +70,24 @@ that is not Gregorian; several of the others have them.
 
 ## Speed of the date
 
-Here we are not first: fourth in Chrome and third in Firefox at turning a month, seventh and eighth at opening. On the computer used, all ten
+Here we are not first: fourth in Chromium and third in Firefox at turning a month, seventh and eighth at opening. On the computer used, all ten
 are far under the 16 ms of a frame on the screen.
 
 **Turning a month:**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/speed-month-dark.svg">
-  <img src="images/speed-month-light.svg" alt="Bars of the time ten calendars take to turn a month, in Chrome and in Firefox; the figures are in the table below">
+  <img src="images/speed-month-light.svg" alt="Bars of the time ten calendars take to turn a month, in Chromium and in Firefox; the figures are in the table below">
 </picture>
 
 **Opening the calendar:**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/speed-opening-dark.svg">
-  <img src="images/speed-opening-light.svg" alt="Bars of the time ten calendars take to open, in Chrome and in Firefox; the figures are in the table below">
+  <img src="images/speed-opening-light.svg" alt="Bars of the time ten calendars take to open, in Chromium and in Firefox; the figures are in the table below">
 </picture>
 
-| Milliseconds | Month, Chrome | Month, Firefox | Opening, Chrome | Opening, Firefox |
+| Milliseconds | Month, Chromium | Month, Firefox | Opening, Chromium | Opening, Firefox |
 |---|---|---|---|---|
 | **Studiolo** | 0.39 | 0.22 | 0.90 | 0.88 |
 | vanillajs-datepicker | 0.23 | 0.15 | 0.71 | 0.70 |
@@ -107,7 +107,8 @@ cally is missing because it is always on the page and does not open over a field
 - **Weight.** The stylesheets, then the scripts with everything they import, minified by esbuild and compressed together with
   `gzip -9`, as in a page built for production. A library gets only the files the job needs, and its lightest form when it has several.
 - **Speed.** One page for each library and the same loop in all: the time of the call and of the layout it causes. Five rounds, each
-  in a different order, and the middle one is kept. One computer with Windows 11, Chrome 159 and Firefox 160.
+  in a different order, and the middle one is kept. One computer with Windows 11, Brave 159 (the engine is
+  Chromium, as in Chrome) and Firefox 160.
 
 ## What the numbers do not say
 
