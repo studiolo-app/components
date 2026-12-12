@@ -415,8 +415,8 @@ lightest library found for it, a ceiling in addition to its files' figures. A pi
 library is bundled with its dependencies. `budgets.json` (`pieces`) holds the library's
 size and name, and `npm run check` fails over it. The check measures a piece as the libraries were measured: scripts bundled and
 stylesheets minified by esbuild, a module shared by two scripts counted once, all in one `gzip -9` stream (the order of the
-parts changes the result by some bytes: the check puts the stylesheets first). By the check, 2026-11-23 (the files with their own shared declarations, no base): dialog 1,051 B of 1,713,
-toast 1,273 of 2,626, tabs 1,243 of 2,819 and menu 1,631 of 1,735. A
+parts changes the result by some bytes: the check puts the stylesheets first). By the check, 2026-12-12: dialog 1,069 B of 1,711,
+toast 1,331 of 2,237, tabs 1,299 of 2,730, menu 1,655 of 1,716 and date 2,989 of 4,724. A
 piece with no equivalent (button, card, chip, avatar, choice) keeps its files' figures and the total. A library lighter than a
 piece is found by measuring it as the table below does, then replacing the figure; a heavier one is never a reason to raise one.
 
@@ -424,40 +424,24 @@ piece is found by measuring it as the table below does, then replacing the figur
 conversion made larger (`button.css`, `check.css`, `chip.css`, `choice.css`, `field.css`, `link.css`, `menu.css`, `tabs.css`, `toast.css`),
 of `navlink.css` and of the total are the owner's to set (`TODO.md`), so the check fails on them until the owner does.
 
-**[measured]** against the lightest vanilla libraries found by `npm search` (2026-11-23; esbuild 0.28.2, minified, `gzip -9`, a
-library bundled with its dependencies, each package installed with no script run, in a folder outside the repository). Ours is the
-component's own files (`data.js` bundled in) with `tokens.css`, as the check measures a piece, in the order of the parts that the check uses. The libraries ship no stylesheet except Toastify and those of the date, so their column is JavaScript alone, which is
-generous to them.
-
-| Piece | Library (version) | Library, B | Ours, B |
-|---|---|---|---|
-| dialog | a11y-dialog 8.1.5 | 1,713 | 1,051 |
-| dialog | micromodal 0.7.0 | 3,107 | 1,051 |
-| toast | toastify-js 1.12.0, with its CSS | 2,626 | 1,273 (1,600 with the three optional parts) |
-| tabs | @u-elements/u-tabs 2.0.0 | 2,819 | 1,243 |
-| menu | @github/details-menu-element 1.0.13 | 1,735 | 1,631 |
-| menu | makeup-menu-button 0.5.0 | 5,484 | 1,631 |
-| date, with a period and three views (2026-12-12) | tiny-date-picker 4.0.0-beta6, with its CSS; a single day | 4,724 | 2,989 |
-| date | pikaday 1.8.2, with its CSS | 7,559 | 2,989 |
-| date | flatpickr 4.6.13, with its CSS | 17,695 | 2,989 |
-| sheet, with dialog and menu | none compared | | not remeasured after the colour pairs (2,158 before) |
+**[measured]** against other libraries: every figure, the versions, the method and what it leaves out are in [`benchmarks.md`](benchmarks.md),
+and `benchmark/` repeats it. That folder has its own `package.json`, with the libraries in it: it is there for the comparison only, and no
+check needs it.
 
 Not measured: that the libraries do what ours do (they differ: a11y-dialog traps focus itself where ours uses the native modal; the
 GitHub menu is a `<details>` and has no anchoring or sheet), React, Vue and Svelte libraries, and the pieces with no equivalent
 (button, card, chip, avatar, choice). The menu was the one place where a library on its own was lighter than ours (1,987 B
 against 1,735 B) while every piece paid for the whole of a shared base; it was refactored (the sheet in `sheet.js` apart from the menu,
 the trigger as the popover's implicit anchor, `autofocus` instead of a toggle handler, `data.js` no longer imported, the sheet's list
-rule in `sheet.css`) and then the base was dropped (section "Cascade layers"), which is why it is now 104 B under (it was 196 B before the colour pairs added to `tokens.css`). The refactor kept
+rule in `sheet.css`) and then the base was dropped (section "Cascade layers"), which is why it is now under it. The refactor kept
 the same behaviour **[measured]** in Chrome 158 on a page with four menus (default, start-aligned, right-to-left, flipped near the
 bottom edge): the rectangles of the trigger and of the panel, the focus on opening, the roles, the arrow, Home and End keys, the
 click and the return of focus were the same before and after. Not tried: Firefox and Safari, a real Escape key, a screen reader. What
 did not shrink: rewriting the ARIA attributes as properties (`ariaChecked`) and merging CSS rules, which gzip had already folded.
 
 **[decided]** (the owner, 2026-12-12) `date.js` 104 lines and 1,850 B, `date.css` 25 lines and 900 B, the total 13,300 B (13,266 B
-measured). **[measured]** the speed of the date against nine libraries, one page each, the same loop (2026-12-12; the low quartile, in
-milliseconds). A month later, laid out: 0.38 in Chrome 159, second of ten (the first 0.26), and 0.22 in Firefox 160, third (the first 0.15).
-Opening: 0.89 and 0.84, seventh of ten in Chrome and eighth in Firefox (the first 0.45 and 0.48). So it is the lightest and not the
-fastest at everything, and a frame on the screen lasts 16 ms. What a month cost most, half of it, was a `tabindex` written on the cell with the focus, which
+measured). The date is the lightest of the calendars measured and not the fastest
+([`benchmarks.md`](benchmarks.md), "Speed of the date"). What a month cost most, half of it, was a `tabindex` written on the cell with the focus, which
 makes Chrome lay the page out at once: it is written last, on the two cells that change.
 
 ## Versions

@@ -43,20 +43,20 @@
         "dialog.css",
         "dialog.js",
         "data.js"
-      ], "library": 1713, "source": "a11y-dialog 8.1.5" },
+      ], "library": 1711, "source": "a11y-dialog 8.1.5" },
     "toast": { "files": [
         "toast.css",
         "toast.js",
         "data.js"
-      ], "library": 2626, "source": "toastify-js 1.12.0 with its CSS" },
+      ], "library": 2237, "source": "toastify-js 1.12.0 (its ES module) with its CSS" },
     "tabs": { "files": [
         "tabs.css",
         "tabs.js",
         "data.js"
-      ], "library": 2819, "source": "@u-elements/u-tabs 2.0.0" },
+      ], "library": 2730, "source": "@u-elements/u-tabs 2.0.0" },
     "menu": { "files": [
         "menu.css",
         "menu.js"
-      ], "library": 1735, "source": "@github/details-menu-element 1.0.13" }
+      ], "library": 1716, "source": "@github/details-menu-element 1.0.13" }
   }
 }
