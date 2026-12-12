@@ -1,5 +1,5 @@
 {
-  "Chrome 159": {
+  "Chromium 159": {
     "vanillajs-datepicker": { "month": 0.23, "opening": 0.71 }, "flatpickr": { "month": 0.23, "opening": 0.62 }, "js-datepicker": { "month": 0.34, "opening": 0.40 },
     "ours": { "month": 0.39, "opening": 0.90 }, "tiny-date-picker": { "month": 0.40, "opening": 0.57 }, "air-datepicker": { "month": 0.47, "opening": 0.83 },
     "@handsontable/pikaday": { "month": 0.60, "opening": 0.88 }, "pikaday": { "month": 0.60, "opening": 0.90 }, "vanilla-calendar-pro": { "month": 0.71, "opening": 1.01 }, "litepicker": { "month": 0.77, "opening": 0.95 }

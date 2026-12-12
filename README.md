@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="#use-it"><strong>Use it</strong></a> •
+  <a href="#compose-your-own"><strong>Compose</strong></a> •
   <a href="#make-it-yours"><strong>Make it yours</strong></a> •
   <a href="docs/benchmarks.md"><strong>Benchmarks</strong></a> •
   <a href="#documentation"><strong>Documentation</strong></a> •
@@ -64,7 +65,7 @@ And each component beside libraries that do only that job, the lightest we found
 
 These are the figures of a page built for production. Files copied by hand keep their comments and weigh more: the toast is 2.5 kB.
 
-Light is not the same as fastest. Our calendar turns a month in 0.4 ms in Chrome, fourth of ten, and opens in 0.9 ms, seventh.
+Light is not the same as fastest. Our calendar turns a month in 0.4 ms in a Chromium browser, fourth of ten, and opens in 0.9 ms, seventh.
 The larger libraries also do things these components do not. [Benchmarks](docs/benchmarks.md) has every figure, what it leaves
 out and how to repeat it.
 
@@ -74,7 +75,7 @@ The library is young, and so far only its authors use it.
 
 | | Where it stands |
 |---|---|
-| Browsers | Tried in Chrome and Firefox, in their current versions. Not tried in Safari or on a phone. The menu and the calendar need CSS anchor positioning, which older browsers lack |
+| Browsers | Tried in Brave, which has Chrome's engine, and in Firefox, in their current versions. Not tried in Safari or on a phone. The menu and the calendar need CSS anchor positioning, which older browsers lack |
 | Accessibility | Built on native elements and the ARIA patterns. Not yet tried with a screen reader |
 | Frameworks | Toast and date tried in React, Vue and Svelte, the menu in React. Not tried: rendering on a server |
 | Set | Seventeen components. No table, no select with search, no tooltip |
@@ -117,13 +118,24 @@ import { toast } from 'components/toast.js';
 <span class="st-chip" data-dot="positive">Open</span>
 ```
 
+### Compose your own
+
+Want several, in your colours and without a bundler? The [compose page](compose/) lets you choose the components and their look, shows them
+as they will be, and gives you one stylesheet and one script with only those inside. It runs from a copy of this repository:
+
+1. [Download this repository](https://github.com/studiolo-app/components/archive/refs/heads/main.zip), or clone it.
+2. In its folder run `python -m http.server`, or any other static server, and open `compose/` at the address it gives.
+
+The address of the page holds your choice, and the head of both files repeats it: with the page served again at the same address, open it to
+change something later.
+
 ### More than one
 
 Components share two files: `tokens.css`, the colours and sizes, and `data.js`, four lines of code. Archives unpacked in the same
 folder share them, the browser loads each script once, and a bundler puts each in your page once.
 
 Without a bundler every file travels on its own, with its comments, and compresses less. A button, a field, a dialog, a toast, a menu and
-a date copied from here are 13 files and 11.8 kB. Built into one stylesheet and one script they are 5.0 kB.
+a date copied from here are 13 files and 11.8 kB. The compose page makes two files and 5.9 kB of them, a bundler 5.0 kB.
 
 ## Make it yours
 
@@ -169,7 +181,7 @@ follows its text, not the theme. For those, write a rule of your own. The [list 
 | layout | A column, a line, a line that wraps, a grid, and a readable width for text |
 
 Each file begins with a comment that says how to write the component and what it accepts. To see them all, serve this folder with any
-static server and open `gallery/index.html`.
+static server and open `gallery/`.
 
 ## Getting involved
 

@@ -14,8 +14,9 @@ function serve(root) {
     try {
       const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)).replace(/^([/\\])+/, '');
       if (path.startsWith('..')) throw new Error('outside');
-      const body = await readFile(join(root, path));
-      response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' });
+      const file = extname(path) ? path : join(path, 'index.html'); // a folder, with the last slash or without
+      const body = await readFile(join(root, file));
+      response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
       response.end(body);
     } catch { response.writeHead(404); response.end(); }
   });
@@ -142,11 +143,39 @@ export const forcedChecks = [
     const bar = document.querySelector('.st-skeleton__bar'); return edge && !!bar && getComputedStyle(bar).backgroundColor !== getComputedStyle(document.body).backgroundColor; })()`)],
 ];
 
-async function inBrowser(origin, prefs, list) {
+// ---- the page that composes the files (compose/), opened without the last slash, as some servers give it
+
+/** What every check of it needs: its preview once it is drawn, a control by its value, and what a press of a download would save. */
+const COMPOSE = `
+  const until = async done => { for (let i = 0; i < 100; i++) { const it = done(); if (it) return it; await new Promise(r => setTimeout(r, 30)); } throw new Error('waited too long'); };
+  const shown = names => until(() => { const page = document.getElementById('frame').contentDocument; return page?.documentElement?.dataset.ready === '' && [...page.querySelectorAll('section > h2')].map(h => h.textContent).join() === names && page; });
+  const box = name => document.querySelector('#components input[value="' + name + '"]');
+  const saved = async id => { const make = URL.createObjectURL, press = HTMLAnchorElement.prototype.click; let blob, name; URL.createObjectURL = it => make.call(URL, blob = it); HTMLAnchorElement.prototype.click = function () { name = this.download; };
+    try { document.getElementById(id).click(); } finally { URL.createObjectURL = make; HTMLAnchorElement.prototype.click = press; } return [name, await blob.text()]; };
+`;
+const inCompose = body => page => page.run(`(async () => { ${COMPOSE} ${body} })()`);
+
+export const composeChecks = [
+  ['compose: the preview draws a sample of every component', inCompose(`document.getElementById('all').click(); const names = [...document.querySelectorAll('#components input')].map(i => i.value);
+    const page = await shown(names.join()); return names.length > 20 && [...page.querySelectorAll('section > .line')].every(place => place.getBoundingClientRect().height > 8);`)],
+  ['compose: with nothing chosen there is nothing to download', inCompose(`document.getElementById('none').click(); await shown(''); return document.getElementById('css').disabled && document.getElementById('js').disabled;`)],
+  ['compose: a part takes its component, and a component taken away its parts', inCompose(`document.getElementById('none').click(); box('toast-close').click(); const both = box('toast').checked; box('toast').click(); return both && !box('toast-close').checked;`)],
+  ['compose: an address gives the choice back, and what is not a choice is ignored', inCompose(`location.hash = 'use=toast,evil&radius=0&accent=112233,aabbcc&line=9;}'; const page = await shown('toast');
+    const style = page.defaultView.getComputedStyle(page.documentElement); return style.getPropertyValue('--st-radius') === '0px' && style.getPropertyValue('--st-line') === '1px' && location.hash === '#use=toast&accent=112233,aabbcc&radius=0';`)],
+  ['compose: the files saved are those of the preview, and they work', inCompose(`location.hash = 'use=button,toast&radius=3'; const page = await shown('button,toast');
+    const [cssName, css] = await saved('css'), [jsName, js] = await saved('js'); const made = await import(URL.createObjectURL(new Blob([js], { type: 'text/javascript' })));
+    return cssName === 'components.css' && jsName === 'components.js' && page.getElementById('made').textContent === css && css.includes('--st-radius: 3px;') && Object.keys(made).join() === 'button,toast';`)],
+  ['compose: a component with no script leaves the script out', inCompose(`location.hash = 'use=card'; await shown('card'); return document.getElementById('js').disabled && !document.getElementById('snippet').textContent.includes('import');`)],
+  ['compose: a colour reaches the preview without drawing it again', inCompose(`location.hash = 'use=button'; const page = await shown('button'); page.body.dataset.kept = ''; const input = document.querySelector('#accent input'); input.value = '#ffee00'; input.oninput();
+    const now = document.getElementById('frame').contentDocument, primary = now.querySelector('[data-kind=primary]'), style = now.defaultView.getComputedStyle(primary);
+    return now.body.dataset.kept === '' && style.backgroundColor === 'rgb(255, 238, 0)' && style.color === 'rgb(17, 17, 17)' && /Accent” on “Card/.test(document.getElementById('warnings').textContent);`)],
+];
+
+async function inBrowser(origin, prefs, list, path = 'gallery/index.html') {
   const page = await launch({ prefs });
   const results = [];
   try {
-    await page.go(`${origin}/gallery/index.html`); await pause(1200);
+    await page.go(`${origin}/${path}`); await pause(1200);
     for (const [name, check] of list) {
       try { results.push([name, (await check(page)) === true]); } catch (error) { results.push([name, false, error.message]); }
     }
@@ -158,7 +187,7 @@ export async function runChecks(root) {
   if (!firefoxPath()) throw new Error('Firefox not found: set the environment variable FIREFOX to its executable');
   const { server, origin } = await serve(root);
   try {
-    return [...await inBrowser(origin, {}, checks), ...await inBrowser(origin, { 'browser.display.document_color_use': 2 }, forcedChecks)];
+    return [...await inBrowser(origin, {}, checks), ...await inBrowser(origin, { 'browser.display.document_color_use': 2 }, forcedChecks), ...await inBrowser(origin, {}, composeChecks, 'compose')];
   } finally { server.close(); }
 }
 

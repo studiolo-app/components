@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compose your components</title>
+<meta name="description" content="Choose the components you need and their look, and download one stylesheet and one script.">
+<script>/* some servers give this page without the last slash, and its files would be looked for one folder up */
+  if (!/(\/|\.html)$/.test(location.pathname)) document.head.append(Object.assign(document.createElement('base'), { href: `${location.pathname}/` }));</script>
+<!-- Made with the components themselves. Serve the repository folder with any static server and open compose/. -->
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/layout.css">
+<link rel="stylesheet" href="../src/button.css">
+<link rel="stylesheet" href="../src/card.css">
+<link rel="stylesheet" href="../src/check.css">
+<link rel="stylesheet" href="../src/choice.css">
+<link rel="stylesheet" href="../src/empty.css">
+<link rel="stylesheet" href="../src/eyebrow.css">
+<link rel="stylesheet" href="../src/link.css">
+<link rel="stylesheet" href="../src/toast.css">
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; font: 1rem/1.45 system-ui, sans-serif; background: var(--st-ground); color: var(--st-ink); }
+  h1, h2, h3, p, fieldset, pre, ul { margin: 0; padding: 0; border: 0; }
+  [hidden] { display: none !important; } /* a class that lays out (st-stack) would show it */
+  h1 { font-size: 1.6rem; line-height: 1.2; }
+  h2 { font-size: 1.1rem; }
+  small, .quiet { color: var(--st-muted); }
+  .head { padding: 2rem 2rem 1.25rem; display: grid; gap: .4rem; }
+  .page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; padding: 0 2rem 2rem; align-items: start; }
+  .page > * { grid-column: 1; }
+  .shown { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: 1.5rem; display: grid; grid-template-rows: auto 1fr; height: calc(100dvh - 3rem); min-height: 24rem; }
+  .shown iframe { width: 100%; height: 100%; border: 0; border-radius: 0 0 var(--st-radius) var(--st-radius); background: var(--st-ground); }
+  .shown .bar { padding: .75rem var(--st-pad); border-bottom: var(--st-line) solid var(--st-rule); }
+  .fill { flex: 1; }
+  .many { columns: 2 15rem; column-gap: 1.25rem; } /* down and then across */
+  .many > div { break-inside: avoid; } /* a component and its parts */
+  .many label { display: grid; grid-template-columns: auto 1fr; gap: 0 .6rem; align-items: start; padding-block: .3rem; }
+  .many .st-check { margin-top: .2em; }
+  .many small { display: block; line-height: 1.3; }
+  .many .part { margin-inline-start: 1.6rem; }
+  fieldset { min-width: 0; }
+  legend { padding: 0; margin-bottom: .5rem; }
+  .many { margin-bottom: 1rem; }
+  .knobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .9rem 1.5rem; }
+  .knobs label { display: grid; grid-template-columns: 1fr auto; gap: .2rem; }
+  .knobs input[type=range] { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--st-accent); }
+  .tick { display: flex; align-items: center; gap: .5rem; }
+  .colours { display: grid; grid-template-columns: 1fr auto auto; gap: .4rem 1rem; align-items: center; max-width: 22rem; }
+  input[type=color] { width: 3.25rem; height: 1.9rem; padding: .15rem; border: var(--st-line) solid var(--st-rule); border-radius: calc(var(--st-radius) * .4); background: var(--st-ground); cursor: pointer; }
+  input:is([type=color], [type=range]):focus-visible, summary:focus-visible, pre:focus-visible { outline: var(--st-focus-width) solid var(--st-accent); outline-offset: var(--st-focus-offset); }
+  summary { cursor: pointer; width: fit-content; }
+  details[open] > summary { margin-bottom: .75rem; }
+  pre { padding: .9rem 1rem; overflow: auto; background: var(--st-ground); border: var(--st-line) solid var(--st-rule); border-radius: calc(var(--st-radius) * .6); font: .85rem/1.5 ui-monospace, Consolas, monospace; }
+  pre.said { white-space: pre-wrap; max-height: 22rem; }
+  .warn { color: var(--st-attention); }
+  .warn:empty { position: absolute; } /* it stays, to be read aloud when it is written, and takes no room */
+  @media (max-width: 60rem) {
+    .page { grid-template-columns: minmax(0, 1fr); padding: 0 1rem 1rem; }
+    .head { padding: 1.25rem 1rem; }
+    .shown { grid-column: 1; grid-row: auto; position: static; height: 34rem; }
+  }
+</style>
+<body>
+<header class="head">
+  <h1>Compose your components</h1>
+  <p class="quiet st-measure">Choose what you need and how it looks. You get one stylesheet and, if a component needs it, one script. What the components share is in them once.</p>
+</header>
+<main class="page" id="page">
+  <div class="st-empty" id="state">This page reads the components with a script. If you opened it from a folder of your computer, serve that folder with any static server.</div>
+
+  <section class="st-card st-stack" aria-labelledby="pick" hidden>
+    <div class="st-row"><h2 class="fill" id="pick">1. Choose the components</h2><button type="button" class="st-button" data-size="small" id="all">All</button><button type="button" class="st-button" data-size="small" id="none">None</button></div>
+    <div id="components"></div>
+  </section>
+
+  <section class="st-card st-stack" aria-labelledby="look" hidden>
+    <h2 id="look">2. Give them your look</h2>
+    <fieldset><legend class="st-eyebrow">Start from</legend><div class="st-choices" id="themes"></div></fieldset>
+    <fieldset><legend class="st-eyebrow">Your colour</legend><div class="colours" id="accent"></div></fieldset>
+    <fieldset><legend class="st-eyebrow">Shape</legend><div class="knobs" id="numbers"></div></fieldset>
+    <div class="st-cluster" id="switches"></div>
+    <details><summary>Every colour</summary><div class="colours" id="colours"></div></details>
+    <p class="warn" id="warnings" role="status"></p>
+  </section>
+
+  <section class="st-card shown" data-pad="none" aria-labelledby="seen" hidden>
+    <div class="st-cluster bar"><h2 class="fill" id="seen">Preview</h2><div class="st-choices" id="scheme" role="group" aria-label="Light or dark"></div></div>
+    <iframe id="frame" title="Preview of the components you chose"></iframe>
+  </section>
+
+  <section class="st-card st-stack" aria-labelledby="take" hidden>
+    <h2 id="take">3. Take the files</h2>
+    <p id="weight" role="status"></p>
+    <div class="st-cluster"><button type="button" class="st-button" data-kind="primary" id="css">Download components.css</button><button type="button" class="st-button" data-kind="primary" id="js">Download components.js</button></div>
+    <p>Put them beside your page and write:</p>
+    <pre tabindex="0" id="snippet"></pre>
+    <div class="st-cluster"><button type="button" class="st-button" data-kind="outline" data-size="small" id="copy">Copy these lines</button><button type="button" class="st-button" data-kind="outline" data-size="small" id="link">Copy the link to this choice</button></div>
+    <details><summary>How to write each component</summary><pre class="said" tabindex="0" id="said"></pre></details>
+    <p><small>MIT licence: keep the first line of the files. The components, and everything else about them, are <a class="st-link" href="https://github.com/studiolo-app/components">on GitHub</a>.</small></p>
+  </section>
+</main>
+<script type="module" src="page.js"></script>

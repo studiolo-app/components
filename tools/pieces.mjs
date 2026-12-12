@@ -8,27 +8,11 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pieces } from '../compose/compose.js';
 import { pieceSize } from './check.mjs';
 
-const SHARED = ['tokens.css', 'data.js'];
-
-/** `{ toast: ['data.js', 'toast.css', 'toast.js', 'tokens.css'], … }` for the files `{ name: text }` of a folder. */
-export function pieces(sources) {
-  const needs = file => [
-    ...(file.endsWith('.js') ? [...sources[file].matchAll(/^import\b[^'"]*['"]\.\/([^'"]+)['"]/gm)].map(([, name]) => name) : []),
-    ...(file.endsWith('.css') ? [...(/\bNeeds ([^*]*?\.css)\.(?=\s)/.exec(sources[file])?.[1] ?? '').matchAll(/[\w-]+\.css/g)].map(([name]) => name) : []),
-  ];
-  const add = (file, found) => {
-    if (found.has(file)) return found;
-    if (!(file in sources)) throw new Error(`no such file: ${file}`);
-    found.add(file);
-    const twin = file.replace(/\.(js|css)$/, (_, kind) => (kind === 'js' ? '.css' : '.js'));
-    for (const other of [...needs(file), ...(twin in sources ? [twin] : [])]) add(other, found);
-    return found;
-  };
-  const names = [...new Set(Object.keys(sources).filter(file => !SHARED.includes(file)).map(file => file.replace(/\.(js|css)$/, '')))];
-  return Object.fromEntries(names.sort().map(name => [name, [...add(`${name}.css` in sources ? `${name}.css` : `${name}.js`, new Set())].sort()]));
-}
+/** The rule is in compose/compose.js, which a browser can read too. */
+export { pieces };
 
 const read = dir => Object.fromEntries(readdirSync(dir).filter(file => /\.(js|css)$/.test(file)).map(file => [file, readFileSync(join(dir, file), 'utf8')]));
 

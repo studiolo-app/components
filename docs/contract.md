@@ -69,6 +69,14 @@ it carries no CSS.
 them. **[decided]** (the owner, 2026-12-12) A component whose field must stay the framework's or the form's own (`date`) is given the element that
 holds it, completes it and returns it; how each way goes in a framework is in [`use.md`](use.md).
 
+**[decided]** (the owner, 2026-12-12) Who has no bundler can take several components as one stylesheet and one script, from the page in `compose/`. It adds
+nothing of its own: `compose/compose.js` joins the files of `src/`, each once and after those it needs, takes the comments out and writes the chosen values in
+the place of the defaults of `tokens.css`.
+
+**[proposal]** So that the page can join them, a component keeps to three forms, which are those of every file of today: `import { x } from './file.js';`,
+`export const x =`, and "Needs x.css." at the head of a stylesheet. A script with another form of import or export is refused, not joined badly. A new
+component is added to `compose/catalogue.js` too: a test fails until it is.
+
 **[decided] 6. The theme reaches a component only as inherited custom properties.** The CSS of a component contains
 no selector on an ancestor (`html[data-x] …`) and no `:host-context`. A host that sets a trait on the page maps it to
 tokens in its own layer; the component reads tokens. So the library works wherever it is placed, in the page, in an
@@ -357,7 +365,8 @@ closes on a click above it; with the listener taken out, or without its test of 
 dialog's own close button closes it and runs `onclose`. Not tried: Safari, a screen reader, and where focus goes after a
 sheet that a person opened with a real click is closed. The toast has no close part yet (`TODO.md`).
 Our own sightings are narrower than MDN's badges: anchor positioning was seen working in Chrome 158 and in Firefox (user
-agent `Firefox/160.0`, headless; section "How it is checked"), not yet in Safari.
+agent `Firefox/160.0`, headless; section "How it is checked"), not yet in Safari. Where this page says Chrome, the browser had Chrome's
+engine, Chromium: the one used in December 2026 is Brave 159.
 
 ## How it is checked
 
@@ -381,12 +390,12 @@ A component is not accepted until each of these runs and passes:
 - **What these checks do not see.** They read the text of the files. A colour written as an unusual name, a text
   written into a script and a theme that a component ignores are caught only by the gallery, which is not built yet.
 - **The gallery in Firefox, by script** (`npm run check:browser`, `tools/gallery.mjs`, with a small driver of WebDriver BiDi in `tools/browser.mjs` and no
-  dependency; it needs Firefox, found in `FIREFOX` or at its usual place). It opens the gallery headless and checks twenty things: the sections are drawn; a toast
+  dependency; it needs Firefox, found in `FIREFOX` or at its usual place). It opens the gallery headless and checks twenty-seven things: the sections are drawn; a toast
   goes by itself, also when the page turns CSS animations off or makes them very short; a toast stays under a real pointer and goes after it; a dialog opens
   modally and closes; a sheet stays on a click on its padding and closes on a click above it; a menu at the bottom of the page opens above its trigger; the arrow keys of tabs
   follow the direction; seven of the date (its keys, the ends of the months, what the form sends and refuses, a period, a calendar moved or asked for twice, the months and the
-  years, the language); and, in a second Firefox with forced colours on, the states that colour said still differ. **[measured]** it passes on the repository
-  (20), each of ten ways of breaking the date fails one, on a copy with the toast's `onfinish` taken out it fails four, and with the chip's forced-colours rule taken out it fails one. It is not part of `npm test`, which needs no browser.
+  years, the language); in a second Firefox with forced colours on, the states that colour said still differ; and seven of the compose page (the preview of every
+  component, the parts, the address, the two files saved). **[measured]** it passes on the repository (27), each of ten ways of breaking the date fails one, on a copy with the toast's `onfinish` taken out it fails four, and with the chip's forced-colours rule taken out it fails one. It is not part of `npm test`, which needs no browser.
 - **A gallery in a real browser.** Every component, in every variant and state, under every theme the repository ships and
   every one of the person's preferences (text size, spacing, contrast, focus, motion). It fails on a console error, a
   sideways scroll or a target under 24 px.
