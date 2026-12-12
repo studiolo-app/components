@@ -1,0 +1,45 @@
+/* date: <span class="st-date"><input type="date"> <button type="button" aria-label="…">icon</button></span>, then
+   date(host, { previous, next, first }) gives the button a calendar. Two inputs are a period: the first click is its start, the
+   second its end, and nothing is written in the fields before the second.
+   The fields stay the browser's: typing, the date in the person's own format, required, min, max and what a form sends
+   (2026-12-14) are its work, and it goes on working if the script never loads. The calendar writes in the field and sends
+   its "input" and "change", so any framework hears it as if a person had typed.
+   A field that is disabled or read-only wants its button disabled too: the calendar does not ask.
+   previous and next are the names of the two arrows, in the caller's words; the names of months and days come from the
+   browser, in the language of the nearest lang. first is the first day of the week (1 Monday … 7 Sunday), the language's if not given.
+   The title goes from days to months to years. Keys: the arrows, Home and End in the row, Page Up and Page Down for the page
+   before and after, with Shift for a year; Escape and a click outside are the popover's.
+   States: :disabled (out of min and max), aria-pressed (a chosen day, all those of a period), aria-current (today). data-end is
+   the first and the last chosen day, data-out a day of the next month, data-open one after the start while the end is awaited.
+   Forced colours: the chosen days are drawn in system colours.
+   Known limits, in Firefox: the icon that is cut off keeps its stop for the Tab key, a fourth in the field after day, month and year; the calendar of a right-to-left part of a
+   left-to-right page opens at the edge of the window (a page all right-to-left is right); a part of the page moved with transform
+   leaves its calendar where the part would be without it.
+   Not here: calendars that are not Gregorian, times, step, single days that cannot be chosen, the order of two dates typed by hand.
+   Tokens: ground, surface, raised, ink, muted, rule, accent, on-accent, line, radius, focus. Needs tokens.css. */
+@layer st.components {
+  .st-date { box-sizing: border-box; display: inline-flex; align-items: center; gap: .5em; font: inherit; color: var(--st-ink); background: var(--st-ground); padding-inline: .75em .25em; border: var(--st-line) solid var(--st-rule); border-radius: calc(var(--st-radius) * .6); }
+  .st-date:has(> input:focus-visible) { outline: var(--st-focus-width) solid var(--st-focus-color, var(--st-accent)); outline-offset: var(--st-focus-offset); box-shadow: 0 0 0 var(--st-focus-halo) var(--st-ground); }
+  .st-date > input { font: inherit; color: inherit; background: none; border: 0; outline: none; padding: .5em 0; min-width: 0; }
+  .st-date > input::-webkit-calendar-picker-indicator { display: none; }
+  /* Firefox has no name for its own icon, about 1rem at the end of the field whatever the text's size: it is cut off */
+  @supports (-moz-appearance: none) {
+    .st-date > input { clip-path: inset(0 calc(.25em + 1.1rem) 0 0); margin-inline-end: calc(-.25em - 1.1rem); }
+    .st-date > input:dir(rtl) { clip-path: inset(0 0 0 calc(.25em + 1.1rem)); }
+  }
+  .st-date button { font: inherit; color: inherit; background: none; cursor: pointer; border: 0; border-radius: calc(var(--st-radius) * .6); padding: .375em .5em; }
+  .st-date button:focus-visible { outline: var(--st-focus-width) solid var(--st-focus-color, var(--st-accent)); outline-offset: var(--st-focus-offset); box-shadow: 0 0 0 var(--st-focus-halo) var(--st-ground); }
+  .st-date button:enabled:hover { background: var(--st-raised); }
+  .st-date__panel { box-sizing: border-box; background: var(--st-surface); border: var(--st-line) solid var(--st-rule); border-radius: var(--st-radius); inset: auto; margin: .5rem 0 0; position-area: self-block-end span-self-inline-start; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; padding: .75em; width: 19em; color: var(--st-ink); }
+  .st-date__head { display: flex; }
+  .st-date__title { flex: 1; font-weight: 500; }
+  .st-date__grid { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: .125em; text-align: center; }
+  .st-date__grid[data-days] { grid-template-columns: repeat(7, 1fr); }
+  .st-date__grid span { font-size: .75em; color: var(--st-muted); padding: .5em 0; }
+  .st-date__grid [data-out] { color: var(--st-muted); }
+  .st-date__grid [aria-current] { font-weight: 700; text-decoration: underline; }
+  .st-date__grid :disabled { opacity: .4; cursor: not-allowed; }
+  .st-date__grid [aria-pressed=true], .st-date__grid [data-open]:has(~ :hover) { background: var(--st-raised); }
+  .st-date__grid [data-end]:enabled { background: var(--st-accent); color: var(--st-on-accent); }
+  @media (forced-colors: active) { .st-date__grid [aria-pressed=true]:enabled { background: Highlight; color: HighlightText; } }
+}

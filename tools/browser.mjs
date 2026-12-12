@@ -1,5 +1,5 @@
 // A minimal WebDriver BiDi driver for Firefox, with no dependency: launch it headless, load a page, run a script in it, move the
-// pointer, take a picture. It is a tool for checking the repository (tools/gallery.mjs), not part of any component.
+// pointer, press keys, take a picture. It is a tool for checking the repository (tools/gallery.mjs), not part of any component.
 // Firefox is found in the environment variable FIREFOX, else at the usual place of the system.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -64,6 +64,8 @@ export async function launch({ prefs = {}, width = 1280, height = 900 } = {}) {
     },
     move: (x, y) => pointer([{ type: 'pointerMove', x, y }]),
     click: (x, y) => pointer([{ type: 'pointerMove', x, y }, { type: 'pointerDown', button: 0 }, { type: 'pointerUp', button: 0 }]),
+    /** Presses keys one after the other, as WebDriver names them (`\uE00C` is Escape). */
+    press: (...keys) => send('input.performActions', { context, actions: [{ type: 'key', id: 'keys', actions: keys.flatMap(value => [{ type: 'keyDown', value }, { type: 'keyUp', value }]) }] }),
     async picture(file) { writeFileSync(file, Buffer.from((await send('browsingContext.captureScreenshot', { context, origin: 'document' })).data, 'base64')); },
   };
 }

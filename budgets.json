@@ -9,6 +9,8 @@
   "choice.css": { "lines": 14, "gzip": 550 },
   "chip.css": { "lines": 15, "gzip": 600 },
   "data.js": { "lines": 4, "gzip": 150 },
+  "date.css": { "lines": 25, "gzip": 900 },
+  "date.js": { "lines": 104, "gzip": 1850 },
   "dialog.css": { "lines": 11, "gzip": 500 },
   "dialog.js": { "lines": 13, "gzip": 300 },
   "empty.css": { "lines": 4, "gzip": 200 },
@@ -31,8 +33,12 @@
   "toast-close.css": { "lines": 5, "gzip": 250 },
   "toast-close.js": { "lines": 6, "gzip": 150 },
   "toast-place.css": { "lines": 6, "gzip": 150 },
-  "total": { "gzip": 10650 },
+  "total": { "gzip": 13300 },
   "pieces": {
+    "date": { "files": [
+        "date.css",
+        "date.js"
+      ], "library": 4724, "source": "tiny-date-picker 4.0.0-beta6 with its CSS" },
     "dialog": { "files": [
         "dialog.css",
         "dialog.js",

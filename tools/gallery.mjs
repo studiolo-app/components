@@ -68,6 +68,59 @@ export const checks = [
     return ltr === 'b' && rtl === 'b'; })()`)],
 ];
 
+/** A date component of its own on the page, as `window.__date`; `fields` are the attributes of its inputs. */
+const makeDate = (fields, lang = 'en') => `(async () => { const { date } = await ${MODULE('date')}; window.__date?.closest('form').remove();
+  const form = document.createElement('form'), host = document.createElement('span'), open = document.createElement('button'); form.lang = ${JSON.stringify(lang)}; form.style.cssText = 'position:fixed;z-index:9;top:20px;left:20px'; host.className = 'st-date';
+  host.append(...${JSON.stringify(fields)}.map((field, i) => { const input = document.createElement('input'); input.type = 'date'; input.name = 'd' + i; for (const key in field) input.setAttribute(key, field[key]); return input; }), open);
+  open.type = 'button'; open.ariaLabel = 'Open'; open.append('v'); form.append(host); document.body.append(form); window.__date = date(host, { previous: 'Back', next: 'Forward' });
+  window.__say = () => [...host.querySelectorAll('input')].map(input => input.value).join(' '); window.__title = () => host.querySelector('.st-date__title').textContent;
+  window.__day = value => [...host.querySelectorAll('.st-date__grid button')].find(cell => cell.value === value && !cell.hidden); const r = open.getBoundingClientRect(); return [Math.round((r.left + r.right) / 2), Math.round((r.top + r.bottom) / 2)]; })()`;
+const KEY = { escape: '\uE00C', right: '\uE014', pageDown: '\uE00F' };
+
+export const dateChecks = [
+  ['a calendar opens on the chosen day, the keys move in it, Escape closes it and gives the focus back', async page => {
+    await page.click(...await page.run(makeDate([{ value: '2024-01-30' }]))); await pause(150);
+    const seen = [await page.run('document.activeElement.value')];
+    for (const key of [KEY.right, KEY.right, KEY.pageDown]) { await page.press(key); seen.push(await page.run('document.activeElement.value')); }
+    await page.press(KEY.escape); await pause(150);
+    return seen.join(' ') === '2024-01-30 2024-01-31 2024-02-01 2024-03-01' && await page.run(`!document.querySelector('.st-date__panel:popover-open') && document.activeElement.ariaLabel === 'Open' && __say() === '2024-01-30'`);
+  }],
+  ['a month later is the last day of a shorter month', async page => {
+    await page.click(...await page.run(makeDate([{ value: '2024-01-31' }]))); await pause(150); await page.press(KEY.pageDown);
+    return await page.run('document.activeElement.value') === '2024-02-29';
+  }],
+  ['a chosen day is what the form sends, and required, min and max are the browser\'s', async page => {
+    await page.run(makeDate([{ required: '', min: '2024-03-10', max: '2024-03-20' }]));
+    return page.run(`(() => { const form = __date.closest('form'), open = __date.querySelector('button'), heard = []; for (const type of ['input', 'change']) form.addEventListener(type, () => heard.push(type)); const empty = form.checkValidity(); open.click();
+      const free = [...__date.querySelectorAll('.st-date__grid button')].filter(cell => !cell.disabled).length; __day('2024-03-12').click(); const full = form.checkValidity();
+      __date.querySelector('input').value = '2024-04-20'; return !empty && full && free === 11 && heard.join() === 'input,change' && new FormData(form).get('d0') === '2024-04-20' && !form.checkValidity(); })()`);
+  }],
+  ['a period is written at its second click, in order, and both days before anyone hears', async page => {
+    await page.run(makeDate([{ value: '2024-03-04' }, { value: '2024-03-06' }]));
+    return page.run(`(() => { const heard = []; __date.addEventListener('input', () => heard.push(__say())); __date.querySelector('button').click(); __day('2024-03-20').click(); const before = __say(); __day('2024-03-11').click();
+      __date.querySelector('button').click(); const days = [...__date.querySelectorAll('[aria-pressed=true]')].length, ends = [...__date.querySelectorAll('[data-end]')].map(cell => cell.value).join(' ');
+      return before === '2024-03-04 2024-03-06' && heard.join() === '2024-03-11 2024-03-20,2024-03-11 2024-03-20' && days === 10 && ends === '2024-03-11 2024-03-20'; })()`);
+  }],
+  ['a calendar moved in the page, or asked for twice, answers once', async page => {
+    await page.run(makeDate([{ value: '2024-03-04' }]));
+    return page.run(`(async () => { const { date } = await ${MODULE('date')}, form = __date.closest('form'); for (let i = 0; i < 3; i++) { form.append(__date); date(__date, { previous: 'Back', next: 'Forward' }); }
+      __date.querySelector('button').click(); __date.querySelector('[aria-label=Forward]').click(); return __date.querySelectorAll('.st-date__panel').length === 1 && __title() === 'April 2024'; })()`);
+  }],
+  ['the title goes from days to months to years and a choice comes back', async page => {
+    await page.run(makeDate([{ value: '2024-03-04' }]));
+    return page.run(`(() => { __date.querySelector('button').click(); const seen = [__title()]; __date.querySelector('.st-date__title').click(); seen.push(__title()); __date.querySelector('.st-date__title').click(); seen.push(__title());
+      __day('2019-01-01').click(); seen.push(__title()); __day('2019-05-01').click(); seen.push(__title(), document.activeElement.value); return seen.join('|').replace(/\\s*–\\s*/, '-') === 'March 2024|2024|2016-2027|2019|May 2019|2019-05-01'; })()`);
+  }],
+  ['the calendar speaks the language of the page, with its digits and its first day', async page => {
+    await page.run(makeDate([{ value: '2024-03-04' }], 'ar-EG'));
+    const arabic = await page.run(`(() => { __date.querySelector('button').click(); return __day('2024-03-04').textContent + ' ' + new Date(__date.querySelector('.st-date__grid button').value).getUTCDay(); })()`);
+    await page.run(makeDate([{ value: '2024-03-04' }], 'it'));
+    const italian = await page.run(`(() => { __date.querySelector('button').click(); return [__title(), __day('2024-03-04').ariaLabel, new Date(__date.querySelector('.st-date__grid button').value).getUTCDay()].join(' '); })()`);
+    return arabic === '٤ 6' && italian === 'marzo 2024 lunedì 4 marzo 2024 1';
+  }],
+];
+checks.push(...dateChecks);
+
 /** Under forced colours the states that colour alone said must still differ. `page` is a Firefox with the mode on. */
 export const forcedChecks = [
   ['forced colours are on', async page => page.run(`matchMedia('(forced-colors: active)').matches`)],
@@ -82,6 +135,8 @@ export const forcedChecks = [
       pick(all('.st-navlink:not([data-mark=plain])'), e => e.hasAttribute('aria-current'), e => !e.hasAttribute('aria-current')),
       pick(all('.st-navlink[data-mark=plain]'), e => e.hasAttribute('aria-current'), e => !e.hasAttribute('aria-current'))];
     return pairs.every(([a, b]) => a && b && look(a) !== look(b)); })()`)],
+  ['a chosen day is not drawn as the others', async page => { await page.run(makeDate([{ value: '2024-03-04' }])); return page.run(`(() => { __date.querySelector('button').click(); const probe = Object.assign(document.createElement('i'), { style: 'background: Canvas' }); document.body.append(probe); const canvas = getComputedStyle(probe).backgroundColor; probe.remove();
+    const look = day => { const ground = getComputedStyle(__day(day)).backgroundColor; return ground === 'rgba(0, 0, 0, 0)' ? canvas : ground; }; return look('2024-03-04') !== canvas && look('2024-03-05') === canvas; })()`); }],
   ['a toast has an edge and the bars of a skeleton are not the page', async page => page.run(`(async () => {
     const { toast } = await ${MODULE('toast')}; const el = toast('x', { duration: 0 }); const edge = parseFloat(getComputedStyle(el).borderTopWidth) > 0; el.remove();
     const bar = document.querySelector('.st-skeleton__bar'); return edge && !!bar && getComputedStyle(bar).backgroundColor !== getComputedStyle(document.body).backgroundColor; })()`)],
