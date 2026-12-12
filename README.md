@@ -120,14 +120,11 @@ import { toast } from 'components/toast.js';
 
 ### Compose your own
 
-Want several, in your colours and without a bundler? The [compose page](compose/) lets you choose the components and their look, shows them
-as they will be, and gives you one stylesheet and one script with only those inside. It runs from a copy of this repository:
+Want several, in your colours and without a bundler? **[Open the compose page](https://studiolo-app.github.io/components/compose/)**: choose the
+components and their look, see them as they will be, and download one stylesheet and one script with only those inside.
 
-1. [Download this repository](https://github.com/studiolo-app/components/archive/refs/heads/main.zip), or clone it.
-2. In its folder run `python -m http.server`, or any other static server, and open `compose/` at the address it gives.
-
-The address of the page holds your choice, and the head of both files repeats it: with the page served again at the same address, open it to
-change something later.
+The address of the page holds your choice, and the head of both files repeats it: open it to change something later, or send it to someone.
+The page gives the components as they are on `main`, and works from a copy of this repository too, with any static server.
 
 ### More than one
 
