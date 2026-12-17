@@ -1,10 +1,11 @@
-// The page: it reads src/, keeps what a person chose in its own address, and shows in the preview the very files it gives to download.
+// The page: it reads src/, shows each component with the very sheet and script it composes, keeps what a person chose in its own address, and
+// gives the two files. Everything that can be chosen writes in `state` by change(), and reads it again in show().
 import { NUMBERS, SWITCHES, compose, contrast, defaults, read, write } from './compose.js';
-import { CATALOGUE, ENTRIES, READ, THEMES } from './catalogue.js';
-import { toast } from '../src/toast.js';
+import { CATALOGUE, ENTRIES, READ, SETS, THEMES } from './catalogue.js';
 
 const at = id => document.getElementById(id);
 const make = (tag, props = {}, ...children) => { const el = Object.assign(document.createElement(tag), props); el.append(...children); return el; };
+const button = (textContent, onclick, size) => { const el = make('button', { type: 'button', className: size ? 'st-button' : 'st-button tall', textContent, onclick }); el.dataset.kind = 'outline'; return el; };
 const SAID = { radius: 'Corners', line: 'Lines', pad: 'Room inside a card', gap: 'Space between things', case: 'Small headings in capitals', dot: 'A dot beside a state', pill: 'Round tabs and chips', motion: 'Motion',
   ground: 'Page', surface: 'Card', raised: 'Raised', ink: 'Text', muted: 'Quiet text', rule: 'Line', accent: 'Accent', 'on-accent': 'Text on the accent', attention: 'Attention', positive: 'Positive' };
 const SCHEMES = { light: ['Light', 'light'], dark: ['Dark', 'dark'], system: ['As the system', 'light dark'] };
@@ -18,38 +19,77 @@ try {
 } catch (error) { at('state').textContent = `The components could not be read (${error.message}).`; throw error; }
 
 const base = defaults(sources['tokens.css']), names = ENTRIES.map(({ name }) => name), colours = Object.keys(base).filter(name => Array.isArray(base[name]));
+const entry = Object.fromEntries(ENTRIES.map(one => [one.name, one])), partsOf = name => ENTRIES.filter(({ of }) => of === name);
+const called = ({ of, title }) => of ? `${entry[of].title}: ${title.toLowerCase()}` : title;
 const whole = theme => ({ ...base, ...theme });
+const has = name => state.use.includes(name);
+// the cards are drawn with the composed script, all of it: what works here works in the file a person takes
+const c = await import(URL.createObjectURL(new Blob([compose(sources, names).js], { type: 'text/javascript' })));
 let state, made;
-
-// ---- what can be chosen; every control writes in `state` and calls change(), and reads it again in show()
+const address = () => `${location.origin}${location.pathname}#${write(state, base)}`;
+const keep = () => history.replaceState(null, '', address());
 
 const controls = []; // [element, how it takes its value from the state]
 const put = (el, from) => { controls.push([el, from]); return el; };
 
-for (const { group, list } of CATALOGUE) {
-  const row = ({ name, of, what }) => {
-    const box = put(make('input', { type: 'checkbox', className: 'st-check', value: name }), el => { el.checked = state.use.includes(name); });
-    box.onchange = () => {
-      const use = new Set(state.use);
-      // a part wants its component, and a component taken away takes its parts with it
-      if (box.checked) { use.add(name); if (of) use.add(of); } else for (const entry of ENTRIES) if (entry.name === name || entry.of === name) use.delete(entry.name);
-      change({ use: names.filter(one => use.has(one)) });
-    };
-    return make('label', { className: of ? 'part' : '' }, box, make('span', {}, name, make('small', { textContent: what })));
-  };
-  const rows = list.filter(({ of }) => !of).map(one => make('div', {}, row(one), ...list.filter(({ of }) => of === one.name).map(row)));
-  at('components').append(make('fieldset', {}, make('legend', { className: 'st-eyebrow', textContent: group }), make('div', { className: 'many' }, ...rows)));
+// ---- the shelf
+
+/** Adds a component, or takes it away: a part wants its component, and a component taken away takes its parts with it. */
+const toggle = name => {
+  const gone = has(name) ? [name, ...partsOf(name).map(part => part.name)] : [], more = gone.length ? [] : [name, entry[name].of];
+  change({ use: names.filter(one => more.includes(one) || (has(one) && !gone.includes(one))) });
+};
+
+for (const [i, { group, list }] of CATALOGUE.entries()) {
+  const head = make('h2', { id: `group-${i}`, textContent: group }), cards = list.filter(({ of }) => !of).map(({ name, title, what, sample }) => {
+    const stage = put(make('div', { className: 'stage' }), el => {
+      const now = partsOf(name).map(part => part.name).filter(has).join(); // drawn again only when its parts change
+      if (el.dataset.parts === now) return;
+      el.dataset.parts = now;
+      const shown = sample(c, has);
+      if (typeof shown === 'string') el.innerHTML = shown; else el.replaceChildren(...[shown].flat().filter(Boolean));
+    });
+    const add = put(make('button', { type: 'button', className: 'st-button tall add', value: name, onclick: () => toggle(name) }), el => {
+      el.textContent = has(name) ? 'Added' : 'Add';
+      el.ariaLabel = `${el.textContent}: ${title}`;
+      el.dataset.kind = has(name) ? 'primary' : 'outline';
+    });
+    const parts = partsOf(name).map(part => put(make('button', { type: 'button', className: 'st-chip', value: part.name, textContent: part.title, title: part.what, onclick: () => toggle(part.name) }), el => { el.ariaPressed = has(part.name); }));
+    return put(make('article', { className: 'piece' }, stage, make('div', { className: 'label' }, make('div', { className: 'fill' }, make('h3', { textContent: title }), make('small', { textContent: what })), add),
+      ...(parts.length ? [put(make('div', { className: 'parts', role: 'group', ariaLabel: `Parts of ${title}` }, ...parts), el => { el.hidden = !has(name); })] : [])), el => { el.toggleAttribute('data-on', has(name)); });
+  });
+  const section = make('section', { className: 'group' }, head, make('div', { className: 'shelf' }, ...cards));
+  section.setAttribute('aria-labelledby', head.id);
+  at('components').append(section);
+  at('jump').append(make('button', { type: 'button', className: 'st-chip tall', textContent: group, onclick: () => section.scrollIntoView() }));
 }
-at('all').onclick = () => change({ use: names });
-at('none').onclick = () => change({ use: [] });
+for (const [name, use] of Object.entries(SETS)) at('sets').append(button(name, () => {
+  const before = state.use;
+  if (String(before) === String(names.filter(one => use.includes(one)))) return;
+  change({ use: names.filter(one => use.includes(one)) });
+  if (before.length) c.toast(`${name}: in place of what you had`, { duration: 6000, action: { label: 'Undo', onclick: () => change({ use: before }) } });
+}));
+for (const one of ENTRIES) {
+  const chip = put(make('button', { type: 'button', className: 'st-chip', ariaLabel: `Take ${called(one)} away`, onclick() {
+    toggle(one.name);
+    // the chip is gone, and the focus goes to the next one
+    (at('mine').querySelector(`[value="${one.name}"] ~ :not([hidden])`) ?? at('mine').querySelector(':scope > :not([hidden])') ?? at('open-look')).focus();
+  }, value: one.name }, called(one), make('span', { ariaHidden: true, textContent: '×' })), el => { el.hidden = !has(one.name); });
+  at('mine').append(chip);
+}
+
+// ---- the look
 
 const radio = (name, label, checked, choose) => {
   const el = put(make('input', { type: 'radio', name }), input => { input.checked = checked(); });
   el.onchange = choose;
   return make('label', { className: 'st-choice' }, el, label);
 };
-for (const [name, theme] of Object.entries(THEMES)) at('themes').append(radio('theme', name, () => write({ ...state, theme: whole(theme) }, base) === write(state, base), () => change({ theme: whole(theme) })));
+for (const place of ['looks', 'looks-here']) for (const [name, theme] of Object.entries(THEMES))
+  at(place).append(radio(place, name, () => write({ ...state, theme: whole(theme) }, base) === write(state, base), () => change({ theme: whole(theme) })));
 for (const [scheme, [label]] of Object.entries(SCHEMES)) at('scheme').append(radio('scheme', label, () => state.scheme === scheme, () => change({ scheme })));
+const dark = () => state.scheme === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : state.scheme === 'dark';
+put(at('flip'), el => { el.textContent = dark() ? 'See it light' : 'See it dark'; }).onclick = () => change({ scheme: dark() ? 'light' : 'dark' });
 
 const pair = name => [make('span', { textContent: SAID[name] ?? name }), ...['light', 'dark'].map((mode, i) => {
   const el = put(make('input', { type: 'color', ariaLabel: `${SAID[name] ?? name}, ${mode}` }), input => { input.value = state.theme[name][i]; });
@@ -57,99 +97,99 @@ const pair = name => [make('span', { textContent: SAID[name] ?? name }), ...['li
     const theme = { ...state.theme, [name]: state.theme[name].with(i, el.value) };
     // a new accent takes the text that reads best on it; it can still be changed after
     if (name === 'accent') theme['on-accent'] = theme['on-accent'].with(i, contrast(el.value, '#ffffff') >= contrast(el.value, '#111111') ? '#ffffff' : '#111111');
-    change({ theme });
+    change({ theme }, true);
   };
+  el.onchange = keep;
   return el;
 })];
 const heads = () => ['', 'Light', 'Dark'].map(textContent => make('small', { textContent }));
 at('accent').append(...heads(), ...pair('accent'));
 at('colours').append(...heads(), ...colours.filter(name => name !== 'accent').flatMap(pair));
 for (const [name, { unit, min, max, step }] of Object.entries(NUMBERS)) {
-  const value = put(make('output', {}), el => { el.textContent = `${state.theme[name]} ${unit}`; });
+  const value = put(make('output'), el => { el.textContent = `${state.theme[name]} ${unit}`; });
   const slider = put(make('input', { type: 'range', min, max, step }), el => { el.value = state.theme[name]; });
-  slider.oninput = () => change({ theme: { ...state.theme, [name]: Number(slider.value) } });
+  slider.oninput = () => change({ theme: { ...state.theme, [name]: Number(slider.value) } }, true);
+  slider.onchange = keep;
   at('numbers').append(make('label', {}, SAID[name], value, slider));
 }
 for (const name of Object.keys(SWITCHES)) {
   const box = put(make('input', { type: 'checkbox', className: 'st-check' }), el => { el.checked = state.theme[name]; });
   box.onchange = () => change({ theme: { ...state.theme, [name]: box.checked } });
-  at('switches').append(make('label', { className: 'tick' }, box, SAID[name]));
+  const row = make('label', { className: 'st-row' }, box, SAID[name]);
+  row.dataset.gap = 'tight';
+  at('switches').append(row);
 }
+at('open-look').onclick = () => at('look').open ? at('look').close() : at('look').show();
+at('close-look').onclick = () => at('look').close();
+at('look').onclose = () => at('open-look').focus();
 
-// ---- what comes out
+// ---- the files
 
-const address = () => `${location.origin}${location.pathname}#${write(state, base)}`;
 const compressed = async content => (await new Response(new Blob([content]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()).byteLength;
 const kB = bytes => `${(bytes / 1000).toFixed(1)} kB`;
 
 async function weigh() {
-  const now = made, [css, js] = await Promise.all([compressed(now.css), now.js ? compressed(now.js) : 0]);
+  const now = made, [css, js] = await Promise.all([now.css && compressed(now.css), now.js && compressed(now.js)]);
   if (now !== made) return; // something else was chosen in the meantime
-  at('weight').textContent = `${state.use.length === 1 ? 'One component' : `${state.use.length} components`}: ${kB(css)} of CSS${js ? ` and ${kB(js)} of JavaScript` : ' and no JavaScript'}, compressed as a server sends them.`;
+  at('weight').textContent = css ? `${kB(css + js)} in your page` : 'Nothing chosen yet';
+  at('split').textContent = `${kB(css)} of CSS${js ? ` and ${kB(js)} of JavaScript` : ', and no JavaScript is needed'}, compressed as a server sends them.`;
 }
 
-/** The page of the preview: the stylesheet and the script as they will be downloaded, and a sample of each component. */
-let script;
-function draw() {
-  if (script) URL.revokeObjectURL(script);
-  script = made.js && URL.createObjectURL(new Blob([made.js], { type: 'text/javascript' }));
-  at('frame').srcdoc = `<!doctype html><html lang="en"><meta charset="utf-8"><style id="made"></style><style>
-    body { margin: 0; padding: 1.25rem; display: grid; gap: 1.25rem; font: 1rem/1.4 system-ui, sans-serif; background: var(--st-ground); color: var(--st-ink); }
-    section > h2 { margin: 0 0 .5rem; font-size: .75rem; font-weight: 400; color: var(--st-muted); } section :is(h3, p) { margin: 0; }
-    .line { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; } label:not([class]) { display: grid; gap: .25rem; } .row { display: flex; gap: .4rem; align-items: center; }
-    .st-skeleton, .st-empty, .st-grid { flex: 1; } i { padding: .5rem; border: 1px dashed var(--st-rule); } .plain:not(.st-button) { font: inherit; padding: .4em .8em; color: inherit; background: var(--st-raised); border: 1px solid var(--st-rule); border-radius: .4em; }
-  </style><body><script type="module">
-    import { ENTRIES } from '${new URL('catalogue.js', import.meta.url)}';
-    const c = ${script ? `await import('${script}')` : '{}'};
-    for (const { name, sample } of ENTRIES) if (${JSON.stringify(state.use)}.includes(name)) {
-      const part = document.createElement('section'), place = document.createElement('div'), shown = sample(c);
-      place.className = 'line';
-      if (typeof shown === 'string') place.innerHTML = shown; else place.append(shown);
-      part.innerHTML = '<h2>' + name + '</h2>'; part.append(place); document.body.append(part);
-      if (${state.use.includes('button')}) for (const el of part.querySelectorAll('.plain')) { el.classList.add('st-button'); el.dataset.kind = 'outline'; }
-    }
-    document.addEventListener('click', event => { if (event.target.closest('a[href="#"]')) event.preventDefault(); });
-    document.documentElement.dataset.ready = '';
-  <\/script>`;
+for (const { name, html, js } of ENTRIES) {
+  const spec = /^\/\*\s*([\s\S]*?)\s*\*\//.exec(sources[`${name}.css`])[1].replace(/\n {3}/g, '\n');
+  at('said').append(put(make('section', { className: 'write' }, make('strong', { textContent: called(entry[name]) }), make('pre', { tabIndex: 0, textContent: [html, js].filter(Boolean).join('\n\n') }),
+    make('details', {}, make('summary', { className: 'quiet small', textContent: 'Everything it takes' }), make('pre', { tabIndex: 0, textContent: spec }))), el => { el.hidden = !has(name); }));
 }
-/** The theme changes without drawing the samples again, so an open calendar stays open while a colour is chosen. */
-function dress() {
-  const page = at('frame').contentDocument, style = page?.getElementById('made');
-  if (!style) return;
-  style.textContent = made.css;
-  page.documentElement.style.colorScheme = SCHEMES[state.scheme][1];
-}
-at('frame').onload = dress;
-
-function show(drawn) {
-  for (const [el, from] of controls) from(el);
-  history.replaceState(null, '', `#${write(state, base)}`);
-  const note = `Studiolo components ${version}: ${state.use.join(', ')}. MIT licence, Copyright (c) 2026 Studiolo, https://github.com/studiolo-app/components/blob/main/LICENSE\n   To change it: ${address()}`;
-  made = compose(sources, state.use, { theme: state.theme, note });
-  const empty = !state.use.length;
-  at('css').disabled = empty;
-  at('js').disabled = !made.js;
-  if (empty) at('weight').textContent = 'Nothing chosen yet.'; else weigh();
-  at('snippet').textContent = empty ? '' : ['<link rel="stylesheet" href="components.css">', ...(state.scheme === 'light' ? [] : [`<style>:root { color-scheme: ${SCHEMES[state.scheme][1]}; }</style>`]),
-    ...(made.js ? ['<script type="module">', `  import { ${made.names.join(', ')} } from './components.js';`, '</script>'] : [])].join('\n');
-  at('said').textContent = state.use.map(name => /^\/\*\s*([\s\S]*?)\s*\*\//.exec(sources[`${name}.css`])[1].replace(/\n {3}/g, '\n')).join('\n\n');
-  const hard = READ.flatMap(([ink, ground]) => ['light', 'dark'].map((mode, i) => [ink, ground, mode, contrast(state.theme[ink][i], state.theme[ground][i])])).filter(([, , , ratio]) => ratio < 4.5);
-  at('warnings').textContent = hard.length ? `Hard to read, under the 4.5 to 1 that text needs: ${hard.map(([ink, ground, mode, ratio]) => `“${SAID[ink]}” on “${SAID[ground]}”, ${mode} (${ratio.toFixed(1)})`).join('; ')}.` : '';
-  if (drawn) draw(); else dress();
-}
-function change(part) { state = { ...state, ...part }; show('use' in part); }
+at('open-files').onclick = () => at('files').showModal();
+at('close-files').onclick = () => at('files').close();
+at('files').onclick = event => { if (event.target === at('files')) at('files').close(); }; // beside the panel
 
 // a file is let go when the next one is saved: let go at once, a browser may not have read it yet
 let kept;
 const save = (name, type, content) => { if (kept) URL.revokeObjectURL(kept); kept = URL.createObjectURL(new Blob([content], { type })); make('a', { href: kept, download: name }).click(); };
 at('css').onclick = () => save('components.css', 'text/css', made.css);
 at('js').onclick = () => save('components.js', 'text/javascript', made.js);
-const copy = async content => { try { await navigator.clipboard.writeText(content); toast('Copied'); } catch { toast('The browser did not allow the copy: select the text instead', { tone: 'error', duration: 5000 }); } };
+const copy = async content => { try { await navigator.clipboard.writeText(content); c.toast('Copied'); } catch { c.toast('The browser did not allow the copy: select the text instead', { tone: 'error', duration: 5000 }); } };
 at('copy').onclick = () => copy(at('snippet').textContent);
 at('link').onclick = () => copy(address());
 
-const fromAddress = () => { state = read(location.hash.slice(1), base, names); if (!location.hash) state.use = ['button', 'field', 'date', 'toast']; show(true); };
+// ---- what is chosen, shown
+
+/** The page wears the sheet it composes, of every component: a look is seen on all of them, chosen or not. */
+function dress() {
+  at('made').textContent = compose(sources, names, { theme: state.theme }).css;
+  document.documentElement.style.colorScheme = SCHEMES[state.scheme][1];
+}
+
+function show(look, moving) {
+  for (const [el, from] of controls) from(el);
+  if (!moving) keep(); // a browser counts the writes, and refuses them when a slider makes a hundred: it is kept when the hand leaves it
+  if (look) dress();
+  const note = `Studiolo components ${version}: ${state.use.join(', ')}. MIT licence, Copyright (c) 2026 Studiolo, https://github.com/studiolo-app/components/blob/main/LICENSE\n   To change it: ${address()}`;
+  made = compose(sources, state.use, { theme: state.theme, note });
+  at('count').textContent = state.use.length === 1 ? '1 piece' : `${state.use.length} pieces`;
+  at('open-files').disabled = at('css').disabled = !state.use.length;
+  at('js').disabled = !made.js;
+  weigh();
+  at('snippet').textContent = ['<link rel="stylesheet" href="components.css">', ...(state.scheme === 'light' ? [] : [`<style>:root { color-scheme: ${SCHEMES[state.scheme][1]}; }</style>`]),
+    ...(made.js ? ['<script type="module">', `  import { ${made.names.join(', ')} } from './components.js';`, '</script>'] : [])].join('\n');
+  const hard = READ.flatMap(([ink, ground]) => ['light', 'dark'].map((mode, i) => [ink, ground, mode, contrast(state.theme[ink][i], state.theme[ground][i])])).filter(([, , , ratio]) => ratio < 4.5);
+  at('warnings').textContent = hard.length ? `Hard to read, under the 4.5 to 1 that text needs: ${hard.map(([ink, ground, mode, ratio]) => `“${SAID[ink]}” on “${SAID[ground]}”, ${mode} (${ratio.toFixed(1)})`).join('; ')}.` : '';
+}
+function change(part, moving) { state = { ...state, ...part }; show(!('use' in part), moving); }
+
+const fromAddress = () => {
+  state = read(location.hash.slice(1), base, names);
+  const use = location.hash ? state.use.flatMap(name => [name, entry[name].of]) : Object.values(SETS)[0];
+  state.use = names.filter(name => use.includes(name));
+  show(true);
+};
+// a link in a card goes nowhere: the address holds what was chosen
+document.addEventListener('click', event => { if (event.target.closest('a[href="#"]')) event.preventDefault(); });
 addEventListener('hashchange', fromAddress);
+at('own').textContent = sources['tokens.css'].replace(':where(:root, :host)', '#look');
 fromAddress();
+for (const sheet of document.querySelectorAll('link[rel=stylesheet]')) sheet.remove(); // the composed one has their rules
 at('state').remove();
-for (const part of document.querySelectorAll('main > [hidden]')) part.hidden = false;
+for (const part of document.querySelectorAll('body > [hidden], main > [hidden]')) part.hidden = false;
+document.documentElement.dataset.ready = '';

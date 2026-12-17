@@ -173,30 +173,40 @@ checks.push(
 
 // ---- the page that composes the files (compose/), opened without the last slash, as some servers give it
 
-/** What every check of it needs: its preview once it is drawn, a control by its value, and what a press of a download would save. */
+/** What every check of it needs: the page once it shows a choice, a control by its value, and what a press of a download would save. */
 const COMPOSE = `
+  const id = name => document.getElementById(name), seen = () => [...id('mine').children].filter(chip => !chip.hidden).map(chip => chip.value).join();
   const until = async done => { for (let i = 0; i < 100; i++) { const it = done(); if (it) return it; await new Promise(r => setTimeout(r, 30)); } throw new Error('waited too long'); };
-  const shown = names => until(() => { const page = document.getElementById('frame').contentDocument; return page?.documentElement?.dataset.ready === '' && [...page.querySelectorAll('section > h2')].map(h => h.textContent).join() === names && page; });
-  const box = name => document.querySelector('#components input[value="' + name + '"]');
-  const saved = async id => { const make = URL.createObjectURL, press = HTMLAnchorElement.prototype.click; let blob, name; URL.createObjectURL = it => make.call(URL, blob = it); HTMLAnchorElement.prototype.click = function () { name = this.download; };
-    try { document.getElementById(id).click(); } finally { URL.createObjectURL = make; HTMLAnchorElement.prototype.click = press; } return [name, await blob.text()]; };
+  const shown = names => until(() => document.documentElement.dataset.ready === '' && seen() === names);
+  const go = async (hash, names) => { location.hash = hash; await shown(names); };
+  const piece = name => document.querySelector('#components button[value="' + name + '"]'), stage = name => piece(name).closest('article').querySelector('.stage');
+  const saved = async which => { const make = URL.createObjectURL, press = HTMLAnchorElement.prototype.click; let blob, name; URL.createObjectURL = it => make.call(URL, blob = it); HTMLAnchorElement.prototype.click = function () { name = this.download; };
+    try { id(which).click(); } finally { URL.createObjectURL = make; HTMLAnchorElement.prototype.click = press; } return [name, await blob.text()]; };
 `;
 const inCompose = body => page => page.run(`(async () => { ${COMPOSE} ${body} })()`);
 
 export const composeChecks = [
-  ['compose: the preview draws a sample of every component', inCompose(`document.getElementById('all').click(); const names = [...document.querySelectorAll('#components input')].map(i => i.value);
-    const page = await shown(names.join()); return names.length > 20 && [...page.querySelectorAll('section > .line')].every(place => place.getBoundingClientRect().height > 8);`)],
-  ['compose: with nothing chosen there is nothing to download', inCompose(`document.getElementById('none').click(); await shown(''); return document.getElementById('css').disabled && document.getElementById('js').disabled;`)],
-  ['compose: a part takes its component, and a component taken away its parts', inCompose(`document.getElementById('none').click(); box('toast-close').click(); const both = box('toast').checked; box('toast').click(); return both && !box('toast-close').checked;`)],
-  ['compose: an address gives the choice back, and what is not a choice is ignored', inCompose(`location.hash = 'use=toast,evil&radius=0&accent=112233,aabbcc&line=9;}'; const page = await shown('toast');
-    const style = page.defaultView.getComputedStyle(page.documentElement); return style.getPropertyValue('--st-radius') === '0px' && style.getPropertyValue('--st-line') === '1px' && location.hash === '#use=toast&accent=112233,aabbcc&radius=0';`)],
-  ['compose: the files saved are those of the preview, and they work', inCompose(`location.hash = 'use=button,toast&radius=3'; const page = await shown('button,toast');
-    const [cssName, css] = await saved('css'), [jsName, js] = await saved('js'); const made = await import(URL.createObjectURL(new Blob([js], { type: 'text/javascript' })));
-    return cssName === 'components.css' && jsName === 'components.js' && page.getElementById('made').textContent === css && css.includes('--st-radius: 3px;') && Object.keys(made).join() === 'button,toast';`)],
-  ['compose: a component with no script leaves the script out', inCompose(`location.hash = 'use=card'; await shown('card'); return document.getElementById('js').disabled && !document.getElementById('snippet').textContent.includes('import');`)],
-  ['compose: a colour reaches the preview without drawing it again', inCompose(`location.hash = 'use=button'; const page = await shown('button'); page.body.dataset.kept = ''; const input = document.querySelector('#accent input'); input.value = '#ffee00'; input.oninput();
-    const now = document.getElementById('frame').contentDocument, primary = now.querySelector('[data-kind=primary]'), style = now.defaultView.getComputedStyle(primary);
-    return now.body.dataset.kept === '' && style.backgroundColor === 'rgb(255, 238, 0)' && style.color === 'rgb(17, 17, 17)' && /Accent” on “Card/.test(document.getElementById('warnings').textContent);`)],
+  ['compose: every component is on the shelf, drawn and inside its card', inCompose(`await until(() => document.documentElement.dataset.ready === ''); const stages = [...document.querySelectorAll('.stage')];
+    return document.querySelectorAll('#components button[value]').length === id('mine').children.length && stages.length > 15 && stages.every(el => el.children.length && [...el.children].every(part => part.getBoundingClientRect().height > 8) && el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth);`)],
+  ['compose: with nothing chosen there is nothing to download, and a ready set can be undone', inCompose(`await go('use=card,chip', 'card,chip'); id('sets').lastChild.click(); await shown(''); const none = id('open-files').disabled && id('css').disabled && id('js').disabled;
+    document.querySelector('body > .st-toast button').click(); await shown('card,chip'); return none && !id('open-files').disabled && !document.querySelector('body > .st-toast');`)],
+  ['compose: a part takes its component, and a component taken away its parts', inCompose(`await go('use=card', 'card'); piece('toast-close').click(); const both = seen(); piece('toast').click(); const gone = seen(); await go('use=sheet', 'menu,sheet'); return both === 'toast,toast-close,card' && gone === 'card';`)],
+  ['compose: a card shows the parts that are chosen, and its button opens the real one', inCompose(`await go('use=toast', 'toast'); const press = () => { stage('toast').querySelector('button.try').click(); const el = document.querySelector('body > .st-toast'), said = [el.matches(':popover-open'), el.dataset.y, el.dataset.bar, !!el.querySelector('.st-toast__close')].join(); el.remove(); return said; };
+    const plain = press(); for (const part of ['toast-close', 'toast-bar', 'toast-place']) piece(part).click(); return plain === 'true,,,false' && press() === 'true,top,true,true' && !!stage('toast').querySelector('.still .st-toast__close');`)],
+  ['compose: an address gives the choice back, and what is not a choice is ignored', inCompose(`await go('use=toast,evil&radius=0&accent=112233,aabbcc&line=9;}', 'toast');
+    const style = getComputedStyle(document.documentElement); return style.getPropertyValue('--st-radius') === '0px' && style.getPropertyValue('--st-line') === '1px' && location.hash === '#use=toast&accent=112233,aabbcc&radius=0';`)],
+  ['compose: the files saved hold the rules the page wears, and work in a page with nothing else', inCompose(`await go('use=button,toast&radius=3', 'button,toast');
+    const [cssName, css] = await saved('css'), [jsName, js] = await saved('js'), worn = new Set(id('made').textContent.split('\\n')), rules = css.slice(css.indexOf('*/') + 3).trim().split('\\n');
+    const frame = document.body.appendChild(Object.assign(document.createElement('iframe'), { srcdoc: '<!doctype html><button class="st-button" data-kind="primary">Save</button>' })); await new Promise(r => { frame.onload = r; });
+    const page = frame.contentDocument; page.head.append(Object.assign(page.createElement('style'), { textContent: css })); page.head.append(Object.assign(page.createElement('script'), { type: 'module', textContent: js.replace(/export [^;]*;/, 'toast("Saved");') })); await until(() => page.querySelector('.st-toast:popover-open'));
+    const look = el => { const style = el.ownerDocument.defaultView.getComputedStyle(el); return [style.borderRadius, style.backgroundColor, style.color].join(); }, same = look(page.querySelector('.st-button')) === look(stage('button').querySelector('.st-button')); frame.remove();
+    return cssName === 'components.css' && jsName === 'components.js' && rules.length > 20 && rules.every(rule => worn.has(rule)) && css.includes('--st-radius: 3px;') && js.includes('export { button, toast };') && same;`)],
+  ['compose: a component with no script leaves the script out', inCompose(`await go('use=card', 'card'); return id('js').disabled && !id('css').disabled && !id('snippet').textContent.includes('import');`)],
+  ['compose: a colour reaches the cards without drawing them again, is kept when it is let go, and leaves its own panel readable', inCompose(`await go('use=button', 'button'); const primary = stage('button').querySelector('[data-kind=primary]'), input = document.querySelector('#accent input'); id('open-look').click(); const own = () => getComputedStyle(id('look')).getPropertyValue('--st-ground'), before = own();
+    input.value = '#ffee00'; input.oninput(); const style = getComputedStyle(primary), right = primary.isConnected && style.backgroundColor === 'rgb(255, 238, 0)' && style.color === 'rgb(17, 17, 17)' && /Accent” on “Card/.test(id('warnings').textContent), moving = location.hash; input.onchange();
+    const kept = location.hash.includes('accent=ffee00'); const ground = document.querySelector('#colours input'); ground.value = '#000000'; ground.oninput(); const after = own(); id('close-look').click(); return right && moving === '#use=button' && kept && before === after;`)],
+  ['compose: a piece taken away from the bar leaves the focus on the next one', inCompose(`await go('use=button,link,card', 'button,link,card'); const chip = name => id('mine').querySelector('[value=' + name + ']'); chip('link').focus(); chip('link').click(); const next = document.activeElement.value; chip('card').click(); const last = document.activeElement.value; chip('button').click();
+    return next === 'card' && last === 'button' && document.activeElement.id === 'open-look' && seen() === '';`)],
 ];
 
 async function inBrowser(origin, prefs, list, path = 'gallery/index.html') {

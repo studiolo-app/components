@@ -132,8 +132,9 @@ menu(document.querySelector('#more'), [{ label: 'Rename', onclick: rename }, { l
 
 ### Compose your own
 
-Want several, in your colours and without a bundler? **[Open the compose page](https://studiolo-app.github.io/components/compose/)**: choose the
-components and their look, see them as they will be, and download one stylesheet and one script with only those inside.
+Want several, in your colours and without a bundler? **[Open the compose page](https://studiolo-app.github.io/components/compose/)**: the
+components are there to be pressed, in four looks or in your own. Add the ones you like, or start from a ready set, and download one
+stylesheet and one script with only those inside.
 
 The address of the page holds your choice, and the head of both files repeats it: open it to change something later, or send it to someone.
 The page gives the components as they are on `main`, and works from a copy of this repository too, with any static server.

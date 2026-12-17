@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { NUMBERS, SWITCHES, compose, contrast, defaults, pieces, read, write } from '../compose/compose.js';
-import { ENTRIES, READ, THEMES } from '../compose/catalogue.js';
+import { ENTRIES, READ, SETS, THEMES } from '../compose/catalogue.js';
 
 const src = new URL('../src/', import.meta.url);
 const sources = Object.fromEntries(readdirSync(src).map(file => [file, readFileSync(new URL(file, src), 'utf8')]));
@@ -16,6 +16,29 @@ test('the page knows every component, its script and the component a part belong
     assert.equal(!!script, `${name}.js` in sources, name);
     if (of) assert.ok(list[name].includes(`${of}.css`), `${name} is said to be a part of ${of}`);
   }
+});
+
+test('each has a name, a line about it, something to show and what to write, which its own files understand', () => {
+  for (const { name, of, title, what, html, js, sample } of ENTRIES) {
+    assert.ok(title && what && (html || js) && (of || sample), name);
+    const made = compose(sources, [name]);
+    for (const [word] of (html ?? '').matchAll(/\bst-[\w-]+/g)) assert.ok(made.css.includes(`.${word}`), `${name}: ${word}`);
+    for (const [, data] of (html ?? '').matchAll(/ (data-[\w-]+)=/g)) assert.ok(made.css.includes(`[${data}`), `${name}: ${data}`);
+    if (!js) continue;
+    new Function(js); // it can be read
+    assert.ok(made.names.some(call => new RegExp(`\\b${call}\\(`).test(js)), `${name}: calls nothing of its own`);
+    for (const [, call] of js.matchAll(/^(\w+)\(/gm)) assert.ok(made.names.includes(call), `${name}: ${call}`);
+  }
+  assert.equal(new Set(ENTRIES.map(({ of, title }) => `${of}: ${title}`)).size, ENTRIES.length);
+});
+
+test('a ready set holds only components there are, each once, and a part with its component', () => {
+  assert.deepEqual(SETS.Everything, names);
+  for (const [set, use] of Object.entries(SETS)) {
+    assert.equal(new Set(use).size, use.length, set);
+    for (const name of use) { assert.ok(names.includes(name), `${set}: ${name}`); const { of } = ENTRIES.find(one => one.name === name); if (of) assert.ok(use.includes(of), `${set}: ${name}`); }
+  }
+  assert.ok(Object.values(SETS)[0].length);
 });
 
 test('each component alone gives its rules and its functions, and the script can be loaded', async () => {

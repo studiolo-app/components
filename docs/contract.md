@@ -73,9 +73,14 @@ holds it, completes it and returns it; how each way goes in a framework is in [`
 nothing of its own: `compose/compose.js` joins the files of `src/`, each once and after those it needs, takes the comments out and writes the chosen values in
 the place of the defaults of `tokens.css`.
 
+**[decided]** (the owner, 2026-12-17) The page is a shelf: a person chooses by seeing the component itself on a card, and the weight and the files are always in sight.
+
+How the shelf is made, which is not a rule: its cards are drawn with the sheet and the script that `compose.js` makes of all the components, so what works there works in the
+files; and the panel where the look is changed keeps the first colours, so a look that cannot be read can be mended.
+
 **[decided]** (the owner, 2026-12-12) So that the page can join them, a component keeps to three forms, which are those of every file of today: `import { x } from './file.js';`,
 `export const x =`, and "Needs x.css." at the head of a stylesheet. A script with another form of import or export is refused, not joined badly. A new
-component is added to `compose/catalogue.js` too: a test fails until it is.
+component is added to `compose/catalogue.js` too, with its name, a line about it, a sample and what to write in a page: a test fails until it is.
 
 **[decided] 6. The theme reaches a component only as inherited custom properties.** The CSS of a component contains
 no selector on an ancestor (`html[data-x] …`) and no `:host-context`. A host that sets a trait on the page maps it to
@@ -413,13 +418,13 @@ A component is not accepted until each of these runs and passes:
 - **What these checks do not see.** They read the text of the files. A colour written as an unusual name, a text
   written into a script and a theme that a component ignores are caught only by the gallery, which is not built yet.
 - **The gallery in Firefox, by script** (`npm run check:browser`, `tools/gallery.mjs`, with a small driver of WebDriver BiDi in `tools/browser.mjs` and no
-  dependency; it needs Firefox, found in `FIREFOX` or at its usual place). It opens the gallery headless and checks thirty-five things: the sections are drawn; a toast
+  dependency; it needs Firefox, found in `FIREFOX` or at its usual place). It opens the gallery headless and checks thirty-seven things: the sections are drawn; a toast
   goes by itself, also when the page turns CSS animations off or makes them very short; a toast stays under a real pointer and goes after it; a dialog opens
   modally and closes; a sheet stays on a click on its padding and closes on a click above it; a menu at the bottom of the page opens above its trigger; the arrow keys of tabs
   follow the direction; seven of the date (its keys, the ends of the months, what the form sends and refuses, a period, a calendar moved or asked for twice, the months and the
   years, the language); `hidden` on every component, and the token `pill`; six of the short calls (the parts of a dialog and an action that keeps it open, a menu on a button of the page, a list
-  or a function, the panels of tabs, a list as content, a calendar not made before its button is reached); in a second Firefox with forced colours on, the states that colour said still differ; and seven of the compose page (the preview of every
-  component, the parts, the address, the two files saved). **[measured]** it passes on the repository (35), each of the six of the short calls fails on the scripts of 0.2.0, each of ten ways of breaking the date fails one, on a copy with the toast's `onfinish` taken out it fails four, and with the chip's forced-colours rule taken out it fails one. It is not part of `npm test`, which needs no browser.
+  or a function, the panels of tabs, a list as content, a calendar not made before its button is reached); in a second Firefox with forced colours on, the states that colour said still differ; and nine of the compose page (every
+  component on its card, a ready set and its undo, the parts, the address, the two files saved and used in an empty page, a colour while it is chosen, the focus). **[measured]** it passes on the repository (37), each of the six of the short calls fails on the scripts of 0.2.0, each of ten ways of breaking the date and of nine of breaking the compose page fails one at least, on a copy with the toast's `onfinish` taken out it fails four, and with the chip's forced-colours rule taken out it fails one. It is not part of `npm test`, which needs no browser.
 - **A gallery in a real browser.** Every component, in every variant and state, under every theme the repository ships and
   every one of the person's preferences (text size, spacing, contrast, focus, motion). It fails on a console error, a
   sideways scroll or a target under 24 px.

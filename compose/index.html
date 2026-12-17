@@ -2,101 +2,136 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Compose your components</title>
-<meta name="description" content="Choose the components you need and their look, and download one stylesheet and one script.">
+<title>Take the pieces you need: Studiolo components</title>
+<meta name="description" content="See the components, add the ones you like, give them your look, and download one stylesheet and one script.">
 <script>/* some servers give this page without the last slash, and its files would be looked for one folder up */
   if (!/(\/|\.html)$/.test(location.pathname)) document.head.append(Object.assign(document.createElement('base'), { href: `${location.pathname}/` }));</script>
-<!-- Made with the components themselves. Serve the repository folder with any static server and open compose/. -->
+<!-- Made with the components themselves. Serve the repository folder with any static server and open compose/.
+     These sheets draw the page until its script has read the components: from then on it wears the sheet the page composes. -->
 <link rel="stylesheet" href="../src/tokens.css">
 <link rel="stylesheet" href="../src/layout.css">
-<link rel="stylesheet" href="../src/button.css">
-<link rel="stylesheet" href="../src/card.css">
-<link rel="stylesheet" href="../src/check.css">
-<link rel="stylesheet" href="../src/choice.css">
 <link rel="stylesheet" href="../src/empty.css">
-<link rel="stylesheet" href="../src/eyebrow.css">
-<link rel="stylesheet" href="../src/link.css">
-<link rel="stylesheet" href="../src/toast.css">
+<style id="made"></style>
+<style id="own"></style>
 <style>
-  :root { color-scheme: light dark; }
-  body { margin: 0; font: 1rem/1.45 system-ui, sans-serif; background: var(--st-ground); color: var(--st-ink); }
-  h1, h2, h3, p, fieldset, pre, ul { margin: 0; padding: 0; border: 0; }
-  h1 { font-size: 1.6rem; line-height: 1.2; }
-  h2 { font-size: 1.1rem; }
-  small, .quiet { color: var(--st-muted); }
-  .head { padding: 2rem 2rem 1.25rem; display: grid; gap: .4rem; }
-  .page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; padding: 0 2rem 2rem; align-items: start; }
-  .page > * { grid-column: 1; }
-  .shown:not([hidden]) { display: grid; }
-  .shown { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: 1.5rem; grid-template-rows: auto 1fr; height: calc(100dvh - 3rem); min-height: 24rem; }
-  .shown iframe { width: 100%; height: 100%; border: 0; border-radius: 0 0 var(--st-radius) var(--st-radius); background: var(--st-ground); }
-  .shown .bar { padding: .75rem var(--st-pad); border-bottom: var(--st-line) solid var(--st-rule); }
-  .fill { flex: 1; }
-  .many { columns: 2 15rem; column-gap: 1.25rem; } /* down and then across */
-  .many > div { break-inside: avoid; } /* a component and its parts */
-  .many label { display: grid; grid-template-columns: auto 1fr; gap: 0 .6rem; align-items: start; padding-block: .3rem; }
-  .many .st-check { margin-top: .2em; }
-  .many small { display: block; line-height: 1.3; }
-  .many .part { margin-inline-start: 1.6rem; }
-  fieldset { min-width: 0; }
-  legend { padding: 0; margin-bottom: .5rem; }
-  .many { margin-bottom: 1rem; }
-  .knobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .9rem 1.5rem; }
+  :root { color-scheme: light dark; --wide: 82.5rem; --side: 26rem; --st-dock: 6rem; } /* the dock is the bar at the bottom: a toast stays above it */
+  body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; font: 1rem/1.4 system-ui, sans-serif; background: var(--st-ground); color: var(--st-ink); }
+  [hidden] { display: none !important; }
+  h1, h2, h3, p, fieldset, pre { margin: 0; padding: 0; border: 0; }
+  h1 { font-size: 2.1rem; line-height: 1.15; letter-spacing: -.01em; }
+  h2 { font-size: 1.125rem; } h3 { font-size: 1rem; font-weight: 600; }
+  small, .quiet { color: var(--st-muted); } small, .small { font-size: .875rem; line-height: 1.3; }
+  .fill { flex: 1; min-width: 0; }
+  .tall { min-height: 2.75rem; justify-content: center; } /* room for a finger */
+  .in { box-sizing: border-box; width: 100%; max-width: var(--wide); margin-inline: auto; padding: .75rem 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+  .top, .bar { position: sticky; z-index: 2; background: var(--st-surface); }
+  .top { top: 0; border-bottom: 1px solid var(--st-rule); }
+  .bar { bottom: 0; border-top: 1px solid var(--st-rule); }
+  .bar .small { min-height: 1.3em; }
+  .mine { display: flex; flex-wrap: wrap; gap: .375rem; max-height: 4.25rem; overflow: auto; padding: 3px; }
+  main { flex: 1; box-sizing: border-box; width: 100%; max-width: var(--wide); margin-inline: auto; padding: 2rem 1.5rem 2.5rem; display: grid; gap: 2rem; align-content: start; }
+  .start { display: flex; flex-wrap: wrap; align-items: end; gap: 1.25rem 2.5rem; }
+  .start > :first-child { flex: 1 1 26rem; display: grid; gap: .5rem; }
+  .line { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .jump, .narrow { display: none; }
+
+  /* a card: the component as it is, its name, and the button that adds it */
+  #components { display: grid; gap: 2rem; }
+  .group { display: grid; gap: .75rem; scroll-margin-top: 5rem; }
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17.5rem, 100%), 1fr)); gap: 1rem; }
+  .piece { display: flex; flex-direction: column; overflow: hidden; background: var(--st-surface); border: 2px solid var(--st-rule); border-radius: var(--st-radius); }
+  .piece[data-on] { border-color: var(--st-accent); }
+  .stage { box-sizing: border-box; height: 11rem; padding: .5rem 1rem; display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: .625rem; background: var(--st-ground); }
+  .stage .named { display: grid; gap: .25rem; width: 13rem; }
+  .stage > .st-skeleton, .stage > .st-stack { width: 12rem; }
+  .stage i { flex: 1; min-height: 2.5rem; border: 1px dashed var(--st-muted); }
+  .stage > .st-card { max-width: 13rem; } .stage > .st-card ~ .st-card, .stage > .st-card:has(~ .st-card) { padding: .75rem; }
+  .try { padding: .25em .75em; font-size: .875em; border-color: var(--st-rule); }
+  .still { flex: 0 0 100%; display: flex; justify-content: center; zoom: .7; }
+  .still > * { position: static; margin: 0; }
+  .still:has(> .st-menu) { zoom: .85; } .still > .st-menu { display: flex; flex-direction: column; } .still > .st-dialog { width: 21rem; }
+  .still > .st-toast { position: relative; display: flex; gap: 1em; align-items: center; font-size: 1.25rem; overflow: hidden; } .still > .st-toast::after { animation: none; inline-size: 60%; }
+  .stage:has([aria-expanded=true]) .still { visibility: hidden; } /* the real list takes the place of its picture */
+  .label { flex: 1; display: flex; gap: .75rem; align-items: center; padding: .75rem .875rem; }
+  .add { min-width: 5rem; }
+  .parts { padding: 0 .875rem .75rem; display: flex; flex-wrap: wrap; gap: .375rem; }
+
+  /* the two panels, beside the shelf where there is room */
+  .panel { position: fixed; z-index: 3; inset: 0 max(0px, calc(50% - var(--wide) / 2 - var(--side) - 1rem)) 0 auto; width: min(100%, var(--side)); max-width: none; max-height: none; height: 100%; margin: 0; border-width: 0 1px; border-radius: 0; overscroll-behavior: contain; }
+  .panel .st-dialog__header { padding: 1.25rem 1.5rem .75rem; } .panel .st-dialog__body { flex: 1; padding: .25rem 1.5rem 1.5rem; display: grid; gap: 1.25rem; align-content: start; }
+  #files { --side: 34rem; }
+  .knobs { display: grid; gap: .75rem; }
   .knobs label { display: grid; grid-template-columns: 1fr auto; gap: .2rem; }
-  .knobs input[type=range] { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--st-accent); }
-  .tick { display: flex; align-items: center; gap: .5rem; }
-  .colours { display: grid; grid-template-columns: 1fr auto auto; gap: .4rem 1rem; align-items: center; max-width: 22rem; }
-  input[type=color] { width: 3.25rem; height: 1.9rem; padding: .15rem; border: var(--st-line) solid var(--st-rule); border-radius: calc(var(--st-radius) * .4); background: var(--st-ground); cursor: pointer; }
+  .knobs input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--st-accent); }
+  .colours { display: grid; grid-template-columns: 1fr auto auto; gap: .4rem 1rem; align-items: center; }
+  input[type=color] { width: 3.25rem; height: 2rem; padding: .15rem; border: 1px solid var(--st-rule); border-radius: .4rem; background: var(--st-ground); cursor: pointer; }
   input:is([type=color], [type=range]):focus-visible, summary:focus-visible, pre:focus-visible { outline: var(--st-focus-width) solid var(--st-accent); outline-offset: var(--st-focus-offset); }
-  summary { cursor: pointer; width: fit-content; }
-  details[open] > summary { margin-bottom: .75rem; }
-  pre { padding: .9rem 1rem; overflow: auto; background: var(--st-ground); border: var(--st-line) solid var(--st-rule); border-radius: calc(var(--st-radius) * .6); font: .85rem/1.5 ui-monospace, Consolas, monospace; }
-  pre.said { white-space: pre-wrap; max-height: 22rem; }
-  .warn { color: var(--st-attention); }
-  .warn:empty { position: absolute; } /* it stays, to be read aloud when it is written, and takes no room */
-  @media (max-width: 60rem) {
-    .page { grid-template-columns: minmax(0, 1fr); padding: 0 1rem 1rem; }
-    .head { padding: 1.25rem 1rem; }
-    .shown { grid-column: 1; grid-row: auto; position: static; height: 34rem; }
+  legend { padding: 0; margin-bottom: .5rem; }
+  summary { cursor: pointer; width: fit-content; } details[open] > summary { margin-bottom: .75rem; }
+  pre { padding: .75rem .875rem; overflow: auto; background: var(--st-ground); border: 1px solid var(--st-rule); border-radius: calc(var(--st-radius) * .6); font: .8125rem/1.5 ui-monospace, Consolas, monospace; }
+  .write { display: grid; gap: .375rem; min-width: 0; } .write pre, #snippet { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .warn { color: var(--st-attention); } .warn:empty { position: absolute; } /* it stays, to be read aloud when it is written, and takes no room */
+
+  @media (max-width: 48rem) {
+    h1 { font-size: 1.6rem; }
+    .in { padding-inline: 1rem; } main { padding: 1.25rem 1rem 1.5rem; gap: 1.5rem; }
+    .wide { display: none !important; } .narrow { display: block; }
+    .jump { display: flex; gap: .5rem; overflow: auto; margin-inline: -1rem; padding: 3px 1rem; } .jump .st-chip { flex: none; }
+    .stage { height: 10.5rem; }
+    #look { inset: auto 0 0; width: 100%; height: 62%; border-width: 1px 0 0; } /* what it changes stays in sight above it */
   }
+  @media (prefers-reduced-motion: no-preference) { :root { scroll-behavior: smooth; } }
 </style>
 <body>
-<header class="head">
-  <h1>Compose your components</h1>
-  <p class="quiet st-measure">Choose what you need and how it looks. You get one stylesheet and, if a component needs it, one script. What the components share is in them once.</p>
-</header>
-<main class="page" id="page">
+<header class="top" hidden><div class="in">
+  <strong class="fill">Studiolo components</strong>
+  <div class="st-choices wide" id="looks" role="radiogroup" aria-label="Look"></div>
+  <button type="button" class="st-button tall wide" data-kind="outline" id="flip"></button>
+  <button type="button" class="st-button tall" data-kind="outline" id="open-look">Colours and shape</button>
+</div></header>
+
+<main>
   <div class="st-empty" id="state">This page reads the components with a script. If you opened it from a folder of your computer, serve that folder with any static server.</div>
-
-  <section class="st-card st-stack" aria-labelledby="pick" hidden>
-    <div class="st-row"><h2 class="fill" id="pick">1. Choose the components</h2><button type="button" class="st-button" data-size="small" id="all">All</button><button type="button" class="st-button" data-size="small" id="none">None</button></div>
-    <div id="components"></div>
-  </section>
-
-  <section class="st-card st-stack" aria-labelledby="look" hidden>
-    <h2 id="look">2. Give them your look</h2>
-    <fieldset><legend class="st-eyebrow">Start from</legend><div class="st-choices" id="themes"></div></fieldset>
-    <fieldset><legend class="st-eyebrow">Your colour</legend><div class="colours" id="accent"></div></fieldset>
-    <fieldset><legend class="st-eyebrow">Shape</legend><div class="knobs" id="numbers"></div></fieldset>
-    <div class="st-cluster" id="switches"></div>
-    <details><summary>Every colour</summary><div class="colours" id="colours"></div></details>
-    <p class="warn" id="warnings" role="status"></p>
-  </section>
-
-  <section class="st-card shown" data-pad="none" aria-labelledby="seen" hidden>
-    <div class="st-cluster bar"><h2 class="fill" id="seen">Preview</h2><div class="st-choices" id="scheme" role="group" aria-label="Light or dark"></div></div>
-    <iframe id="frame" title="Preview of the components you chose"></iframe>
-  </section>
-
-  <section class="st-card st-stack" aria-labelledby="take" hidden>
-    <h2 id="take">3. Take the files</h2>
-    <p id="weight" role="status"></p>
-    <div class="st-cluster"><button type="button" class="st-button" data-kind="primary" id="css">Download components.css</button><button type="button" class="st-button" data-kind="primary" id="js">Download components.js</button></div>
-    <p>Put them beside your page and write:</p>
-    <pre tabindex="0" id="snippet"></pre>
-    <div class="st-cluster"><button type="button" class="st-button" data-kind="outline" data-size="small" id="copy">Copy these lines</button><button type="button" class="st-button" data-kind="outline" data-size="small" id="link">Copy the link to this choice</button></div>
-    <details><summary>How to write each component</summary><pre class="said" tabindex="0" id="said"></pre></details>
-    <p><small>MIT licence: keep the first line of the files. The components, and everything else about them, are <a class="st-link" href="https://github.com/studiolo-app/components">on GitHub</a>.</small></p>
-  </section>
+  <div class="start" hidden>
+    <div><h1>Take the pieces you need</h1><p class="quiet st-measure">They are real: press them, change the look, and add the ones you like. You get one stylesheet and one script.</p></div>
+    <div class="st-stack" data-gap="tight"><span class="quiet small" id="start">Start from a ready set</span><div class="line" id="sets" role="group" aria-labelledby="start"></div></div>
+  </div>
+  <nav class="jump" aria-label="Groups" id="jump" hidden></nav>
+  <div id="components" hidden></div>
 </main>
+
+<footer class="bar" hidden><div class="in">
+  <div role="status"><strong id="count"></strong><div class="quiet small" id="weight"></div></div>
+  <div class="fill wide"><div class="mine" id="mine" role="group" aria-label="What you chose"></div></div>
+  <span class="fill narrow"></span>
+  <button type="button" class="st-button tall" data-kind="primary" id="open-files">Get the files</button>
+</div></footer>
+
+<!-- its colours are always the first ones, so a look that cannot be read can still be mended -->
+<dialog class="st-dialog panel" id="look" closedby="closerequest" aria-labelledby="look-title">
+  <header class="st-dialog__header"><h2 class="st-dialog__title" id="look-title">Colours and shape</h2><button type="button" class="st-button tall" data-kind="outline" id="close-look">Done</button></header>
+  <div class="st-dialog__body">
+    <fieldset class="narrow"><legend class="st-eyebrow">Start from</legend><div class="st-choices" id="looks-here"></div></fieldset>
+    <fieldset><legend class="st-eyebrow">Your colour</legend><div class="colours" id="accent"></div></fieldset>
+    <p class="warn" id="warnings" role="status"></p>
+    <fieldset><legend class="st-eyebrow">Shape</legend><div class="knobs" id="numbers"></div></fieldset>
+    <div class="st-stack" data-gap="tight" id="switches"></div>
+    <fieldset><legend class="st-eyebrow">Your page is</legend><div class="st-choices" id="scheme"></div></fieldset>
+    <details><summary>Every colour</summary><div class="colours" id="colours"></div></details>
+  </div>
+</dialog>
+
+<dialog class="st-dialog panel" id="files" aria-labelledby="files-title">
+  <header class="st-dialog__header"><h2 class="st-dialog__title" id="files-title">Your files</h2><button type="button" class="st-button tall" data-kind="outline" id="close-files">Close</button></header>
+  <div class="st-dialog__body">
+    <div class="two"><button type="button" class="st-button tall" data-kind="primary" id="css">Download .css</button><button type="button" class="st-button tall" data-kind="primary" id="js">Download .js</button></div>
+    <p class="quiet small" id="split"></p>
+    <div class="write"><h3>Put them beside your page and write</h3><pre tabindex="0" id="snippet"></pre></div>
+    <div class="line"><button type="button" class="st-button" data-kind="outline" data-size="small" id="copy">Copy these lines</button><button type="button" class="st-button" data-kind="outline" data-size="small" id="link">Copy a link to this choice</button></div>
+    <h3>How to write each one</h3>
+    <div class="st-stack" id="said"></div>
+    <p><small>MIT licence: keep the first line of the files. Everything else about the components is <a class="st-link" href="https://github.com/studiolo-app/components">on GitHub</a>.</small></p>
+  </div>
+</dialog>
 <script type="module" src="page.js"></script>
