@@ -12,7 +12,7 @@
     --st-accent: light-dark(#a0512c, #e5a37b); --st-on-accent: light-dark(#ffffff, #231208);
     --st-attention: light-dark(#a0512c, #e5a37b); --st-positive: light-dark(#2e6b44, #7fc79a);
     --st-scrim: light-dark(color-mix(in srgb, #1f2a2e 35%, transparent), rgb(0 0 0 / .6)); --st-shadow: light-dark(rgb(0 0 0 / .14), rgb(0 0 0 / .55));
-    --st-line: 1px; --st-radius: 16px; --st-pad: 1.25rem; --st-gap: 1rem; --st-measure: 68ch; --st-tracking: .1em; --st-case: uppercase; --st-dock: 0rem; --st-dot: 1;
+    --st-line: 1px; --st-radius: 16px; --st-pad: 1.25rem; --st-gap: 1rem; --st-measure: 68ch; --st-tracking: .1em; --st-case: uppercase; --st-dock: 0rem; --st-dot: 1; --st-pill: 1;
     --st-focus-width: 2px; --st-focus-offset: 2px; --st-focus-halo: 0; --st-motion: 1;
   }
 }

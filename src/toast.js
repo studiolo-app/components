@@ -1,19 +1,13 @@
-import { mark } from './data.js';
+import { make } from './data.js';
 let last;
 export const toast = (text, { tone, action, duration = tone === 'error' ? 0 : 3500, parts = [], ...data } = {}) => {
   last?.remove();
-  const el = last = document.createElement('div');
-  el.className = 'st-toast';
+  const el = last = make('div', 'st-toast', text, data);
   el.popover = 'manual';
-  el.setAttribute('role', tone === 'error' ? 'alert' : 'status');
-  mark(el, data);
+  el.role = tone === 'error' ? 'alert' : 'status';
   if (tone) el.dataset.tone = tone;
-  el.append(text);
   if (action) {
-    const label = document.createElement('button');
-    label.type = 'button';
-    label.className = 'st-toast__action';
-    label.append(action.label);
+    const label = make('button', 'st-toast__action', action.label);
     label.onclick = () => { el.remove(); action.onclick(); };
     el.append(label);
   }

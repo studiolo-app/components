@@ -33,8 +33,14 @@ test('each way of breaking the contract in a stylesheet is found', () => {
     'a font family': inLayer('.st-a { font-family: Arial; }'),
     'a nested rule': inLayer('.st-a { color: var(--st-ink); .st-b { color: var(--st-ink); } }'),
     'a rule outside the layer': '.st-a { color: var(--st-ink); }',
+    'a display that hidden cannot take away': inLayer('.st-a { gap: 1em; display: flex; }'),
+    'the same on one of two': inLayer('.st-a:where(:not([hidden])), .st-b { display: flex; }'),
   };
   for (const [what, css] of Object.entries(broken)) assert.notEqual(cssViolations(css).length, 0, `not found: ${what}`);
+});
+
+test('a display that hidden takes away passes, and so do an open dialog, an open popover and a part that is drawn', () => {
+  for (const rule of ['.st-a:where(:not([hidden])) { display: flex; }', '.st-a[open] { display: flex; }', '.st-a:popover-open { display: flex; }', '.st-a::before { display: block; }', '.st-a { display: none; }']) assert.deepEqual(cssViolations(inLayer(rule)), [], rule);
 });
 
 test('letter-spacing is allowed only from a token, so the person can turn it off', () => {

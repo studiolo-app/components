@@ -1,5 +1,6 @@
 import { dialog } from './dialog.js';
-import { fill, make } from './menu.js';
+import { fill } from './menu.js';
+import { make } from './data.js';
 
 // sheet(items, { label, close }): the items of a menu in a dialog at the bottom of the screen (see menu.css and dialog.css).
 // A click above it closes it: said here, because `closedby`, which would say it, is not in every browser.

@@ -50,7 +50,7 @@ A button, a text field, a dialog, tabs and a menu, taken one by one from each li
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/weight-five-dark.svg">
-    <img src="docs/images/weight-five-light.svg" alt="Studiolo 2.8 kB, daisyUI (CSS only) 6.0, Basecoat 8.6, Bootstrap 23.9, Material Web 41.0, Shoelace 50.1, Web Awesome 76.3">
+    <img src="docs/images/weight-five-light.svg" alt="Studiolo 3.0 kB, daisyUI (CSS only) 6.0, Basecoat 8.6, Bootstrap 23.9, Material Web 41.0, Shoelace 50.1, Web Awesome 76.3">
   </picture>
 </p>
 
@@ -59,13 +59,14 @@ And each component beside libraries that do only that job, the lightest we found
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/weight-one-dark.svg">
-    <img src="docs/images/weight-one-light.svg" alt="Dialog: Studiolo 1.1 kB, a11y-dialog 1.7, micromodal 3.1. Toast: Studiolo 1.3, toastify-js 2.2, notyf 4.1. Tabs: Studiolo 1.3, u-tabs 2.7. Menu: Studiolo 1.7, details-menu-element 1.7, makeup-menu-button 5.5. Date: Studiolo 3.0, tiny-date-picker 4.7, pikaday 7.6, flatpickr 17.7">
+    <img src="docs/images/weight-one-light.svg" alt="Dialog: Studiolo 1.2 kB, a11y-dialog 1.7, micromodal 3.1. Toast: Studiolo 1.4, toastify-js 2.2, notyf 4.1. Tabs: Studiolo 1.4, u-tabs 2.7. Menu: Studiolo 1.7, details-menu-element 1.7, makeup-menu-button 5.5. Date: Studiolo 3.2, tiny-date-picker 4.7, pikaday 7.6, flatpickr 17.7">
   </picture>
 </p>
 
-These are the figures of a page built for production. Files copied by hand keep their comments and weigh more: the toast is 2.5 kB.
+These are the figures of a page built for production. Files copied by hand keep their comments and weigh more: the toast is 2.6 kB.
 
-Light is not the same as fastest. Our calendar turns a month in 0.4 ms in a Chromium browser, fourth of ten, and opens in 0.9 ms, seventh.
+Light is not the same as fastest. Every component we timed shows in under 2 ms, and a screen draws every 16, but others are often quicker: our
+calendar is fourth of ten at turning a month in a Chromium browser and seventh at opening, and two menus open in a third of the time of ours.
 The larger libraries also do things these components do not. [Benchmarks](docs/benchmarks.md) has every figure, what it leaves
 out and how to repeat it.
 
@@ -77,7 +78,7 @@ The library is young, and so far only its authors use it.
 |---|---|
 | Browsers | Tried in Brave, which has Chrome's engine, and in Firefox, in their current versions. Not tried in Safari or on a phone. The menu and the calendar need CSS anchor positioning, which older browsers lack |
 | Accessibility | Built on native elements and the ARIA patterns. Not yet tried with a screen reader |
-| Frameworks | Toast and date tried in React, Vue and Svelte, the menu in React. Not tried: rendering on a server |
+| Frameworks | Toast, date and menu tried in React, Vue and Svelte. Not tried: the others, and rendering on a server |
 | Set | Seventeen components. No table, no select with search, no tooltip |
 
 ## Use it
@@ -99,7 +100,7 @@ for example `toast.zip`, and unpack it beside your page:
 **With a bundler.** Install a release from GitHub and import the files you use. The rest never reaches your page.
 
 ```bash
-npm install github:studiolo-app/components#0.2.0
+npm install github:studiolo-app/components#0.3.0
 ```
 
 ```js
@@ -110,6 +111,17 @@ import { toast } from 'components/toast.js';
 
 > **With Vite, add one setting.** Its production build rewrites `light-dark()`, the CSS function our colours use, and the
 > components can lose them. [The line to add](docs/use.md#with-vite) keeps it as it is.
+
+**Every call is short**, and its options have a name ([all of them](docs/use.md#the-calls)). Editors suggest them, and TypeScript checks them:
+
+```js
+dialog('It has four people in it.', {
+  title: 'Delete the class?',
+  actions: [button('Cancel'), button('Delete', remove, { kind: 'danger' })],
+});
+
+menu(document.querySelector('#more'), [{ label: 'Rename', onclick: rename }, { label: 'Help', href: '/help' }]);
+```
 
 **Many components have no script at all.** Write the class and you are done:
 
@@ -128,11 +140,11 @@ The page gives the components as they are on `main`, and works from a copy of th
 
 ### More than one
 
-Components share two files: `tokens.css`, the colours and sizes, and `data.js`, four lines of code. Archives unpacked in the same
+Components share two files: `tokens.css`, the colours and sizes, and `data.js`, eight lines of code. Archives unpacked in the same
 folder share them, the browser loads each script once, and a bundler puts each in your page once.
 
 Without a bundler every file travels on its own, with its comments, and compresses less. A button, a field, a dialog, a toast, a menu and
-a date copied from here are 13 files and 11.8 kB. The compose page makes two files and 5.9 kB of them, a bundler 5.0 kB.
+a date copied from here are 13 files and 13.0 kB. The compose page makes two files and 6.1 kB of them, a bundler 5.0 kB.
 
 ## Make it yours
 
@@ -149,7 +161,7 @@ The same form four times. The markup never changes, only the variables do ([the 
   --st-ink: #111111;     --st-muted: #555555;    --st-rule: #111111;
   --st-accent: #111111;  --st-on-accent: #ffffff;
   --st-radius: 0px;      --st-line: 2px;
-  --st-case: none;       --st-tracking: 0;       --st-dot: 0;
+  --st-case: none;       --st-tracking: 0;       --st-dot: 0;       --st-pill: 0;
 }
 ```
 
@@ -160,8 +172,8 @@ The same form four times. The markup never changes, only the variables do ([the 
 - **Your own CSS wins.** The library's rules sit in cascade layers, so a plain `.st-button { … }` of yours is enough: no
   `!important`, no longer selector.
 
-Not everything has a variable yet. Tabs and chips stay round whatever the corners, and the space inside a button or a field
-follows its text, not the theme. For those, write a rule of your own. The [list of variables](src/tokens.css) is one short file.
+Not everything has a variable yet. The space inside a button or a field follows its text, not the theme: for that, write a rule of
+your own. The [list of variables](src/tokens.css) is one short file.
 
 ## What is in it
 

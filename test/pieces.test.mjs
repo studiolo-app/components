@@ -31,3 +31,13 @@ test('every component of the library carries the tokens it reads', () => {
 test('the toast alone is four files', () => {
   assert.deepEqual(pieces(sources).toast, ['data.js', 'toast.css', 'toast.js', 'tokens.css']);
 });
+
+test('each script has its types, and they name what it exports', () => {
+  const shared = { 'data.js': null, 'menu.js': ['menu'] }; // data.js is not part of the interface, nor what menu.js gives to sheet.js
+  for (const file of Object.keys(sources).filter(file => file.endsWith('.js'))) {
+    const types = sources[file.replace(/js$/, 'd.ts')];
+    assert.ok(types, `${file} has no types`);
+    const exported = text => [...text.matchAll(/^export (?:const|function) (\w+)/gm)].map(([, name]) => name);
+    if (shared[file] !== null) assert.deepEqual(exported(types), shared[file] ?? exported(sources[file]), file);
+  }
+});

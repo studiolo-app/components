@@ -19,7 +19,7 @@
   .print {
     --st-ground: #ffffff; --st-surface: #ffffff; --st-raised: #f1f1f1; --st-ink: #111111; --st-muted: #555555; --st-rule: #111111;
     --st-accent: #111111; --st-on-accent: #ffffff;
-    --st-radius: 0px; --st-line: 2px; --st-case: none; --st-tracking: 0; --st-dot: 0;
+    --st-radius: 0px; --st-line: 2px; --st-case: none; --st-tracking: 0; --st-dot: 0; --st-pill: 0;
   }
   .sweet {
     --st-ground: #fdf1f6; --st-surface: #ffffff; --st-raised: #fbe3ed; --st-ink: #3a1830; --st-muted: #7d5670; --st-rule: #f3cfdf;
@@ -51,7 +51,7 @@ for (const theme of ['light', 'dark', 'print', 'sweet']) {
   const part = document.createElement('div');
   part.className = `theme ${theme}`;
   part.append(document.querySelector('template').content.cloneNode(true));
-  part.querySelector('.tabs').append(tabs([{ id: 'a', label: 'Details' }, { id: 'b', label: 'People', count: 8 }], 'a', () => {}, { label: 'Class' }));
+  part.querySelector('.tabs').append(tabs([{ id: 'a', label: 'Details' }, { id: 'b', label: 'People', count: 8 }], 'a', null, { label: 'Class' }));
   document.body.append(part);
 }
 </script>

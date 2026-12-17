@@ -6,7 +6,7 @@
    skeleton-height. Needs tokens.css.
    Forced colours: the bars is drawn in system colours. */
 @layer st.components {
-  .st-skeleton { display: flex; flex-direction: column; gap: .75em; }
+  .st-skeleton:where(:not([hidden])) { display: flex; flex-direction: column; gap: .75em; }
   .st-skeleton__bar { height: var(--st-skeleton-height, 1.25em); background: var(--st-raised); border-radius: calc(var(--st-radius) * .6); animation: st-pulse calc(var(--st-motion) * 1.5s) ease-in-out infinite; }
   .st-skeleton__bar:nth-child(3n + 2) { width: 83%; }
   .st-skeleton__bar:nth-child(3n) { width: 67%; }

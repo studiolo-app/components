@@ -73,7 +73,7 @@ holds it, completes it and returns it; how each way goes in a framework is in [`
 nothing of its own: `compose/compose.js` joins the files of `src/`, each once and after those it needs, takes the comments out and writes the chosen values in
 the place of the defaults of `tokens.css`.
 
-**[proposal]** So that the page can join them, a component keeps to three forms, which are those of every file of today: `import { x } from './file.js';`,
+**[decided]** (the owner, 2026-12-12) So that the page can join them, a component keeps to three forms, which are those of every file of today: `import { x } from './file.js';`,
 `export const x =`, and "Needs x.css." at the head of a stylesheet. A script with another form of import or export is refused, not joined badly. A new
 component is added to `compose/catalogue.js` too: a test fails until it is.
 
@@ -110,7 +110,25 @@ any other budget.
   else inside a component is private, and a theme or widget must not depend on it.
 - A custom property is `--st-<name>`; one that only a component reads is `--st-<component>-<name>`.
 - A factory is the component's name as a function (`button`, `dialog`), in `src/<component>.js`; its stylesheet is
-  `src/<component>.css`. A component's files hold everything it needs; the one file several share is `src/tokens.css`.
+  `src/<component>.css`. A component's files hold everything it needs; the files several share are `src/tokens.css` and, for the scripts, `src/data.js`.
+
+## The calls
+
+**[decided]** (the owner, 2026-12-17) What makes a factory easy to call, and the same from one component to the next:
+
+- **The first arguments are what it cannot do without**; everything else is an option with a name and a default.
+- **A content is a text, a node or a list of them**, wherever it goes: a button, a title, an item, a tab. `null`, `undefined` and `false` in a
+  list are skipped. A text is still set as text (rule 10).
+- **What every caller wrote by hand, the factory writes.** `dialog` makes its header, its body and its foot from `title` and `actions`, and an
+  action closes it unless its click calls `preventDefault()`. `tabs` shows and hides the `panel` of each item. Without those options both are as before.
+- **An element already in the page stays where it is**: `menu` and `date` complete it and return it, so a framework keeps what it has written. The
+  list of a menu is in the page only while it is open, and a second call on the same button replaces the first. **This breaks a caller of 0.2.0**, where
+  `menu` put the button in an element of its own, `st-menu__host`, and returned that: the class is gone, and what is returned is the button.
+- **Types beside each script** (`src/<component>.d.ts`), which a page does not load. A test fails when a script has none or they name something else.
+
+The count that rule 10a asks for, in the two consumers on 2026-12-17: the title and the actions of a dialog are written by hand in the wrapper each
+of them keeps, for 25 calls; an icon beside a word, 18 calls; a menu on a button they made themselves, 6.
+**No consumer has a use yet** for the `panel` of a tab and for a menu given as a plain list: the owner accepted them for who takes one piece alone.
 
 ## Cascade layers
 
@@ -140,6 +158,11 @@ toasts, menus and sheet with every child and the dialog's `::backdrop`, in the f
 elements, 264 took `:focus-visible` and the other 172 were equal too; outline and box shadow are the same in all. Not tried:
 Firefox, Safari.
 
+**[decided]** (the owner, 2026-12-12) `hidden` hides a component, as it does any element. A rule that says `display` would beat the browser's own for that
+attribute, so it is written `.st-x:where(:not([hidden]))`, which adds no weight to the selector and leaves the browser to do the rest (`until-found` too).
+The check of a stylesheet refuses a `display` without it, except on an open dialog, an open popover and a `::` part. **[measured]** in Firefox, by the
+gallery's check: every `st-` element of the gallery but the dialogs and the popovers goes away with `hidden`.
+
 ## Tokens
 
 [proposal] The tokens come from what the first consumer's frame sets today, renamed to one prefix; the rename is a step of
@@ -150,7 +173,7 @@ here.
 |---|---|
 | Surfaces and ink | `ground`, `surface`, `raised`, `ink`, `muted`, `faint`, `rule` |
 | Accent and state | `accent`, `on-accent`, `attention`, `positive` (built; no component reads it yet, it is there for a host's theme, which asked for it by name), `neutral`, `secondary` |
-| Shape | `radius` (a control uses 0.6 of it), `line`, `gap` (built, the layout primitives read it), `pad`, `measure` (built, `68ch`: the longest a line of running text may be, read by `st-measure`), `icon-stroke` |
+| Shape | `radius` (a control uses 0.6 of it), `pill` (1 or 0, **[decided]** by the owner on 2026-12-12, built: tabs and chips are round at 1, and at 0 take the theme's corners, the row of tabs `radius` and a tab and a chip 0.6 of it; a button and a field the caller asks to be round, `data-shape="pill"`, and the circles, the avatar and a status dot, stay so), `line`, `gap` (built, the layout primitives read it), `pad`, `measure` (built, `68ch`: the longest a line of running text may be, read by `st-measure`), `icon-stroke` |
 | Type | `font`, `display`, `tracking` (spacing of capitals), `case` (the eyebrow's capitals: `uppercase` or `none`, **[decided]**, built), `title-weight`, `title-tracking`, `title-scale`, `accent-style`, `figure-weight` |
 | Status | `dot`: 1 or 0, **[decided]** built; the chip's status dot (`data-dot`: neutral, positive, attention, accent) is drawn at 1 and gone, with its gap, at 0, so a theme says a status as a plain word; the tones are the tokens `muted`, `positive`, `attention` and `accent`, and the word beside the dot carries the meaning. Not measured in a browser; a stamp (a boxed, capital word) is not built |
 | Motion | `motion`: 1 or 0; every duration is `calc(var(--st-motion) * N)`, so 0 stops motion and a keyframe animation with it (built; `skeleton` reads it) |
@@ -358,7 +381,7 @@ stated here), for what `src/` uses:
 which is below the threshold (limited availability, MDN page `HTMLDialogElement/closedBy`) and whose lack left a phone with
 no way to close the sheet by a tap outside. `Escape` and the platform's close request stay the browser's. The caller still
 gives a close, because a person who cannot tap outside needs one: `sheet(items, { label, close })` puts the caller's button
-in a footer, and `dialog(children, { close })` makes any button of the caller's close the dialog on click (the library holds
+in a footer, and `dialog(content, { close })` makes any button of the caller's close the dialog on click (the library holds
 no text, so the button and its name are the caller's). An application may keep that footer unseen until it has the focus.
 **[measured]** in Firefox, by the gallery's check: a sheet long enough to scroll stays on a click on its own padding and
 closes on a click above it; with the listener taken out, or without its test of where the click fell, the check fails. The
@@ -390,12 +413,13 @@ A component is not accepted until each of these runs and passes:
 - **What these checks do not see.** They read the text of the files. A colour written as an unusual name, a text
   written into a script and a theme that a component ignores are caught only by the gallery, which is not built yet.
 - **The gallery in Firefox, by script** (`npm run check:browser`, `tools/gallery.mjs`, with a small driver of WebDriver BiDi in `tools/browser.mjs` and no
-  dependency; it needs Firefox, found in `FIREFOX` or at its usual place). It opens the gallery headless and checks twenty-seven things: the sections are drawn; a toast
+  dependency; it needs Firefox, found in `FIREFOX` or at its usual place). It opens the gallery headless and checks thirty-five things: the sections are drawn; a toast
   goes by itself, also when the page turns CSS animations off or makes them very short; a toast stays under a real pointer and goes after it; a dialog opens
   modally and closes; a sheet stays on a click on its padding and closes on a click above it; a menu at the bottom of the page opens above its trigger; the arrow keys of tabs
   follow the direction; seven of the date (its keys, the ends of the months, what the form sends and refuses, a period, a calendar moved or asked for twice, the months and the
-  years, the language); in a second Firefox with forced colours on, the states that colour said still differ; and seven of the compose page (the preview of every
-  component, the parts, the address, the two files saved). **[measured]** it passes on the repository (27), each of ten ways of breaking the date fails one, on a copy with the toast's `onfinish` taken out it fails four, and with the chip's forced-colours rule taken out it fails one. It is not part of `npm test`, which needs no browser.
+  years, the language); `hidden` on every component, and the token `pill`; six of the short calls (the parts of a dialog and an action that keeps it open, a menu on a button of the page, a list
+  or a function, the panels of tabs, a list as content, a calendar not made before its button is reached); in a second Firefox with forced colours on, the states that colour said still differ; and seven of the compose page (the preview of every
+  component, the parts, the address, the two files saved). **[measured]** it passes on the repository (35), each of the six of the short calls fails on the scripts of 0.2.0, each of ten ways of breaking the date fails one, on a copy with the toast's `onfinish` taken out it fails four, and with the chip's forced-colours rule taken out it fails one. It is not part of `npm test`, which needs no browser.
 - **A gallery in a real browser.** Every component, in every variant and state, under every theme the repository ships and
   every one of the person's preferences (text size, spacing, contrast, focus, motion). It fails on a console error, a
   sideways scroll or a target under 24 px.
@@ -424,8 +448,8 @@ lightest library found for it, a ceiling in addition to its files' figures. A pi
 library is bundled with its dependencies. `budgets.json` (`pieces`) holds the library's
 size and name, and `npm run check` fails over it. The check measures a piece as the libraries were measured: scripts bundled and
 stylesheets minified by esbuild, a module shared by two scripts counted once, all in one `gzip -9` stream (the order of the
-parts changes the result by some bytes: the check puts the stylesheets first). By the check, 2026-12-12: dialog 1,069 B of 1,711,
-toast 1,331 of 2,237, tabs 1,299 of 2,730, menu 1,655 of 1,716 and date 2,989 of 4,724. A
+parts changes the result by some bytes: the check puts the stylesheets first). By `npm run pieces`, 2026-12-17: dialog 1,238 B of 1,711,
+toast 1,356 of 2,237, tabs 1,409 of 2,730, menu 1,677 of 1,716 and date 3,178 of 4,724. A
 piece with no equivalent (button, card, chip, avatar, choice) keeps its files' figures and the total. A library lighter than a
 piece is found by measuring it as the table below does, then replacing the figure; a heavier one is never a reason to raise one.
 
@@ -441,7 +465,8 @@ Not measured: that the libraries do what ours do (they differ: a11y-dialog traps
 GitHub menu is a `<details>` and has no anchoring or sheet), React, Vue and Svelte libraries, and the pieces with no equivalent
 (button, card, chip, avatar, choice). The menu was the one place where a library on its own was lighter than ours (1,987 B
 against 1,735 B) while every piece paid for the whole of a shared base; it was refactored (the sheet in `sheet.js` apart from the menu,
-the trigger as the popover's implicit anchor, `autofocus` instead of a toggle handler, `data.js` no longer imported, the sheet's list
+the trigger as the popover's implicit anchor, `autofocus` instead of a toggle handler, `data.js` not imported: the menu has a small helper
+of its own, because with the shared one it weighs 1,778 B, over the ceiling, **[measured]** 2026-12-17, the sheet's list
 rule in `sheet.css`) and then the base was dropped (section "Cascade layers"), which is why it is now under it. The refactor kept
 the same behaviour **[measured]** in Chrome 158 on a page with four menus (default, start-aligned, right-to-left, flipped near the
 bottom edge): the rectangles of the trigger and of the panel, the focus on opening, the roles, the arrow, Home and End keys, the
@@ -453,10 +478,14 @@ measured). The date is the lightest of the calendars measured and not the fastes
 ([`benchmarks.md`](benchmarks.md), "Speed of the date"). What a month cost most, half of it, was a `tabindex` written on the cell with the focus, which
 makes Chrome lay the page out at once: it is written last, on the two cells that change.
 
+**[decided]** (the owner, 2026-12-17) For the short calls and `hidden` on every component: `data.js` 8 lines and 200 B, `dialog.js` 400 B, `sheet.js` 8 lines,
+`empty.css` 250 B, `layout.css` 450 B, `skeleton.css` 350 B, the total 13,650 B (13,623 B measured).
+
 ## Versions
 
 The documented anatomy (parts, variants, states, tokens) is the public interface. Adding to it is a minor version;
-renaming or removing a token, a part or a variant is a major one. Everything else may change in any version.
+renaming or removing a token, a part or a variant is a major one, and before 1.0 a minor one that says so (0.3.0 took
+`st-menu__host` away). Everything else may change in any version.
 
 ## What is open
 

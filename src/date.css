@@ -12,13 +12,15 @@
    States: :disabled (out of min and max), aria-pressed (a chosen day, all those of a period), aria-current (today). data-end is
    the first and the last chosen day, data-out a day of the next month, data-open one after the start while the end is awaited.
    Forced colours: the chosen days are drawn in system colours.
+   The calendar is made when the pointer or the focus first reaches the button, whose onpointerenter and onfocus properties are taken: a
+   listener of yours goes in with addEventListener.
    Known limits, in Firefox: the icon that is cut off keeps its stop for the Tab key, a fourth in the field after day, month and year; the calendar of a right-to-left part of a
    left-to-right page opens at the edge of the window (a page all right-to-left is right); a part of the page moved with transform
    leaves its calendar where the part would be without it.
    Not here: calendars that are not Gregorian, times, step, single days that cannot be chosen, the order of two dates typed by hand.
    Tokens: ground, surface, raised, ink, muted, rule, accent, on-accent, line, radius, focus. Needs tokens.css. */
 @layer st.components {
-  .st-date { box-sizing: border-box; display: inline-flex; align-items: center; gap: .5em; font: inherit; color: var(--st-ink); background: var(--st-ground); padding-inline: .75em .25em; border: var(--st-line) solid var(--st-rule); border-radius: calc(var(--st-radius) * .6); }
+  .st-date:where(:not([hidden])) { box-sizing: border-box; display: inline-flex; align-items: center; gap: .5em; font: inherit; color: var(--st-ink); background: var(--st-ground); padding-inline: .75em .25em; border: var(--st-line) solid var(--st-rule); border-radius: calc(var(--st-radius) * .6); }
   .st-date:has(> input:focus-visible) { outline: var(--st-focus-width) solid var(--st-focus-color, var(--st-accent)); outline-offset: var(--st-focus-offset); box-shadow: 0 0 0 var(--st-focus-halo) var(--st-ground); }
   .st-date > input { font: inherit; color: inherit; background: none; border: 0; outline: none; padding: .5em 0; min-width: 0; }
   .st-date > input::-webkit-calendar-picker-indicator { display: none; }
@@ -31,9 +33,9 @@
   .st-date button:focus-visible { outline: var(--st-focus-width) solid var(--st-focus-color, var(--st-accent)); outline-offset: var(--st-focus-offset); box-shadow: 0 0 0 var(--st-focus-halo) var(--st-ground); }
   .st-date button:enabled:hover { background: var(--st-raised); }
   .st-date__panel { box-sizing: border-box; background: var(--st-surface); border: var(--st-line) solid var(--st-rule); border-radius: var(--st-radius); inset: auto; margin: .5rem 0 0; position-area: self-block-end span-self-inline-start; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; padding: .75em; width: 19em; color: var(--st-ink); }
-  .st-date__head { display: flex; }
+  .st-date__head:where(:not([hidden])) { display: flex; }
   .st-date__title { flex: 1; font-weight: 500; }
-  .st-date__grid { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: .125em; text-align: center; }
+  .st-date__grid:where(:not([hidden])) { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: .125em; text-align: center; }
   .st-date__grid[data-days] { grid-template-columns: repeat(7, 1fr); }
   .st-date__grid span { font-size: .75em; color: var(--st-muted); padding: .5em 0; }
   .st-date__grid [data-out] { color: var(--st-muted); }

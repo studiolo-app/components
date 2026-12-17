@@ -5,7 +5,7 @@ import { toast } from '../src/toast.js';
 
 const at = id => document.getElementById(id);
 const make = (tag, props = {}, ...children) => { const el = Object.assign(document.createElement(tag), props); el.append(...children); return el; };
-const SAID = { radius: 'Corners', line: 'Lines', pad: 'Room inside a card', gap: 'Space between things', case: 'Small headings in capitals', dot: 'A dot beside a state', motion: 'Motion',
+const SAID = { radius: 'Corners', line: 'Lines', pad: 'Room inside a card', gap: 'Space between things', case: 'Small headings in capitals', dot: 'A dot beside a state', pill: 'Round tabs and chips', motion: 'Motion',
   ground: 'Page', surface: 'Card', raised: 'Raised', ink: 'Text', muted: 'Quiet text', rule: 'Line', accent: 'Accent', 'on-accent': 'Text on the accent', attention: 'Attention', positive: 'Positive' };
 const SCHEMES = { light: ['Light', 'light'], dark: ['Dark', 'dark'], system: ['As the system', 'light dark'] };
 

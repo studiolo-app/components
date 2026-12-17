@@ -1,14 +1,16 @@
 /* dialog: the browser's own <dialog>, opened with dialog() or showModal(); Escape, focus and the backdrop are the browser's.
-   Parts, all optional: st-dialog__header (a st-dialog__title and a close button), st-dialog__body (scrolls), st-dialog__actions.
-   dialog(children, { label, onclose, close }): close is the caller's button; a click closes it.
-   data-size="wide" for a dialog that holds a gallery. Its sizes are percentages, of the viewport (a modal dialog is in the top layer), as the browser's own are, so no viewport unit is needed. Tokens: surface, ink, rule, line, radius, pad, scrim. Needs tokens.css. */
+   dialog(content, { title, actions, close, label, onclose, size }) makes it: content is a text, a node or a list; actions are the buttons at
+   the foot, each of which closes the dialog after its own click unless that calls preventDefault(); close is a button put beside the title.
+   Parts, made when there is a title or actions and yours to write otherwise, all optional: st-dialog__header (a st-dialog__title and a
+   close button), st-dialog__body (scrolls), st-dialog__actions.
+   data-size="wide" (size) for a dialog that holds a gallery. Its sizes are percentages, of the viewport (a modal dialog is in the top layer), as the browser's own are, so no viewport unit is needed. Tokens: surface, ink, rule, line, radius, pad, scrim. Needs tokens.css. */
 @layer st.components {
   .st-dialog { box-sizing: border-box; background: var(--st-surface); border: var(--st-line) solid var(--st-rule); border-radius: var(--st-radius); width: min(calc(100% - 2rem), 36rem); max-height: calc(100% - 2rem); margin: auto; padding: 0; color: var(--st-ink); }
   .st-dialog[data-size=wide] { width: min(calc(100% - 2rem), 72rem); }
   .st-dialog[open] { display: flex; flex-direction: column; }
   .st-dialog::backdrop { background: var(--st-scrim); }
-  .st-dialog__header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: var(--st-pad) var(--st-pad) .75rem; }
+  .st-dialog__header:where(:not([hidden])) { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: var(--st-pad) var(--st-pad) .75rem; }
   .st-dialog__title { margin: 0; font-size: 1.125em; font-weight: 600; }
   .st-dialog__body { padding: 0 var(--st-pad) var(--st-pad); overflow: auto; }
-  .st-dialog__actions { display: flex; justify-content: flex-end; gap: .5rem; padding: .75rem var(--st-pad); border-top: var(--st-line) solid var(--st-rule); }
+  .st-dialog__actions:where(:not([hidden])) { display: flex; justify-content: flex-end; gap: .5rem; padding: .75rem var(--st-pad); border-top: var(--st-line) solid var(--st-rule); }
 }

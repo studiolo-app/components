@@ -21,7 +21,7 @@ const entry = (sources, name) => `${name}.css` in sources ? `${name}.css` : `${n
 
 /** `{ toast: ['data.js', 'toast.css', 'toast.js', 'tokens.css'], … }`: what each component needs. */
 export function pieces(sources) {
-  const names = [...new Set(Object.keys(sources).filter(file => !SHARED.includes(file)).map(file => file.replace(/\.(js|css)$/, '')))];
+  const names = [...new Set(Object.keys(sources).filter(file => /^[\w-]+\.(js|css)$/.test(file) && !SHARED.includes(file)).map(file => file.replace(/\.(js|css)$/, '')))];
   return Object.fromEntries(names.sort().map(name => [name, [...collect(sources, entry(sources, name))].sort()]));
 }
 
@@ -30,7 +30,7 @@ export function pieces(sources) {
 /** The tokens a person may set with a number, and where they stop. */
 export const NUMBERS = { radius: { unit: 'px', min: 0, max: 32, step: 1 }, line: { unit: 'px', min: 0, max: 4, step: .5 }, pad: { unit: 'rem', min: .5, max: 2.5, step: .05 }, gap: { unit: 'rem', min: .25, max: 2, step: .05 } };
 /** And with a yes or a no: the value of each. */
-export const SWITCHES = { case: ['none', 'uppercase'], dot: ['0', '1'], motion: ['0', '1'] };
+export const SWITCHES = { case: ['none', 'uppercase'], dot: ['0', '1'], pill: ['0', '1'], motion: ['0', '1'] };
 const HEX = /^#[0-9a-f]{6}$/;
 
 /** What `tokens.css` says: `{ accent: ['#a0512c', '#e5a37b'], radius: 16, dot: true, … }`, colours as a light and a dark one. */

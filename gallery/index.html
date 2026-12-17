@@ -33,7 +33,7 @@
   body { margin: 0; padding: 1.5rem; font: 1rem/1.4 system-ui, sans-serif; color: var(--st-ink); background: var(--st-ground); }
   [data-theme=dark] { color-scheme: dark; }
   [data-theme=fluid] { --st-pad: clamp(1rem, 3vw, 1.75rem); --st-gap: clamp(.5rem, 2vw, 1.25rem); }
-  [data-theme=sharp] { --st-radius: 0px; --st-line: 2px; --st-tracking: 0; --st-focus-color: var(--st-ink); --st-focus-width: 3px; --st-focus-offset: 3px; --st-focus-halo: 3px; }
+  [data-theme=sharp] { --st-radius: 0px; --st-pill: 0; --st-line: 2px; --st-tracking: 0; --st-focus-color: var(--st-ink); --st-focus-width: 3px; --st-focus-offset: 3px; --st-focus-halo: 3px; }
   section { padding: 1rem; margin-bottom: 1rem; color: var(--st-ink); }
   h2 { margin: 0 0 .75rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
   .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: .75rem; }
@@ -186,14 +186,8 @@
   const log = [];
   const open = (theme, size) => {
     const close = button('×', null, { shape: 'icon', label: 'Close' });
-    const box = dialog([
-      Object.assign(document.createElement('header'), { className: 'st-dialog__header' }),
-      Object.assign(document.createElement('div'), { className: 'st-dialog__body', textContent: 'A body that scrolls when it is long. '.repeat(size === 'wide' ? 6 : 3) }),
-      Object.assign(document.createElement('footer'), { className: 'st-dialog__actions' })],
-      { label: 'Example', size, close, theme: theme === 'light' ? null : theme, onclose: () => log.push('closed ' + theme) });
-    const title = Object.assign(document.createElement('h3'), { className: 'st-dialog__title', textContent: 'A dialog' });
-    box.querySelector('header').append(title, close);
-    box.querySelector('footer').append(button('Cancel', () => box.close(), { kind: 'outline' }), button('Save', () => box.close(), { kind: 'primary' }));
+    const box = dialog('A body that scrolls when it is long. '.repeat(size === 'wide' ? 6 : 3), {
+      title: 'A dialog', actions: [button('Cancel'), button('Save', null, { kind: 'primary' })], size, close, theme: theme === 'light' ? null : theme, onclose: () => log.push('closed ' + theme) });
   };
   for (const theme of ['light', 'dark', 'sharp', 'fluid', 'rtl']) {
     const part = document.getElementById('set').content.cloneNode(true);

@@ -30,7 +30,7 @@ test('each component alone gives its rules and its functions, and the script can
 test('all together, what they share is there once', async () => {
   const { css, js, names: functions } = compose(sources, names);
   assert.equal(count(css, '--st-ground:'), 1);
-  assert.equal(count(js, 'const { mark } ='), 1);
+  assert.equal(count(js, 'const { make } ='), 1);
   assert.deepEqual([...functions].sort(), ['button', 'close', 'date', 'dialog', 'menu', 'sheet', 'tabs', 'toast']);
   assert.deepEqual(Object.keys(await load(js)).sort(), [...functions].sort());
 });

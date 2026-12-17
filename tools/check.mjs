@@ -47,6 +47,10 @@ export function cssViolations(source, { tokens = false } = {}) {
         : (/^\.st-/.test(selector) && !/:host-context|\bhtml\b|\bbody\b|:root/.test(selector)) || KEYFRAME.test(selector);
       if (!fine) out.push(`selector is not on a st- class: ${selector}`);
     }
+    // a rule that says `display` beats the browser's own for `hidden`; a dialog or a popover that is open, and a drawn part, are not hidden with it
+    if (/(?:^|;)\s*display\s*:(?!\s*none\b)/.test(body)) for (const selector of prelude.split(/,(?![^(]*\))/).map(s => s.trim())) {
+      if (!/:not\(\[hidden\]\)|\[open\]|:popover-open|::/.test(selector)) out.push(`hidden would not hide it, write ${selector}:where(:not([hidden])): ${selector}`);
+    }
     if (body.includes('{')) out.push(`nested rule in ${prelude}`);
     for (const declaration of body.split(';')) {
       const at = declaration.indexOf(':');

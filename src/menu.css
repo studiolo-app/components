@@ -1,17 +1,18 @@
-/* menu: menu(trigger, items, { label, align }) wraps a button and opens a popover under it; Escape, a click outside and
-   focus back to the trigger are the browser's. items() runs at each opening: { label, icon (a node), href | onclick,
-   current | checked }, { heading } or "separator". data-align="start" lines the menu up with the trigger's start edge.
+/* menu: menu(trigger, items, { label, align }) gives a button a list that opens under it, and returns the button; Escape, a click outside
+   and focus back to the button are the browser's. items is a list, or a function that gives it at each opening: { label, icon (a node),
+   href | onclick, current | checked }, { heading } or "separator". The list is in the page, after the button, only while it is open.
+   The button's onclick property is the menu's: a listener of yours goes in with addEventListener. label is its name, the button's own if not given. align "start" lines it up with the button's start edge.
    sheet(items, { label, close }), from sheet.js, is the same list in a dialog at the bottom of the screen, the phone's form (see
    sheet.css and dialog.css); close is the caller's button, in a footer. A page that has no sheet loads neither sheet.js nor dialog.js.
    Placement uses CSS anchor positioning in the menu's own direction: it ends where the trigger ends, and "start" where it starts.
+   Where there is no room it goes above, to the other side, or both.
    The trigger is the popover's implicit anchor, so no anchor name is written.
    Tokens: surface, raised, ink, muted, rule, line, radius, focus. Needs tokens.css. */
 @layer st.components {
-  .st-menu__host { display: contents; }
-  .st-menu { box-sizing: border-box; background: var(--st-surface); border: var(--st-line) solid var(--st-rule); border-radius: var(--st-radius); inset: auto; margin: .5rem 0 0; position-area: self-block-end span-self-inline-start; position-try-fallbacks: flip-block; min-width: 14rem; max-height: 70dvh; overflow: auto; padding: .375rem; color: var(--st-ink); }
+  .st-menu { box-sizing: border-box; background: var(--st-surface); border: var(--st-line) solid var(--st-rule); border-radius: var(--st-radius); inset: auto; margin: .5rem 0 0; position-area: self-block-end span-self-inline-start; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; min-width: 14rem; max-height: 70dvh; overflow: auto; padding: .375rem; color: var(--st-ink); }
   .st-menu[data-align=start] { position-area: self-block-end span-self-inline-end; }
   .st-menu:popover-open { display: flex; flex-direction: column; }
-  .st-menu__item { font: inherit; background: none; cursor: pointer; border: 0; border-radius: calc(var(--st-radius) * .6); display: flex; align-items: center; gap: .75em; font-size: .875em; color: var(--st-muted); text-align: start; text-decoration: none; white-space: nowrap; padding: .5em .75em; }
+  .st-menu__item:where(:not([hidden])) { font: inherit; background: none; cursor: pointer; border: 0; border-radius: calc(var(--st-radius) * .6); display: flex; align-items: center; gap: .75em; font-size: .875em; color: var(--st-muted); text-align: start; text-decoration: none; white-space: nowrap; padding: .5em .75em; }
   .st-menu__item:focus-visible { outline: var(--st-focus-width) solid var(--st-focus-color, var(--st-accent)); outline-offset: var(--st-focus-offset); box-shadow: 0 0 0 var(--st-focus-halo) var(--st-ground); }
   .st-menu__item:hover, .st-menu__item:focus-visible, .st-menu__item[aria-current], .st-menu__item[aria-checked=true] { color: var(--st-ink); }
   .st-menu__item:hover, .st-menu__item:focus-visible { background: var(--st-raised); }

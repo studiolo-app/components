@@ -7,7 +7,7 @@
    line, radius, focus. Needs tokens.css.
    Forced colours: current (the plain mark keeps its underline) is drawn in system colours. */
 @layer st.components {
-  .st-navlink { display: inline-flex; align-items: center; gap: .375em; font: inherit; font-size: .875em; color: var(--st-muted); text-decoration: none; white-space: nowrap; padding: .4375em .875em; background: none; border: 0; border-radius: calc(var(--st-radius) * .6); cursor: pointer; }
+  .st-navlink:where(:not([hidden])) { display: inline-flex; align-items: center; gap: .375em; font: inherit; font-size: .875em; color: var(--st-muted); text-decoration: none; white-space: nowrap; padding: .4375em .875em; background: none; border: 0; border-radius: calc(var(--st-radius) * .6); cursor: pointer; }
   .st-navlink:focus-visible { outline: var(--st-focus-width) solid var(--st-focus-color, var(--st-accent)); outline-offset: var(--st-focus-offset); box-shadow: 0 0 0 var(--st-focus-halo) var(--st-ground); }
   .st-navlink:hover { color: var(--st-ink); background: var(--st-raised); }
   .st-navlink[aria-current] { color: var(--st-ink); background: var(--st-raised); font-weight: 500; }

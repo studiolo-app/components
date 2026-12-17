@@ -3,11 +3,11 @@
    Pressed looks like the accent tone. data-dot="neutral|positive|attention|accent" puts a status dot before the word, for a state
    (a file's, an import's, a service's): the word says it, the dot only colours it, so it is never the only carrier of the
    meaning; the dot is decorative and the caller gives the word. A theme sets the token dot to 0 to say a status as a plain word
-   (the dot and its gap vanish), 1 to draw it. Tokens: dot, ink, muted, accent, attention, positive, raised, rule,
-   line, focus. Needs tokens.css.
+   (the dot and its gap vanish), 1 to draw it, and the token pill to 0 for a chip with the theme's corners and not round. Tokens: dot, pill,
+   ink, muted, accent, attention, positive, raised, rule, line, radius, focus. Needs tokens.css.
    Forced colours: pressed is drawn in system colours. */
 @layer st.components {
-  .st-chip { display: inline-flex; align-items: center; gap: .375em; font: inherit; font-size: .875em; color: var(--st-ink); background: none; padding: .25em .75em; border: var(--st-line) solid var(--st-rule); border-radius: 100vmax; }
+  .st-chip:where(:not([hidden])) { display: inline-flex; align-items: center; gap: .375em; font: inherit; font-size: .875em; color: var(--st-ink); background: none; padding: .25em .75em; border: var(--st-line) solid var(--st-rule); border-radius: calc(var(--st-radius) * .6 + var(--st-pill) * 100vmax); }
   .st-chip:focus-visible { outline: var(--st-focus-width) solid var(--st-focus-color, var(--st-accent)); outline-offset: var(--st-focus-offset); box-shadow: 0 0 0 var(--st-focus-halo) var(--st-ground); }
   .st-chip[data-size=small] { font-size: .75em; padding: .125em .625em; }
   .st-chip[data-tone=muted] { color: var(--st-muted); }

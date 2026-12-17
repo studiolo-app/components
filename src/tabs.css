@@ -1,11 +1,12 @@
-/* tabs: tabs(items, current, choose, { label }) makes the row; items are { id, label, count }, choose(id) shows the part.
-   One tab is in the tab order and the arrow keys move between them (reversed on a right-to-left page), as in the ARIA pattern;
-   the panels are the host's (role="tabpanel", aria-labelledby). Tokens: surface, raised, rule, line, ink, muted, accent, focus.
-   Needs tokens.css.
+/* tabs: tabs(items, current, choose, { label }) makes the row. Items are { id, label, count, panel }: panel is the element of the page a tab
+   shows, and the row hides the others and ties each to its tab (role="tabpanel", its name). current is the first if not given; choose(id),
+   which hears each choice, may be left out, and a page that draws its own part uses it in place of the panels.
+   One tab is in the tab order and the arrow keys move between them (reversed on a right-to-left page), as in the ARIA pattern.
+   Round, or with the theme's corners when it sets the token pill to 0. Tokens: surface, raised, rule, line, radius, pill, ink, muted, accent, focus. Needs tokens.css.
    Forced colours: selected is drawn in system colours. */
 @layer st.components {
-  .st-tabs { display: inline-flex; gap: .25rem; padding: .25rem; background: var(--st-surface); border: var(--st-line) solid var(--st-rule); border-radius: 100vmax; }
-  .st-tab { display: inline-flex; align-items: center; gap: .375em; font: inherit; font-size: .875em; color: var(--st-muted); background: none; cursor: pointer; padding: .375em 1em; border: 0; border-radius: 100vmax; }
+  .st-tabs:where(:not([hidden])) { display: inline-flex; gap: .25rem; padding: .25rem; background: var(--st-surface); border: var(--st-line) solid var(--st-rule); border-radius: calc(var(--st-radius) + var(--st-pill) * 100vmax); }
+  .st-tab:where(:not([hidden])) { display: inline-flex; align-items: center; gap: .375em; font: inherit; font-size: .875em; color: var(--st-muted); background: none; cursor: pointer; padding: .375em 1em; border: 0; border-radius: calc(var(--st-radius) * .6 + var(--st-pill) * 100vmax); }
   .st-tab:focus-visible { outline: var(--st-focus-width) solid var(--st-focus-color, var(--st-accent)); outline-offset: var(--st-focus-offset); box-shadow: 0 0 0 var(--st-focus-halo) var(--st-ground); }
   .st-tab:hover, .st-tab[aria-selected=true] { color: var(--st-ink); }
   .st-tab[aria-selected=true] { background: var(--st-raised); }

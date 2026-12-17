@@ -39,7 +39,7 @@ draw('weight-one', { title: 'One component beside the libraries that do only tha
 draw('weight-date', { title: 'The date beside ten calendars', label: kB, groups: [{ rows: rows(weight.date) }] });
 const speed = JSON.parse(readFileSync(new URL('speed.json', import.meta.url), 'utf8'));
 for (const what of ['month', 'opening']) draw(`speed-${what}`, { title: what === 'month' ? 'Turning a month, in milliseconds' : 'Opening the calendar, in milliseconds', label: value => `${value.toFixed(2)} ms`,
-  groups: Object.entries(speed).map(([name, list]) => ({ name, rows: Object.entries(list).map(([library, times]) => ({ name: library, value: times[what] })).sort((a, b) => a.value - b.value) })) });
+  groups: Object.entries(speed.date).map(([name, list]) => ({ name, rows: Object.entries(list).map(([library, times]) => ({ name: library, value: times[what] })).sort((a, b) => a.value - b.value) })) });
 
 // the tables of the page, ready to paste
 for (const [job, list] of Object.entries(weight)) console.log(`\n${job}\n| Library | Bytes | |\n|---|---|---|\n${list.map(({ name, version, bytes, note = '' }) => `| ${name === 'ours' ? '**Studiolo**' : `${name} ${version}`} | ${bytes.toLocaleString('en')} | ${note} |`).join('\n')}`);

@@ -6,12 +6,12 @@
    and 24rem. Tokens: gap, measure. Needs tokens.css. */
 @layer st.layout {
   .st-stack, .st-row, .st-cluster, .st-grid { gap: var(--st-gap); }
-  .st-stack, .st-row, .st-cluster { display: flex; }
+  .st-stack:where(:not([hidden])), .st-row:where(:not([hidden])), .st-cluster:where(:not([hidden])) { display: flex; }
   .st-stack { flex-direction: column; }
   .st-row, .st-cluster { align-items: center; }
   .st-cluster { flex-wrap: wrap; }
   .st-measure { max-inline-size: var(--st-measure); }
-  .st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
+  .st-grid:where(:not([hidden])) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
   .st-grid[data-min=narrow] { grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }
   .st-grid[data-min=wide] { grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); }
   .st-stack[data-gap=none], .st-row[data-gap=none], .st-cluster[data-gap=none], .st-grid[data-gap=none] { gap: 0; }

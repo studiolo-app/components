@@ -73,7 +73,7 @@ import { tabs } from '../src/tabs.js';
 import { date } from '../src/date.js';
 import { toast } from '../src/toast.js';
 if (location.search === '?dark') document.documentElement.style.colorScheme = 'dark';
-document.getElementById('tabs').append(tabs([{ id: 'week', label: 'Week', count: 4 }, { id: 'month', label: 'Month' }], 'week', () => {}, { label: 'Period' }));
+document.getElementById('tabs').append(tabs([{ id: 'week', label: 'Week', count: 4 }, { id: 'month', label: 'Month' }], 'week', null, { label: 'Period' }));
 const day = date(document.getElementById('day'), { previous: 'Back', next: 'Forward' });
 day.querySelector('button').click();
 toast('Saved: Glazes, the basics', { duration: 0, x: 'start', action: { label: 'Undo', onclick() {} } });

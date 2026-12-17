@@ -6,13 +6,13 @@
    library draws no check mark and holds no text. Tokens: surface, rule, raised, accent, radius, line, focus. Needs tokens.css.
    Forced colours: checked is drawn in system colours. */
 @layer st.components {
-  .st-choice { box-sizing: border-box; position: relative; display: block; padding: .625em 1em; cursor: pointer; background: var(--st-surface); border: var(--st-line) solid var(--st-rule); border-radius: calc(var(--st-radius) * .6); }
+  .st-choice:where(:not([hidden])) { box-sizing: border-box; position: relative; display: block; padding: .625em 1em; cursor: pointer; background: var(--st-surface); border: var(--st-line) solid var(--st-rule); border-radius: calc(var(--st-radius) * .6); }
   .st-choice:has(:focus-visible) { outline: var(--st-focus-width) solid var(--st-focus-color, var(--st-accent)); outline-offset: var(--st-focus-offset); box-shadow: 0 0 0 var(--st-focus-halo) var(--st-ground); }
   .st-choice > input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: inherit; }
   .st-choice:has(:enabled:not(:checked)):hover { background: var(--st-raised); }
   .st-choice:has(:checked) { z-index: 1; border-color: var(--st-accent); background: color-mix(in srgb, var(--st-accent) 15%, transparent); }
   .st-choice:has(:disabled) { opacity: .4; cursor: default; }
-  .st-choices { display: inline-flex; }
+  .st-choices:where(:not([hidden])) { display: inline-flex; }
   .st-choices > .st-choice { border-radius: 0; }
   .st-choices > .st-choice + .st-choice { margin-inline-start: calc(var(--st-line) * -1); }
   .st-choices > .st-choice:first-child { border-start-start-radius: calc(var(--st-radius) * .6); border-end-start-radius: calc(var(--st-radius) * .6); }

@@ -58,9 +58,9 @@ export const checks = [
   }],
   ['a menu under a trigger at the bottom of the page turns over and opens above it', async page => page.run(`(async () => {
     const { menu } = await ${MODULE('menu')}; const { button } = await ${MODULE('button')}; const trigger = button('menu', null);
-    const host = menu(trigger, () => Array.from({ length: 6 }, (_, i) => ({ label: 'item ' + i, onclick: () => {} })), { label: 'm' }); host.style.cssText = 'position:fixed;bottom:12px;left:20px'; document.body.append(host);
-    trigger.click(); await new Promise(r => setTimeout(r, 250)); const panel = host.querySelector('.st-menu'), p = panel.getBoundingClientRect(), t = trigger.getBoundingClientRect();
-    const above = panel.matches(':popover-open') && p.bottom <= t.top + 1; panel.hidePopover(); host.remove(); return above; })()`)],
+    menu(trigger, () => Array.from({ length: 6 }, (_, i) => ({ label: 'item ' + i, onclick: () => {} })), { label: 'm' }); trigger.style.cssText = 'position:fixed;bottom:12px;left:20px'; document.body.append(trigger);
+    trigger.click(); await new Promise(r => setTimeout(r, 250)); const panel = trigger.nextSibling, p = panel.getBoundingClientRect(), t = trigger.getBoundingClientRect();
+    const above = panel.matches(':popover-open') && p.bottom <= t.top + 1; panel.hidePopover(); trigger.remove(); return above; })()`)],
   ['the arrow keys of tabs follow the direction of the text', async page => page.run(`(async () => {
     const { tabs } = await ${MODULE('tabs')}; const press = (list, key) => { list.children[0].focus(); list.children[0].dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); };
     const items = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]; let ltr = '', rtl = '';
@@ -122,6 +122,13 @@ export const dateChecks = [
 ];
 checks.push(...dateChecks);
 
+checks.push(
+  ['hidden hides every component and every part', page => page.run(`(() => { const all = [...document.querySelectorAll('[class*=st-]')].filter(el => !el.hidden && getComputedStyle(el).display !== 'none' && !el.matches('dialog, [popover]'));
+    const seen = all.filter(el => { el.hidden = true; const still = getComputedStyle(el).display !== 'none'; el.hidden = false; return still; }); if (seen.length) throw new Error([...new Set(seen.map(el => el.className))].join(', ')); return all.length > 200; })()`)],
+  ['tabs and chips are round, and take the corners of the theme when the token pill is 0', page => page.run(`(() => { const of = name => document.querySelector('.st-' + name), read = name => parseFloat(getComputedStyle(of(name)).borderTopLeftRadius), root = document.documentElement.style;
+    const all = ['tabs', 'tab', 'chip'], round = all.every(name => read(name) >= of(name).offsetHeight / 2); root.setProperty('--st-pill', 0); const seen = all.map(read); root.removeProperty('--st-pill'); return round && seen.join() === '16,9.6,9.6'; })()`)],
+);
+
 /** Under forced colours the states that colour alone said must still differ. `page` is a Firefox with the mode on. */
 export const forcedChecks = [
   ['forced colours are on', async page => page.run(`matchMedia('(forced-colors: active)').matches`)],
@@ -142,6 +149,27 @@ export const forcedChecks = [
     const { toast } = await ${MODULE('toast')}; const el = toast('x', { duration: 0 }); const edge = parseFloat(getComputedStyle(el).borderTopWidth) > 0; el.remove();
     const bar = document.querySelector('.st-skeleton__bar'); return edge && !!bar && getComputedStyle(bar).backgroundColor !== getComputedStyle(document.body).backgroundColor; })()`)],
 ];
+
+// ---- the short calls: what a caller no longer writes by hand
+checks.push(
+  ['a dialog with a title and actions makes its parts, and an action closes it unless it says no', page => page.run(`(async () => { const { dialog } = await ${MODULE('dialog')}, { button } = await ${MODULE('button')}; const heard = [], x = button('x', null, { label: 'Close' });
+    const open = () => dialog(['It has ', document.createElement('b')], { title: 'Delete?', close: x, actions: [button('Stay', event => { heard.push('stay'); event.preventDefault(); }), button('Go', () => heard.push('go'))], onclose: () => heard.push('closed') });
+    const box = open(), [stay, go] = box.querySelectorAll('.st-dialog__actions > .st-button'), parts = [...box.children].map(el => el.className).join() === 'st-dialog__header,st-dialog__body,st-dialog__actions' && box.ariaLabel === 'Delete?' && x.parentNode.className === 'st-dialog__header';
+    stay.click(); const stayed = box.open; go.click(); await new Promise(r => setTimeout(r, 50)); const plain = dialog('text'), bare = plain.firstChild.nodeType === 3 && !plain.hasAttribute('aria-label'); plain.close();
+    return parts && stayed && !box.isConnected && heard.join() === 'stay,go,closed' && bare; })()`)],
+  ['a menu is in the page only while it is open, beside its button, and a second call replaces the first', page => page.run(`(async () => { const { menu } = await ${MODULE('menu')}; const box = document.createElement('div'), trigger = document.createElement('button'); trigger.textContent = 'More'; box.append(trigger, 'after'); box.style.cssText = 'position:fixed;top:9rem;left:9rem'; document.body.append(box); let chosen;
+    const same = menu(trigger, [{ label: 'old' }]) === trigger; menu(trigger, [{ label: 'Rename', onclick: () => chosen = 'Rename' }, 'separator', { label: 'Archive' }]); const before = document.querySelectorAll('.st-menu').length; trigger.focus(); trigger.click(); const panel = box.querySelector('.st-menu'), items = [...panel.querySelectorAll('[role=menuitem]')];
+    const right = same && before === 0 && box.firstChild === trigger && box.querySelectorAll('.st-menu').length === 1 && panel.matches(':popover-open') && panel.ariaLabel === 'More' && items.map(el => el.textContent).join() === 'Rename,Archive' && Math.abs(panel.getBoundingClientRect().top - trigger.getBoundingClientRect().bottom) < 20;
+    items[0].click(); const shut = !panel.matches(':popover-open'); await new Promise(r => setTimeout(r, 80)); const gone = !panel.isConnected, focus = document.activeElement === trigger; trigger.click(); const again = panel.matches(':popover-open'); panel.hidePopover(); box.remove(); return right && shut && gone && again && focus && chosen === 'Rename'; })()`)],
+  ['a sheet takes a list or a function, as a menu does', page => page.run(`(async () => { const { sheet } = await ${MODULE('sheet')}; return [[{ label: 'a' }], () => [{ label: 'a' }]].every(items => { const box = sheet(items, { label: 's' }), text = box.textContent; box.close(); return text === 'a'; }); })()`)],
+  ['tabs with a panel in each item show one and hide the others, and need nothing else', page => page.run(`(async () => { const { tabs } = await ${MODULE('tabs')}; const box = document.createElement('div'), panels = ['one', 'two'].map(text => Object.assign(document.createElement('section'), { textContent: text, className: 'st-stack' }));
+    const row = tabs([{ id: 'a', label: 'A', panel: panels[0] }, { id: 'b', label: 'B', count: 0, panel: panels[1] }]); box.append(row, ...panels); document.body.append(box); const seen = () => panels.map(el => getComputedStyle(el).display !== 'none').join(), states = [seen()];
+    row.lastChild.click(); states.push(seen()); row.lastChild.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); states.push(seen()); const named = panels.every((el, i) => el.role === 'tabpanel' && el.ariaLabelledByElements[0] === row.children[i] && row.children[i].ariaControlsElements[0] === el), count = row.lastChild.textContent; box.remove();
+    return named && count === 'B0' && states.join(' ') === 'true,false false,true true,false'; })()`)],
+  ['a button takes a list, an icon and its word', page => page.run(`(async () => { const { button } = await ${MODULE('button')}; const el = button([document.createElement('i'), null, 'Save']); return el.innerHTML === '<i></i>Save' && el.type === 'button'; })()`)],
+  ['a date makes its calendar when the pointer or the focus reaches its button, not before, and does not turn an open one back', page => page.run(`${makeDate([{ value: '2024-03-04' }])}.then(() => { const panel = __date.querySelector('.st-date__panel'), open = __date.querySelector('button'), days = () => panel.querySelectorAll('.st-date__grid button').length, reach = () => open.dispatchEvent(new PointerEvent('pointerenter'));
+    const seen = [days()]; reach(); seen.push(days()); __date.querySelector('input').value = '2024-05-06'; open.click(); seen.push(__title()); __date.querySelector('[aria-label=Forward]').click(); reach(); seen.push(__title(), days()); return seen.join(' ') === '0 42 May 2024 June 2024 42'; })`)],
+);
 
 // ---- the page that composes the files (compose/), opened without the last slash, as some servers give it
 

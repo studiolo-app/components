@@ -4,6 +4,7 @@
 // node tools/pieces.mjs --zip <dir> <tag>    the archives of a release, from the files of the tag (`git archive`), each with the
 //                                            licence: components-<tag>.zip has them all, and there is one for each component,
 //                                            which unpacks into components/, so two of them share the files they have in common.
+//                                            The types of each script (x.d.ts) go with it; a page does not load them.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
@@ -30,7 +31,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.log(`${name}.zip`.padEnd(24), list.length ? list.join(' ') : 'every file');
     };
     zip(`components-${tag}`, `components-${tag}`, []);
-    for (const [name, list] of Object.entries(pieces(sources))) zip(name, 'components', list);
+    for (const [name, list] of Object.entries(pieces(sources))) zip(name, 'components', [...list, ...list.map(file => file.replace(/js$/, 'd.ts')).filter(file => file.endsWith('.d.ts') && files.includes(file))]);
   } else if (option) {
     console.error(`unknown option: ${option} (${basename(process.argv[1])} [--zip <dir> <tag>])`);
     process.exit(1);
